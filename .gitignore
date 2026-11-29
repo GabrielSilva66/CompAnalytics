@@ -1,0 +1,18 @@
+# Raw UFRN datasets (700+ MB) - kept local only
+datasets/
+data/raw/
+
+# Quarto / Jupyter artifacts
+_freeze/
+*_files/
+.quarto/
+*.html
+*.pdf
+.ipynb_checkpoints/
+
+# Python environments & caches
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
