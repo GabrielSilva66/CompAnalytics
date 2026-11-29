@@ -28,11 +28,11 @@ Todos os dados originais são públicos e estão disponíveis no [Portal de Dado
 ├── scripts/
 │   └── 01_recorte_computacao.py          # Recorta os CSVs brutos para os cursos de Computação
 ├── data/
-│   └── computacao_raw/                   # Recorte bruto e não limpo (~3,7 MB, versionado no Git)
+│   └── computacao_raw/                   # Recorte bruto e não limpo
 │       ├── cursos_computacao.csv.gz
 │       ├── matriculas_computacao_raw.csv.gz
 │       └── situacoes_computacao_raw.csv.gz
-└── datasets/                             # Dados brutos completos da UFRN (fora do Git / .gitignore)
+└── datasets/                             # Dados brutos completos da UFRN 
     ├── cursos-de-graduacao.csv
     ├── matriculas/
     │   └── matriculas-2022.1.csv ... matriculas-2026.2.csv
