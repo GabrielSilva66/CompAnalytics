@@ -16,8 +16,7 @@ Todos os dados originais são públicos e estão disponíveis no [Portal de Dado
 - **Situações de Discentes (`2022.1`–`2026.2`):** https://dados.ufrn.br/dataset/situacoes-de-discentes
 - **Cursos de Graduação:** https://dados.ufrn.br/dataset/cursos-de-graduacao
 
-> **Por que `datasets/` está no `.gitignore`?**  
-> Os CSVs brutos completos de toda a UFRN somam ~725 MB, inviabilizando o envio direto ao GitHub. Para garantir reprodutibilidade sem perder a sujeira original dos dados, o script `scripts/01_recorte_computacao.py` **apenas filtra pelos `id_curso` de Computação** (sem limpar, deduplicar ou padronizar) e salva o recorte bruto em `data/computacao_raw/`.
+> **Nota sobre os dados:** a pasta `datasets/` não foi incluída no repositório porque os arquivos originais somam ~725 MB e ultrapassam o limite do GitHub. Em seu lugar, `data/computacao_raw/` guarda apenas o recorte bruto dos cursos de Computação (sem limpeza), gerado por `scripts/01_recorte_computacao.py`.
 
 ## Estrutura do Repositório
 
@@ -25,24 +24,29 @@ Todos os dados originais são públicos e estão disponíveis no [Portal de Dado
 .
 ├── .gitignore
 ├── README.md
+├── limpeza_dados.qmd                     # Auditoria inicial e limpeza das 3 tabelas
 ├── scripts/
 │   └── 01_recorte_computacao.py          # Recorta os CSVs brutos para os cursos de Computação
 ├── data/
-│   └── computacao_raw/                   # Recorte bruto e não limpo
+│   └── computacao_raw/                   # Recorte bruto e não limpo 
 │       ├── cursos_computacao.csv.gz
 │       ├── matriculas_computacao_raw.csv.gz
 │       └── situacoes_computacao_raw.csv.gz
-└── datasets/                             # Dados brutos completos da UFRN 
+└── datasets/                             # Dados brutos completos da UFRN
     ├── cursos-de-graduacao.csv
     ├── matriculas/
     │   └── matriculas-2022.1.csv ... matriculas-2026.2.csv
     └── situacoes/
         └── situacoes-discentes-2022.1.csv ... situacoes-discentes-2026.2.csv
 ```
+## Tecnologias e Pré-requisitos
 
-## Desenho Temporal
-- **Treino e Validação Cruzada (`GroupKFold` por aluno):** `2022.1` a `2025.2` (regime regular pós-pandemia).
-- **Teste Cego (*Out-of-Time*):** `2026.1 → 2026.2`.
+- **Python 3.10+**
+- **Quarto CLI** (`quarto`) + **Jupyter** (`jupyter`) para renderizar o arquivo `.qmd`
+
+```bash
+pip install pandas numpy scipy matplotlib seaborn scikit-learn jupyter
+```
 
 ## Como Reproduzir
 
