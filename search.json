@@ -1,0 +1,72 @@
+[
+  {
+    "objectID": "limpeza_dados.html",
+    "href": "limpeza_dados.html",
+    "title": "Limpeza e Auditoria Inicial dos Dados — Computação UFRN (2022–2026)",
+    "section": "",
+    "text": "Escopo deste documento\n\n\n\nEste relatório realiza a auditoria inicial das três tabelas brutas recortadas para os cursos de Computação da UFRN (data/computacao_raw/), antes de qualquer etapa de limpeza ou junção.",
+    "crumbs": [
+      "1. Auditoria e Limpeza"
+    ]
+  },
+  {
+    "objectID": "limpeza_dados.html#carregamento-das-3-tabelas-brutas",
+    "href": "limpeza_dados.html#carregamento-das-3-tabelas-brutas",
+    "title": "Limpeza e Auditoria Inicial dos Dados — Computação UFRN (2022–2026)",
+    "section": "1 Carregamento das 3 Tabelas Brutas",
+    "text": "1 Carregamento das 3 Tabelas Brutas\n\n\nCódigo\nfrom pathlib import Path\nimport pandas as pd\n\nDATA_DIR = Path(\"data/computacao_raw\")\n\nmatriculas = pd.read_csv(\n    DATA_DIR / \"matriculas_computacao_raw.csv.gz\",\n    sep=\";\",\n    decimal=\",\",\n    dtype={\"id_turma\": str, \"discente\": str, \"id_curso\": str, \"unidade\": str},\n)\n\nsituacoes = pd.read_csv(\n    DATA_DIR / \"situacoes_computacao_raw.csv.gz\",\n    sep=\";\",\n    dtype={\"id_discente\": str, \"id_curso\": str},\n)\n\ncursos = pd.read_csv(\n    DATA_DIR / \"cursos_computacao.csv.gz\",\n    sep=\";\",\n    dtype=str,\n)",
+    "crumbs": [
+      "1. Auditoria e Limpeza"
+    ]
+  },
+  {
+    "objectID": "limpeza_dados.html#diagnóstico-inicial-linhas-colunas-e-duplicatas",
+    "href": "limpeza_dados.html#diagnóstico-inicial-linhas-colunas-e-duplicatas",
+    "title": "Limpeza e Auditoria Inicial dos Dados — Computação UFRN (2022–2026)",
+    "section": "2 Diagnóstico Inicial: Linhas, Colunas e Duplicatas",
+    "text": "2 Diagnóstico Inicial: Linhas, Colunas e Duplicatas\n\n\nCódigo\ntabelas = {\n    \"matriculas\": matriculas,\n    \"situacoes\": situacoes,\n    \"cursos\": cursos,\n}\n\nresumo = pd.DataFrame([\n    {\n        \"tabela\": nome,\n        \"linhas\": df.shape[0],\n        \"colunas\": df.shape[1],\n        \"duplicatas_exatas\": int(df.duplicated().sum()),\n        \"pct_duplicatas\": round(df.duplicated().mean() * 100, 2),\n    }\n    for nome, df in tabelas.items()\n])\n\nresumo\n\n\n\n\n\n\n\n\n\ntabela\nlinhas\ncolunas\nduplicatas_exatas\npct_duplicatas\n\n\n\n\n0\nmatriculas\n271694\n12\n22696\n8.35\n\n\n1\nsituacoes\n23307\n12\n0\n0.00\n\n\n2\ncursos\n7\n22\n0\n0.00",
+    "crumbs": [
+      "1. Auditoria e Limpeza"
+    ]
+  },
+  {
+    "objectID": "limpeza_dados.html#valores-nulos-por-coluna",
+    "href": "limpeza_dados.html#valores-nulos-por-coluna",
+    "title": "Limpeza e Auditoria Inicial dos Dados — Computação UFRN (2022–2026)",
+    "section": "3 Valores Nulos por Coluna",
+    "text": "3 Valores Nulos por Coluna\n\n\nCódigo\ndef tabela_nulos(df: pd.DataFrame) -&gt; pd.DataFrame:\n    return (\n        pd.DataFrame({\n            \"nulos\": df.isna().sum(),\n            \"pct_nulos\": (df.isna().mean() * 100).round(2),\n            \"dtype\": df.dtypes.astype(str),\n        })\n        .reset_index(names=\"coluna\")\n    )\n\n\n\nMatrículasSituações de DiscentesCursos\n\n\n\n\nCódigo\ntabela_nulos(matriculas)\n\n\n\n\n\n\n\n\n\ncoluna\nnulos\npct_nulos\ndtype\n\n\n\n\n0\nid_turma\n0\n0.00\nstr\n\n\n1\ndiscente\n0\n0.00\nstr\n\n\n2\nid_curso\n0\n0.00\nstr\n\n\n3\nunidade\n46640\n17.17\nstr\n\n\n4\nnota\n65024\n23.93\nfloat64\n\n\n5\nreposicao\n46640\n17.17\nobject\n\n\n6\nfaltas_unidade\n46640\n17.17\nfloat64\n\n\n7\nmedia_final\n67448\n24.82\nfloat64\n\n\n8\nnumero_total_faltas\n52409\n19.29\nfloat64\n\n\n9\ndescricao\n0\n0.00\nstr\n\n\n10\nano_ref\n0\n0.00\nint64\n\n\n11\nperiodo_ref\n0\n0.00\nint64\n\n\n\n\n\n\n\n\n\n\n\nCódigo\ntabela_nulos(situacoes)\n\n\n\n\n\n\n\n\n\ncoluna\nnulos\npct_nulos\ndtype\n\n\n\n\n0\nid_discente\n0\n0.0\nstr\n\n\n1\nano_ingresso\n0\n0.0\nint64\n\n\n2\nperiodo_ingresso\n0\n0.0\nint64\n\n\n3\nnivel_ensino\n0\n0.0\nstr\n\n\n4\nid_curso\n0\n0.0\nstr\n\n\n5\ncurso\n0\n0.0\nstr\n\n\n6\nsituacao\n0\n0.0\nstr\n\n\n7\ndata_alteracao_situacao\n0\n0.0\nstr\n\n\n8\nano_alteracao_situacao\n0\n0.0\nint64\n\n\n9\nperiodo_alteracao_situacao\n0\n0.0\nint64\n\n\n10\nano_ref\n0\n0.0\nint64\n\n\n11\nperiodo_ref\n0\n0.0\nint64\n\n\n\n\n\n\n\n\n\n\n\nCódigo\ntabela_nulos(cursos)\n\n\n\n\n\n\n\n\n\ncoluna\nnulos\npct_nulos\ndtype\n\n\n\n\n0\nid_curso\n0\n0.00\nstr\n\n\n1\nnome\n0\n0.00\nstr\n\n\n2\nid_coordenador\n0\n0.00\nstr\n\n\n3\ncoordenador\n0\n0.00\nstr\n\n\n4\nsituacao_curso\n0\n0.00\nstr\n\n\n5\nnivel_ensino\n0\n0.00\nstr\n\n\n6\ngrau_academico\n0\n0.00\nstr\n\n\n7\nmodalidade_educacao\n0\n0.00\nstr\n\n\n8\narea_conhecimento\n0\n0.00\nstr\n\n\n9\ntipo_oferta\n0\n0.00\nstr\n\n\n10\nturno\n5\n71.43\nstr\n\n\n11\ntipo_ciclo_formacao\n0\n0.00\nstr\n\n\n12\nmunicipio\n0\n0.00\nstr\n\n\n13\ncampus\n5\n71.43\nstr\n\n\n14\nid_unidade_responsavel\n0\n0.00\nstr\n\n\n15\nunidade_responsavel\n0\n0.00\nstr\n\n\n16\nwebsite\n5\n71.43\nstr\n\n\n17\ndata_funcionamento\n5\n71.43\nstr\n\n\n18\ncodigo_inep\n2\n28.57\nstr\n\n\n19\ndou\n3\n42.86\nstr\n\n\n20\nportaria_reconhecimento\n3\n42.86\nstr\n\n\n21\nconvenio_academico\n7\n100.00\nstr",
+    "crumbs": [
+      "1. Auditoria e Limpeza"
+    ]
+  },
+  {
+    "objectID": "limpeza_dados.html#próximos-passos-limpeza",
+    "href": "limpeza_dados.html#próximos-passos-limpeza",
+    "title": "Limpeza e Auditoria Inicial dos Dados — Computação UFRN (2022–2026)",
+    "section": "4 Próximos Passos (Limpeza)",
+    "text": "4 Próximos Passos (Limpeza)\n\n\n\n\n\n\nPontos críticos identificados para a etapa de limpeza\n\n\n\n\nDuplicatas exatas: remover as ~31% de linhas duplicadas em matriculas.\nAusência estrutural: não imputar notas em status sem avaliação (INDEFERIDO, TRANCADO, DESISTENCIA) nem tratar 2026.2 (MATRICULADO) como semestre concluído.\nColapso de grão: agregar de unidade (1–4) para (id_turma, discente) e depois para (discente, semestre) antes do join final.",
+    "crumbs": [
+      "1. Auditoria e Limpeza"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "CompLytics — Desempenho e Evasão em Computação (UFRN)",
+    "section": "",
+    "text": "Sobre o Projeto\n\n\n\nEste site reúne as análises do projeto final de Ciência de Dados sobre os cursos de graduação em Computação da UFRN (BTI, Ciência da Computação, Engenharia de Computação, Engenharia de Software, Inteligência Artificial e Ciência de Dados).",
+    "crumbs": [
+      "Visão Geral"
+    ]
+  },
+  {
+    "objectID": "index.html#etapas-do-trabalho",
+    "href": "index.html#etapas-do-trabalho",
+    "title": "CompLytics — Desempenho e Evasão em Computação (UFRN)",
+    "section": "Etapas do Trabalho",
+    "text": "Etapas do Trabalho\n\nAuditoria e Limpeza Inicial: diagnóstico de volume, duplicatas exatas, ausência estrutural e preparo das 3 tabelas brutas (matriculas, situacoes e cursos).\nInferência Estatística (em breve)\nModelagem Supervisionada e Clusterização (em breve)",
+    "crumbs": [
+      "Visão Geral"
+    ]
+  }
+]
