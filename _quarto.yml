@@ -3,19 +3,29 @@ project:
   output-dir: _site
   render:
     - index.qmd
-    - limpeza_dados.qmd
+    - quartos/*.qmd
 
 website:
-  title: "CompLytics — UFRN"
+  title: "CompAnalytics — UFRN"
+  site-url: https://gabrielsilva66.github.io/CompAnalytics/
   search: true
+  repo-url: https://github.com/GabrielSilva66/CompAnalytics
+  repo-branch: main
+  repo-actions: [source, issue]
   sidebar:
     style: docked
     collapse-level: 1
     contents:
-      - text: "Visão Geral"
-        href: index.qmd
-      - text: "1. Auditoria e Limpeza"
-        href: limpeza_dados.qmd
+      - index.qmd
+      - section: "Análises"
+        contents:
+          - text: "1. Limpeza e Auditoria"
+            href: quartos/01-limpeza.qmd
+          - text: "2. Inferência Estatística"
+            href: quartos/02-inferencia.qmd
+
+language:
+  title-block-author-single: "Autor"
 
 execute:
   freeze: auto
@@ -24,16 +34,19 @@ execute:
 
 format:
   html:
+    page-layout: full
     theme:
-      light: cosmo
-      dark: cyborg
+      light: flatly
+      dark: darkly
     css: styles.css
     toc: true
     toc-depth: 3
-    title-block-banner: true
-    code-fold: true
-    code-tools: true
-    df-print: paged
+    code-fold: false
+    code-copy: true
+    code-overflow: scroll
+    code-line-numbers: false
+    fig-align: center
     link-external-newwindow: true
+    df-print: paged
 
 lang: pt-BR

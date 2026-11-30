@@ -1,15 +1,15 @@
 ---
-title: "CompLytics — Desempenho e Evasão em Computação (UFRN)"
+title: "CompAnalytics — Desempenho e Evasão em Computação (UFRN)"
 subtitle: "Análise longitudinal com dados abertos do SIGAA (2022–2026)"
 ---
 
-::: {.callout-note}
-## Sobre o Projeto
-Este site reúne as análises do projeto final de Ciência de Dados sobre os cursos de graduação em Computação da UFRN (`BTI`, `Ciência da Computação`, `Engenharia de Computação`, `Engenharia de Software`, `Inteligência Artificial` e `Ciência de Dados`).
-:::
+## Sobre o projeto
 
-## Etapas do Trabalho
+Este site reúne as análises do projeto final de Ciência de Dados sobre os cursos de graduação em Computação da UFRN: Bacharelado em Tecnologia da Informação (BTI), Ciência da Computação, Engenharia de Computação, Engenharia de Software, Inteligência Artificial e Ciência de Dados.
 
-1. **[Auditoria e Limpeza Inicial](limpeza_dados.qmd):** diagnóstico de volume, duplicatas exatas, ausência estrutural e preparo das 3 tabelas brutas (`matriculas`, `situacoes` e `cursos`).
-2. **Inferência Estatística** *(em breve)*
-3. **Modelagem Supervisionada e Clusterização** *(em breve)*
+## Etapas do trabalho
+
+1. **[1. Limpeza e Auditoria Inicial](quartos/01-limpeza.qmd):** diagnóstico de volume, duplicatas exatas, ausência estrutural e geração da base limpa.
+2. **[2. Análise Exploratória e Inferência](quartos/02-inferencia.qmd):** testes de hipóteses, checagem de pressupostos e tamanhos de efeito.
+3. **3. Modelagem Supervisionada** *(em breve)*: Regressão Linear, Logística, Árvore de Decisão e Random Forest, treinados entre 2022 e 2025 e avaliados em 2026.
+4. **4. Clusterização e Perfis** *(em breve)*: PCA, K-Means e Árvore Substituta.

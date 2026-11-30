@@ -29,7 +29,11 @@ Todos os dados originais são públicos e estão disponíveis no [Portal de Dado
 ├── README.md
 ├── _quarto.yml                           # Configuração do site Quarto
 ├── index.qmd                             # Página inicial do site
-├── limpeza_dados.qmd                     # Auditoria inicial e limpeza das 3 tabelas
+├── quartos/                              # Relatórios Quarto por etapa
+│   ├── 01-limpeza.qmd                    # Auditoria inicial e limpeza das 3 tabelas
+│   ├── 02-inferencia.qmd                 # EDA e testes estatísticos
+│   ├── 03-modelos.qmd                    # Regressão e classificação
+│   └── 04-clusterizacao.qmd              # PCA, K-Means e árvore substituta
 ├── styles.css                            # Tema customizado
 ├── _freeze/                              # Cache de execução para build rápido no CI
 ├── scripts/

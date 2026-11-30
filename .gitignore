@@ -1,6 +1,7 @@
 # Raw UFRN datasets
 datasets/
 data/raw/
+data/**/*.csv
 
 # Quarto / Jupyter generated outputs (keep _freeze/ tracked!)
 /_site/

@@ -1,0 +1,15 @@
+---
+title: "2. Análise Exploratória e Inferência Estatística"
+subtitle: "Testes de hipóteses, pressupostos e tamanhos de efeito sobre os dados limpos"
+date: today
+---
+
+## Em desenvolvimento
+
+Esta página será preenchida a partir da base limpa gerada na etapa [1. Limpeza e Auditoria](01-limpeza.qmd).
+
+## Roteiro planejado
+
+- **Checagem de pressupostos:** gráfico Q-Q, teste de Shapiro-Wilk e teste de Levene.
+- **Comparação entre grupos (retidos vs. risco, turnos e cursos):** teste *t* de Welch, Mann-Whitney *U* (com Cliff's $\delta$), ANOVA e Kruskal-Wallis (com Tukey HSD e correção de Bonferroni).
+- **Associações categóricas e correlações:** Qui-quadrado (com Cramér's *V*) e correlações de Spearman ($\rho$) e Pearson ($r$).

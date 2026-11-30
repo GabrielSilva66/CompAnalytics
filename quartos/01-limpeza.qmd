@@ -1,0 +1,270 @@
+---
+title: "1. Limpeza e Auditoria Inicial dos Dados"
+subtitle: "Diagnóstico, tratamento de duplicatas e geração da base limpa do SIGAA (2022–2026)"
+date: today
+---
+
+## Motivação
+
+Antes de ajustar qualquer modelo estatístico ou de aprendizado de máquina, é fundamental entender a estrutura real dos dados extraídos do SIGAA. Nesta etapa, realizamos a auditoria inicial das três tabelas brutas dos cursos de Computação da UFRN — matrículas, situações de discentes e cursos — para identificar duplicatas, inconsistências de formato e valores ausentes estruturais, consolidando ao final uma base limpa pronta para as etapas seguintes.
+
+## Parte 0 — Auditoria inicial dos dados brutos
+
+```{python}
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path("..")
+RAW_DIR = ROOT / "data" / "computacao_raw"
+PROCESSED_DIR = ROOT / "data" / "processed"
+
+matriculas_raw = pd.read_csv(
+    RAW_DIR / "matriculas_computacao_raw.csv.gz",
+    sep=";",
+    dtype=str,
+)
+
+situacoes_raw = pd.read_csv(
+    RAW_DIR / "situacoes_computacao_raw.csv.gz",
+    sep=";",
+    dtype=str,
+)
+
+cursos_raw = pd.read_csv(
+    RAW_DIR / "cursos_computacao.csv.gz",
+    sep=";",
+    dtype=str,
+)
+
+resumo_bruto = pd.DataFrame([
+    {
+        "tabela": nome,
+        "linhas": df.shape[0],
+        "colunas": df.shape[1],
+        "duplicatas_exatas": int(df.duplicated().sum()),
+        "pct_duplicatas": round(df.duplicated().mean() * 100, 2),
+    }
+    for nome, df in {
+        "matriculas": matriculas_raw,
+        "situacoes": situacoes_raw,
+        "cursos": cursos_raw,
+    }.items()
+])
+
+resumo_bruto
+```
+
+### Valores Nulos por Coluna (Dados Brutos)
+
+```{python}
+def tabela_nulos(df: pd.DataFrame) -> pd.DataFrame:
+    return (
+        pd.DataFrame({
+            "nulos": df.isna().sum(),
+            "pct_nulos": (df.isna().mean() * 100).round(2),
+            "dtype": df.dtypes.astype(str),
+        })
+        .reset_index(names="coluna")
+    )
+```
+
+::: {.panel-tabset}
+
+#### Matrículas
+
+```{python}
+tabela_nulos(matriculas_raw)
+```
+
+#### Situações de Discentes
+
+```{python}
+tabela_nulos(situacoes_raw)
+```
+
+#### Cursos
+
+```{python}
+tabela_nulos(cursos_raw)
+```
+
+:::
+
+## Parte 1 — Limpeza, resolução de conflitos e exportação
+
+### 1.0 Regras e funções auxiliares
+
+```{python}
+COMPUTACAO_CURSOS: dict[str, str] = {
+    "92127264": "BTI",
+    "2000013": "CC",
+    "2000026": "EC_NATAL",
+    "181657650": "EC_CAICO",
+    "17848940": "ES",
+    "178733979": "IA",
+    "185728896": "CD",
+}
+
+DESCRICOES_ADMINISTRATIVAS: set[str] = {"INDEFERIDO", "EXCLUIDA"}
+
+DESCRICAO_PRIORIDADE: dict[str, int] = {
+    "APROVADO": 1,
+    "APROVADO POR NOTA": 1,
+    "REPROVADO": 1,
+    "REPROVADO POR MÉDIA E POR FALTAS": 1,
+    "REPROVADO POR NOTA": 1,
+    "REPROVADO POR NOTA E FALTA": 1,
+    "REPROVADO POR FALTAS": 1,
+    "MATRICULADO": 2,
+    "TRANCADO": 3,
+    "CANCELADO": 4,
+    "DESISTENCIA": 5,
+}
+
+DESCRICAO_PARA_GRUPO: dict[str, str] = {
+    "APROVADO": "APROVADO",
+    "APROVADO POR NOTA": "APROVADO",
+    "REPROVADO": "REPROVADO",
+    "REPROVADO POR MÉDIA E POR FALTAS": "REPROVADO",
+    "REPROVADO POR NOTA": "REPROVADO",
+    "REPROVADO POR NOTA E FALTA": "REPROVADO",
+    "REPROVADO POR FALTAS": "REPROVADO",
+    "TRANCADO": "TRANCADO",
+    "CANCELADO": "CANCELADO",
+    "DESISTENCIA": "DESISTENCIA",
+    "MATRICULADO": "EM_ANDAMENTO",
+}
+
+
+def semestre_idx(ano: int, periodo: int) -> int:
+    return ano * 2 + (periodo - 1)
+
+
+def classificar_split_temporal(ano: int, periodo: int) -> str:
+    if (2022, 1) <= (ano, periodo) <= (2025, 2):
+        return "treino_val"
+    if (ano, periodo) == (2026, 1):
+        return "teste"
+    if (ano, periodo) == (2026, 2):
+        return "producao_2026_2"
+    raise ValueError(f"Semestre fora do escopo esperado: {ano}.{periodo}")
+
+
+def parse_decimal_pt(series: pd.Series) -> pd.Series:
+    cleaned = series.fillna("").str.strip().replace("", np.nan).str.replace(",", ".", regex=False)
+    return pd.to_numeric(cleaned, errors="raise").astype(float)
+
+
+def parse_nullable_int(series: pd.Series) -> pd.Series:
+    cleaned = series.fillna("").str.strip().replace("", pd.NA)
+    return pd.to_numeric(cleaned, errors="raise").astype("Int64")
+```
+
+### 1.1 Colapso de grão (unidade → aluno–turma–semestre)
+
+Nesta etapa removemos as duplicatas exatas, filtramos registros administrativos (indeferimentos e matrículas excluídas) e **descartamos a coluna de faltas por unidade por ter variância zero**: 100% dos valores preenchidos são zero, enquanto as faltas reais ficam registradas no total de faltas da disciplina. Em seguida, colapsamos as linhas de cada unidade (1 a 4) para uma única linha por aluno, turma e semestre.
+
+```{python}
+mat = matriculas_raw.copy()
+sit = situacoes_raw.copy()
+
+n_bruto = len(mat)
+mat = mat.drop_duplicates().copy()
+print(f"Duplicatas exatas removidas: {n_bruto - len(mat):,} (restam {len(mat):,})")
+
+print("Valores não nulos em faltas_unidade:", mat["faltas_unidade"].dropna().unique().tolist())
+mat = mat.drop(columns=["faltas_unidade"])
+
+n_admin = mat["descricao"].isin(DESCRICOES_ADMINISTRATIVAS).sum()
+mat = mat[~mat["descricao"].isin(DESCRICOES_ADMINISTRATIVAS)].copy()
+print(f"Registros administrativos removidos: {n_admin:,} (restam {len(mat):,})")
+
+mat["ano_ref"] = mat["ano_ref"].astype(int)
+mat["periodo_ref"] = mat["periodo_ref"].astype(int)
+mat["nota_num"] = parse_decimal_pt(mat["nota"])
+mat["media_final_num"] = parse_decimal_pt(mat["media_final"])
+mat["total_faltas_num"] = parse_nullable_int(mat["numero_total_faltas"])
+mat["reposicao_bool"] = mat["reposicao"] == "true"
+mat["prioridade"] = mat["descricao"].map(DESCRICAO_PRIORIDADE).fillna(99).astype(int)
+
+u1 = (
+    mat[mat["unidade"] == "1"]
+    .sort_values(["ano_ref", "periodo_ref", "id_turma", "discente", "prioridade"])
+    .groupby(["ano_ref", "periodo_ref", "id_turma", "discente"], as_index=False)["nota_num"]
+    .first()
+    .rename(columns={"nota_num": "nota_u1"})
+)
+
+df_enroll = (
+    mat.sort_values(["ano_ref", "periodo_ref", "id_turma", "discente", "prioridade", "unidade"])
+    .groupby(["ano_ref", "periodo_ref", "id_turma", "discente"], as_index=False)
+    .agg(
+        id_curso=("id_curso", "first"),
+        descricao=("descricao", "first"),
+        media_final=("media_final_num", "first"),
+        numero_total_faltas=("total_faltas_num", "first"),
+        any_reposicao=("reposicao_bool", "any"),
+    )
+    .merge(u1, on=["ano_ref", "periodo_ref", "id_turma", "discente"], how="left")
+)
+
+df_enroll["grupo_descricao"] = df_enroll["descricao"].map(DESCRICAO_PARA_GRUPO)
+df_enroll["sem_idx"] = [semestre_idx(a, p) for a, p in zip(df_enroll["ano_ref"], df_enroll["periodo_ref"])]
+df_enroll["split_temporal"] = [classificar_split_temporal(a, p) for a, p in zip(df_enroll["ano_ref"], df_enroll["periodo_ref"])]
+df_enroll["sigla_curso"] = df_enroll["id_curso"].map(COMPUTACAO_CURSOS)
+df_enroll["em_risco_amplo"] = df_enroll["grupo_descricao"].isin({"REPROVADO", "TRANCADO", "CANCELADO", "DESISTENCIA"}).astype(int)
+df_enroll["elegivel_modelo_pos_u1"] = df_enroll["nota_u1"].notna()
+```
+
+### 1.2 Histórico anterior e exportação da base limpa
+
+Calculamos as métricas acumuladas estritamente **anteriores** ao semestre atual para evitar vazamento de dados, cruzamos o ano de ingresso a partir da tabela de situações e salvamos os arquivos limpos para as análises seguintes.
+
+```{python}
+sit = sit.drop_duplicates().copy()
+sit["ano_ref"] = sit["ano_ref"].astype(int)
+sit["periodo_ref"] = sit["periodo_ref"].astype(int)
+sit["sem_idx"] = [semestre_idx(a, p) for a, p in zip(sit["ano_ref"], sit["periodo_ref"])]
+sit["ano_ingresso_num"] = parse_nullable_int(sit["ano_ingresso"])
+
+ano_ing_map = sit.groupby("id_discente")["ano_ingresso_num"].min()
+df_enroll["ano_ingresso"] = df_enroll["discente"].map(ano_ing_map)
+df_enroll["tempo_curso_anos"] = df_enroll["ano_ref"] - df_enroll["ano_ingresso"].astype(float)
+
+aluno_sem = (
+    df_enroll.groupby(["discente", "sem_idx", "ano_ref", "periodo_ref", "split_temporal", "sigla_curso"], as_index=False)
+    .agg(
+        n_turmas=("id_turma", "nunique"),
+        media_semestral=("media_final", "mean"),
+        nota_u1_mean=("nota_u1", "mean"),
+        taxa_risco_sem=("em_risco_amplo", "mean"),
+        total_faltas_sem=("numero_total_faltas", "sum"),
+        usou_reposicao_sem=("any_reposicao", "max"),
+        tempo_curso_anos=("tempo_curso_anos", "first"),
+    )
+    .sort_values(["discente", "sem_idx"])
+    .reset_index(drop=True)
+)
+
+aluno_sem["semestres_prev"] = aluno_sem.groupby("discente").cumcount()
+aluno_sem["media_hist_prev"] = aluno_sem.groupby("discente")["media_semestral"].transform(lambda s: s.shift(1).expanding().mean())
+aluno_sem["risco_hist_prev"] = aluno_sem.groupby("discente")["taxa_risco_sem"].transform(lambda s: s.shift(1).expanding().mean())
+
+hist_cols = ["discente", "sem_idx", "n_turmas", "semestres_prev", "media_hist_prev", "risco_hist_prev"]
+df_enroll = df_enroll.merge(aluno_sem[hist_cols], on=["discente", "sem_idx"], how="left")
+
+PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+enroll_path = PROCESSED_DIR / "matriculas_limpas.csv.gz"
+aluno_path = PROCESSED_DIR / "resumo_aluno_semestre.csv.gz"
+
+df_enroll.to_csv(enroll_path, sep=";", index=False, compression="gzip")
+aluno_sem.to_csv(aluno_path, sep=";", index=False, compression="gzip")
+
+df_enroll.groupby("split_temporal").agg(
+    matriculas=("discente", "size"),
+    alunos_unicos=("discente", "nunique"),
+    pct_elegivel_pos_u1=("elegivel_modelo_pos_u1", lambda s: round(s.mean() * 100, 1)),
+    taxa_risco_amplo=("em_risco_amplo", lambda s: round(s.mean() * 100, 1)),
+)
+```
