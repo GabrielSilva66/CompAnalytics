@@ -1,4 +1,4 @@
-# Análise de Desempenho e Evasão nos Cursos de Computação da UFRN (2022–2026)
+# CompLytics — Análise de Desempenho em Computação (UFRN, 2022–2026)
 
 Projeto final de Ciência de Dados utilizando dados abertos do SIGAA/UFRN, com foco nos cursos de graduação em Computação:
 - Tecnologia da Informação (BTI) (`92127264`)
@@ -22,27 +22,42 @@ Todos os dados originais são públicos e estão disponíveis no [Portal de Dado
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── publish.yml                   # Publicação automática no GitHub Pages
 ├── .gitignore
 ├── README.md
+├── _quarto.yml                           # Configuração do site Quarto
+├── index.qmd                             # Página inicial do site
 ├── limpeza_dados.qmd                     # Auditoria inicial e limpeza das 3 tabelas
+├── styles.css                            # Tema customizado
+├── _freeze/                              # Cache de execução para build rápido no CI
 ├── scripts/
 │   └── 01_recorte_computacao.py          # Recorta os CSVs brutos para os cursos de Computação
 ├── data/
-│   └── computacao_raw/                   # Recorte bruto e não limpo 
+│   └── computacao_raw/                   # Recorte bruto e não limpo
 │       ├── cursos_computacao.csv.gz
 │       ├── matriculas_computacao_raw.csv.gz
 │       └── situacoes_computacao_raw.csv.gz
-└── datasets/                             # Dados brutos completos da UFRN
+└── datasets/                             # Dados brutos completos da UFRN (fora do Git / .gitignore)
     ├── cursos-de-graduacao.csv
     ├── matriculas/
     │   └── matriculas-2022.1.csv ... matriculas-2026.2.csv
     └── situacoes/
         └── situacoes-discentes-2022.1.csv ... situacoes-discentes-2026.2.csv
 ```
+
+## Desenho Temporal
+- **Treino e Validação Cruzada (`GroupKFold` por aluno):** `2022.1` a `2025.2` (regime regular pós-pandemia).
+- **Teste Cego (*Out-of-Time*):** `2026.1 → 2026.2`.
+
 ## Tecnologias e Pré-requisitos
 
 - **Python 3.10+**
-- **Quarto CLI** (`quarto`) + **Jupyter** (`jupyter`) para renderizar o arquivo `.qmd`
+- **Quarto CLI** (`quarto`) + **Jupyter** (`jupyter`) para renderizar os arquivos `.qmd`
+- **Bibliotecas Python:**
+  - Já utilizadas (`scripts/01_recorte_computacao.py` e `limpeza_dados.qmd`): `pandas`
+  - Previstas para as próximas etapas (inferência, visualização e ML): `numpy`, `scipy`, `matplotlib`, `seaborn`, `scikit-learn`
 
 ```bash
 pip install pandas numpy scipy matplotlib seaborn scikit-learn jupyter
@@ -50,13 +65,13 @@ pip install pandas numpy scipy matplotlib seaborn scikit-learn jupyter
 
 ## Como Reproduzir
 
-1. **Rodar as análises / limpeza diretamente:**  
-   Os dados já estão em `data/computacao_raw/`, basta renderizar o Quarto:
-   ```bash
-   quarto render limpeza_dados.qmd
-   ```
-2. **Regerar o recorte a partir dos CSVs completos:**  
-   Baixe os arquivos das fontes acima, organize em `datasets/` conforme a árvore acima e execute:
-   ```bash
-   python3 scripts/01_recorte_computacao.py
-   ```
+1. **Renderizar o site Quarto localmente:**  
+  Os dados já estão em `data/computacao_raw/`. Na raiz do projeto, execute:
+  ```bash
+  quarto render
+  ```
+2. **Regerar o recorte a partir dos CSVs completos (opcional):**  
+  Baixe os arquivos das fontes acima, organize em `datasets/` conforme a árvore acima e execute:
+  ```bash
+  python3 scripts/01_recorte_computacao.py
+  ```
