@@ -1,190 +1,122 @@
-/* Conecta Design System adaptado para Quarto HTML */
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* Acabamento editorial limpo (flatly/darkly) + fundo e acentos sutis do Conecta */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 
 :root {
-  --bg-page-field: #e2e2dd;
-  --bg-page-highlight: #f2f2ee;
-  --bg-surface-white: #ffffff;
-  --bg-surface-glass: rgba(255, 255, 255, 0.78);
-  --bg-dark-ink: #07080b;
-  --bg-dark-card: rgba(18, 20, 26, 0.88);
-
-  --ink-primary: #0a0a0a;
-  --ink-muted: #5a5a55;
   --accent-orange: #ff4d00;
-  --accent-mint: #00e699;
   --accent-blue: #3b7bff;
+  --bs-link-color: #3b7bff;
+  --bs-link-hover-color: #ff4d00;
+}
 
-  --ring-white: 0 0 0 6px rgba(255, 255, 255, 0.45), 0 16px 32px -6px rgba(0, 0, 0, 0.08);
-  --border-subtle: rgba(0, 0, 0, 0.08);
-  --border-dark-glass: rgba(255, 255, 255, 0.12);
+body,
+h1, h2, h3, h4, h5, h6,
+.title,
+.subtitle,
+.sidebar,
+#TOC {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
 
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+body {
+  line-height: 1.68;
 }
 
 body.quarto-light {
-  background: radial-gradient(circle at 15% 0%, var(--bg-page-highlight) 0%, var(--bg-page-field) 65%);
-  color: var(--ink-primary);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+  background: radial-gradient(circle at 18% 0%, #f7f7f4 0%, #f1f0ec 70%);
 }
 
 body.quarto-dark {
-  background: radial-gradient(circle at 20% 0%, #101522 0%, var(--bg-dark-ink) 70%);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+  background: radial-gradient(circle at 20% 0%, #0f1420 0%, #07080b 65%);
 }
 
-/* Cabeçalho limpo sem fundo escuro */
-.quarto-title-banner {
-  background: transparent !important;
-  color: inherit !important;
-  border-bottom: 1px solid var(--border-subtle);
-  padding-top: 2rem !important;
-  padding-bottom: 1.6rem !important;
-}
-
-body.quarto-dark .quarto-title-banner {
-  border-bottom-color: var(--border-dark-glass);
-}
-
-.quarto-title-banner .title {
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-.quarto-title-banner .subtitle {
-  color: var(--ink-muted) !important;
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  font-style: italic;
-}
-
-body.quarto-dark .quarto-title-banner .subtitle {
-  color: rgba(255, 255, 255, 0.72) !important;
-}
-
-/* Títulos das seções */
-h2, h3 {
+h1, h2, h3 {
   letter-spacing: -0.02em;
   font-weight: 600;
 }
 
-h2 {
-  margin-top: 2.2rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--border-subtle);
+.subtitle {
+  font-style: normal !important;
+  font-weight: 400;
+  opacity: 0.78;
 }
 
-body.quarto-dark h2 {
-  border-bottom-color: var(--border-dark-glass);
+/* Cores neutras na navegação (como o site do professor) e acentos em azul/laranja */
+.sidebar a,
+#TOC a.nav-link,
+#quarto-margin-sidebar .toc-actions a.toc-action,
+.toc-actions ul li a.toc-action,
+.toc-actions a i,
+.sidebar-title a {
+  color: inherit !important;
 }
 
-/* Cards de conteúdo (abas, tabelas paginadas e callouts) */
-.panel-tabset,
-.pagedtable-wrapper,
-div.callout {
-  border-radius: 16px !important;
-  overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-body.quarto-light .panel-tabset,
-body.quarto-light .pagedtable-wrapper {
-  background: var(--bg-surface-white);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--ring-white);
-  padding: 1rem 1.25rem;
-  margin-bottom: 1.5rem;
-}
-
-body.quarto-dark .panel-tabset,
-body.quarto-dark .pagedtable-wrapper {
-  background: var(--bg-dark-card);
-  border: 1px solid var(--border-dark-glass);
-  backdrop-filter: blur(12px);
-  padding: 1rem 1.25rem;
-  margin-bottom: 1.5rem;
-}
-
-/* Abas estilo pill */
-.nav-tabs {
-  border-bottom: 1px solid var(--border-subtle);
-  gap: 0.4rem;
-  padding-bottom: 0.5rem;
+.quarto-content p a,
+.quarto-content li a,
+.quarto-title-breadcrumbs .breadcrumb a {
+  color: var(--accent-blue) !important;
 }
 
 .nav-tabs .nav-link {
-  border: 0 !important;
-  border-radius: 999px !important;
-  padding: 0.35rem 0.95rem;
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--ink-muted);
+  color: #5a5a55 !important;
 }
 
-.nav-tabs .nav-link.active,
-body.quarto-dark .nav-tabs .nav-link.active {
-  background: var(--accent-orange) !important;
-  color: #ffffff !important;
+body.quarto-dark .nav-tabs .nav-link {
+  color: rgba(255, 255, 255, 0.72) !important;
 }
 
-/* Botões e controles (Código / Paginação) em laranja */
-.btn,
-button.btn,
-.code-tools-button,
-details.code-fold > summary {
-  border-radius: 999px !important;
-}
-
-.btn-primary,
-.btn-outline-secondary,
-.pagedtable-indexes .pagedtable-index.active,
-.pagedtable-indexes .pagedtable-index-current {
-  background-color: var(--accent-orange) !important;
-  border-color: var(--accent-orange) !important;
-  color: #ffffff !important;
-}
-
-.quarto-title-block .code-tools-button {
-  background-color: var(--bg-dark-ink) !important;
-  border-color: var(--border-dark-glass) !important;
-  color: #ffffff !important;
-}
-
-.btn:hover,
-.code-tools-button:hover {
-  filter: brightness(1.12);
-}
-
-details.code-fold > summary {
-  color: var(--ink-primary) !important;
-  font-weight: 600;
-}
-
-body.quarto-dark details.code-fold > summary {
-  color: #ffffff !important;
-}
-
-/* TOC lateral estilo pill */
-#TOC a.nav-link.active {
-  border-left: 2px solid var(--accent-orange) !important;
+a.anchorjs-link,
+a.anchorjs-link::after,
+a:hover,
+a.anchorjs-link:hover,
+a.anchorjs-link:hover::after,
+#quarto-margin-sidebar .toc-actions a.toc-action:hover,
+.toc-actions ul li a.toc-action:hover,
+.toc-actions a.toc-action:hover i,
+#TOC a.nav-link:hover,
+.sidebar a:hover,
+.sidebar-item .sidebar-link:hover,
+.nav-tabs .nav-link:hover,
+.quarto-title-breadcrumbs .breadcrumb a:hover {
   color: var(--accent-orange) !important;
+}
+
+#TOC a.nav-link.active,
+.sidebar-item .sidebar-link.active {
+  color: var(--accent-orange) !important;
+  border-left-color: var(--accent-orange) !important;
   font-weight: 600;
 }
 
-/* Blocos de código */
+.nav-tabs .nav-link.active {
+  color: var(--accent-orange) !important;
+  border-bottom: 2px solid var(--accent-orange) !important;
+  font-weight: 600;
+}
+
+/* Blocos de código e tabelas polidos */
 pre, code {
-  font-family: var(--font-mono) !important;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
 }
 
 div.sourceCode {
-  border-radius: 12px;
-  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.22);
 }
 
-body.quarto-dark div.sourceCode {
-  border-color: var(--border-dark-glass);
+.pagedtable-wrapper {
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.22);
+  padding: 0.5rem 0.75rem;
+}
+
+body.quarto-light .pagedtable-wrapper {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+body.quarto-dark .pagedtable-wrapper {
+  background: rgba(18, 20, 26, 0.75);
+}
+
+table.table {
+  font-size: 0.92rem;
 }
