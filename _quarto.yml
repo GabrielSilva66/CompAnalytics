@@ -1,0 +1,39 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - limpeza_dados.qmd
+
+website:
+  title: "CompLytics — UFRN"
+  search: true
+  sidebar:
+    style: docked
+    collapse-level: 1
+    contents:
+      - text: "Visão Geral"
+        href: index.qmd
+      - text: "1. Auditoria e Limpeza"
+        href: limpeza_dados.qmd
+
+execute:
+  freeze: auto
+  warning: false
+  message: false
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: cyborg
+    css: styles.css
+    toc: true
+    toc-depth: 3
+    title-block-banner: true
+    code-fold: true
+    code-tools: true
+    df-print: paged
+    link-external-newwindow: true
+
+lang: pt-BR

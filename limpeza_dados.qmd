@@ -1,0 +1,123 @@
+---
+title: "Limpeza e Auditoria Inicial dos Dados — Computação UFRN (2022–2026)"
+subtitle: "Diagnóstico de volume, duplicatas exatas e valores ausentes nas tabelas brutas do SIGAA"
+date: today
+lang: pt-BR
+format:
+  html:
+    toc: true
+    toc-location: right
+    number-sections: true
+    title-block-banner: true
+    code-fold: true
+    code-tools: true
+    df-print: paged
+    css: styles.css
+    theme:
+      light: cosmo
+      dark: cyborg
+execute:
+  warning: false
+  message: false
+---
+
+::: {.callout-note}
+## Escopo deste documento
+Este relatório realiza a **auditoria inicial** das três tabelas brutas recortadas para os cursos de Computação da UFRN (`data/computacao_raw/`), antes de qualquer etapa de limpeza ou junção.
+:::
+
+## Carregamento das 3 Tabelas Brutas
+
+```{python}
+from pathlib import Path
+import pandas as pd
+
+DATA_DIR = Path("data/computacao_raw")
+
+matriculas = pd.read_csv(
+    DATA_DIR / "matriculas_computacao_raw.csv.gz",
+    sep=";",
+    decimal=",",
+    dtype={"id_turma": str, "discente": str, "id_curso": str, "unidade": str},
+)
+
+situacoes = pd.read_csv(
+    DATA_DIR / "situacoes_computacao_raw.csv.gz",
+    sep=";",
+    dtype={"id_discente": str, "id_curso": str},
+)
+
+cursos = pd.read_csv(
+    DATA_DIR / "cursos_computacao.csv.gz",
+    sep=";",
+    dtype=str,
+)
+```
+
+## Diagnóstico Inicial: Linhas, Colunas e Duplicatas
+
+```{python}
+tabelas = {
+    "matriculas": matriculas,
+    "situacoes": situacoes,
+    "cursos": cursos,
+}
+
+resumo = pd.DataFrame([
+    {
+        "tabela": nome,
+        "linhas": df.shape[0],
+        "colunas": df.shape[1],
+        "duplicatas_exatas": int(df.duplicated().sum()),
+        "pct_duplicatas": round(df.duplicated().mean() * 100, 2),
+    }
+    for nome, df in tabelas.items()
+])
+
+resumo
+```
+
+## Valores Nulos por Coluna
+
+```{python}
+def tabela_nulos(df: pd.DataFrame) -> pd.DataFrame:
+    return (
+        pd.DataFrame({
+            "nulos": df.isna().sum(),
+            "pct_nulos": (df.isna().mean() * 100).round(2),
+            "dtype": df.dtypes.astype(str),
+        })
+        .reset_index(names="coluna")
+    )
+```
+
+::: {.panel-tabset}
+
+### Matrículas
+
+```{python}
+tabela_nulos(matriculas)
+```
+
+### Situações de Discentes
+
+```{python}
+tabela_nulos(situacoes)
+```
+
+### Cursos
+
+```{python}
+tabela_nulos(cursos)
+```
+
+:::
+
+## Próximos Passos (Limpeza)
+
+::: {.callout-important}
+## Pontos críticos identificados para a etapa de limpeza
+- **Duplicatas exatas:** remover as ~31% de linhas duplicadas em `matriculas`.
+- **Ausência estrutural:** não imputar notas em status sem avaliação (`INDEFERIDO`, `TRANCADO`, `DESISTENCIA`) nem tratar `2026.2` (`MATRICULADO`) como semestre concluído.
+- **Colapso de grão:** agregar de `unidade` (`1`–`4`) para `(id_turma, discente)` e depois para `(discente, semestre)` antes do *join* final.
+:::

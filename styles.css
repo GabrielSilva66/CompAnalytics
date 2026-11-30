@@ -1,0 +1,190 @@
+/* Conecta Design System adaptado para Quarto HTML */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+:root {
+  --bg-page-field: #e2e2dd;
+  --bg-page-highlight: #f2f2ee;
+  --bg-surface-white: #ffffff;
+  --bg-surface-glass: rgba(255, 255, 255, 0.78);
+  --bg-dark-ink: #07080b;
+  --bg-dark-card: rgba(18, 20, 26, 0.88);
+
+  --ink-primary: #0a0a0a;
+  --ink-muted: #5a5a55;
+  --accent-orange: #ff4d00;
+  --accent-mint: #00e699;
+  --accent-blue: #3b7bff;
+
+  --ring-white: 0 0 0 6px rgba(255, 255, 255, 0.45), 0 16px 32px -6px rgba(0, 0, 0, 0.08);
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-dark-glass: rgba(255, 255, 255, 0.12);
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+body.quarto-light {
+  background: radial-gradient(circle at 15% 0%, var(--bg-page-highlight) 0%, var(--bg-page-field) 65%);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.quarto-dark {
+  background: radial-gradient(circle at 20% 0%, #101522 0%, var(--bg-dark-ink) 70%);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Cabeçalho limpo sem fundo escuro */
+.quarto-title-banner {
+  background: transparent !important;
+  color: inherit !important;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-top: 2rem !important;
+  padding-bottom: 1.6rem !important;
+}
+
+body.quarto-dark .quarto-title-banner {
+  border-bottom-color: var(--border-dark-glass);
+}
+
+.quarto-title-banner .title {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.quarto-title-banner .subtitle {
+  color: var(--ink-muted) !important;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-style: italic;
+}
+
+body.quarto-dark .quarto-title-banner .subtitle {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+/* Títulos das seções */
+h2, h3 {
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+h2 {
+  margin-top: 2.2rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+body.quarto-dark h2 {
+  border-bottom-color: var(--border-dark-glass);
+}
+
+/* Cards de conteúdo (abas, tabelas paginadas e callouts) */
+.panel-tabset,
+.pagedtable-wrapper,
+div.callout {
+  border-radius: 16px !important;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.quarto-light .panel-tabset,
+body.quarto-light .pagedtable-wrapper {
+  background: var(--bg-surface-white);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--ring-white);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+body.quarto-dark .panel-tabset,
+body.quarto-dark .pagedtable-wrapper {
+  background: var(--bg-dark-card);
+  border: 1px solid var(--border-dark-glass);
+  backdrop-filter: blur(12px);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Abas estilo pill */
+.nav-tabs {
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 0.4rem;
+  padding-bottom: 0.5rem;
+}
+
+.nav-tabs .nav-link {
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 0.35rem 0.95rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.nav-tabs .nav-link.active,
+body.quarto-dark .nav-tabs .nav-link.active {
+  background: var(--accent-orange) !important;
+  color: #ffffff !important;
+}
+
+/* Botões e controles (Código / Paginação) em laranja */
+.btn,
+button.btn,
+.code-tools-button,
+details.code-fold > summary {
+  border-radius: 999px !important;
+}
+
+.btn-primary,
+.btn-outline-secondary,
+.pagedtable-indexes .pagedtable-index.active,
+.pagedtable-indexes .pagedtable-index-current {
+  background-color: var(--accent-orange) !important;
+  border-color: var(--accent-orange) !important;
+  color: #ffffff !important;
+}
+
+.quarto-title-block .code-tools-button {
+  background-color: var(--bg-dark-ink) !important;
+  border-color: var(--border-dark-glass) !important;
+  color: #ffffff !important;
+}
+
+.btn:hover,
+.code-tools-button:hover {
+  filter: brightness(1.12);
+}
+
+details.code-fold > summary {
+  color: var(--ink-primary) !important;
+  font-weight: 600;
+}
+
+body.quarto-dark details.code-fold > summary {
+  color: #ffffff !important;
+}
+
+/* TOC lateral estilo pill */
+#TOC a.nav-link.active {
+  border-left: 2px solid var(--accent-orange) !important;
+  color: var(--accent-orange) !important;
+  font-weight: 600;
+}
+
+/* Blocos de código */
+pre, code {
+  font-family: var(--font-mono) !important;
+}
+
+div.sourceCode {
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+}
+
+body.quarto-dark div.sourceCode {
+  border-color: var(--border-dark-glass);
+}

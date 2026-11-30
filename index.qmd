@@ -1,0 +1,15 @@
+---
+title: "CompLytics — Desempenho e Evasão em Computação (UFRN)"
+subtitle: "Análise longitudinal com dados abertos do SIGAA (2022–2026)"
+---
+
+::: {.callout-note}
+## Sobre o Projeto
+Este site reúne as análises do projeto final de Ciência de Dados sobre os cursos de graduação em Computação da UFRN (`BTI`, `Ciência da Computação`, `Engenharia de Computação`, `Engenharia de Software`, `Inteligência Artificial` e `Ciência de Dados`).
+:::
+
+## Etapas do Trabalho
+
+1. **[Auditoria e Limpeza Inicial](limpeza_dados.qmd):** diagnóstico de volume, duplicatas exatas, ausência estrutural e preparo das 3 tabelas brutas (`matriculas`, `situacoes` e `cursos`).
+2. **Inferência Estatística** *(em breve)*
+3. **Modelagem Supervisionada e Clusterização** *(em breve)*
