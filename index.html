@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>CompLytics — Desempenho e Evasão em Computação (UFRN) – CompLytics — UFRN</title>
+<title>CompAnalytics — Desempenho e Evasão em Computação (UFRN) – CompAnalytics — UFRN</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -129,7 +129,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <div class="quarto-title-block"><div><h1 class="title">CompLytics — Desempenho e Evasão em Computação (UFRN)</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Código</button></div></div>
+      <div class="quarto-title-block"><div><h1 class="title">CompAnalytics — Desempenho e Evasão em Computação (UFRN)</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Código</button></div></div>
             <p class="subtitle lead">Análise longitudinal com dados abertos do SIGAA (2022–2026)</p>
                       </div>
   </div>
@@ -148,7 +148,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">CompLytics — UFRN</a> 
+      <a href="./">CompAnalytics — UFRN</a> 
         <div class="sidebar-tools-main">
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Alternar modo escuro"><i class="bi"></i></a>
 </div>
@@ -167,12 +167,41 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Visão Geral</span></a>
   </div>
 </li>
-        <li class="sidebar-item">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">Análises</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./limpeza_dados.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">1. Auditoria e Limpeza</span></a>
+  <a href="./quartos/01-limpeza.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Limpeza e Auditoria</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./quartos/02-inferencia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Inferência Estatística</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./quartos/03-modelos.qmd" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Modelagem Supervisionada</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./quartos/04-clusterizacao.qmd" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Clusterização (PCA &amp; K-Means)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
     </ul>
     </div>
 </nav>
@@ -183,7 +212,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">Nesta página</h2>
    
   <ul>
-  <li><a href="#etapas-do-trabalho" id="toc-etapas-do-trabalho" class="nav-link active" data-scroll-target="#etapas-do-trabalho">Etapas do Trabalho</a></li>
+  <li><a href="#etapas-do-trabalho" id="toc-etapas-do-trabalho" class="nav-link active" data-scroll-target="#etapas-do-trabalho"><span class="header-section-number">1</span> Etapas do Trabalho</a></li>
   </ul>
 </nav>
     </div>
@@ -207,12 +236,13 @@ Sobre o Projeto
 <p>Este site reúne as análises do projeto final de Ciência de Dados sobre os cursos de graduação em Computação da UFRN (<code>BTI</code>, <code>Ciência da Computação</code>, <code>Engenharia de Computação</code>, <code>Engenharia de Software</code>, <code>Inteligência Artificial</code> e <code>Ciência de Dados</code>).</p>
 </div>
 </div>
-<section id="etapas-do-trabalho" class="level2">
-<h2 class="anchored" data-anchor-id="etapas-do-trabalho">Etapas do Trabalho</h2>
+<section id="etapas-do-trabalho" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="etapas-do-trabalho"><span class="header-section-number">1</span> Etapas do Trabalho</h2>
 <ol type="1">
-<li><strong><a href="./limpeza_dados.html">Auditoria e Limpeza Inicial</a>:</strong> diagnóstico de volume, duplicatas exatas, ausência estrutural e preparo das 3 tabelas brutas (<code>matriculas</code>, <code>situacoes</code> e <code>cursos</code>).</li>
-<li><strong>Inferência Estatística</strong> <em>(em breve)</em></li>
-<li><strong>Modelagem Supervisionada e Clusterização</strong> <em>(em breve)</em></li>
+<li><strong><a href="./quartos/01-limpeza.html">1. Limpeza e Auditoria Inicial</a>:</strong> diagnóstico de volume, duplicatas exatas, ausência estrutural e geração da base limpa em <code>data/processed/</code>.</li>
+<li><strong><a href="./quartos/02-inferencia.html">2. Análise Exploratória e Inferência</a>:</strong> testes de hipóteses, pressupostos e tamanhos de efeito.</li>
+<li><strong><a href="quartos/03-modelos.qmd">3. Modelagem Supervisionada</a>:</strong> Regressão Linear, Logística, Árvore de Decisão e Random Forest (<code>2022–2025</code> treino/CV e <code>2026</code> teste cego).</li>
+<li><strong><a href="quartos/04-clusterizacao.qmd">4. Clusterização e Perfis</a>:</strong> PCA, K-Means e Árvore Substituta.</li>
 </ol>
 
 
@@ -839,7 +869,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 });
 </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Código fonte</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "CompLytics — Desempenho e Evasão em Computação (UFRN)"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "CompAnalytics — Desempenho e Evasão em Computação (UFRN)"</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Análise longitudinal com dados abertos do SIGAA (2022–2026)"</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
@@ -850,9 +880,10 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## Etapas do Trabalho</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**[Auditoria e Limpeza Inicial](limpeza_dados.qmd):** diagnóstico de volume, duplicatas exatas, ausência estrutural e preparo das 3 tabelas brutas (<span class="in">`matriculas`</span>, <span class="in">`situacoes`</span> e <span class="in">`cursos`</span>).</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Inferência Estatística** *(em breve)*</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Modelagem Supervisionada e Clusterização** *(em breve)*</span></code><button title="Copiar para a área de transferência" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**[1. Limpeza e Auditoria Inicial](quartos/01-limpeza.qmd):** diagnóstico de volume, duplicatas exatas, ausência estrutural e geração da base limpa em <span class="in">`data/processed/`</span>.</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**[2. Análise Exploratória e Inferência](quartos/02-inferencia.qmd):** testes de hipóteses, pressupostos e tamanhos de efeito.</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**[3. Modelagem Supervisionada](quartos/03-modelos.qmd):** Regressão Linear, Logística, Árvore de Decisão e Random Forest (<span class="in">`2022–2025`</span> treino/CV e <span class="in">`2026`</span> teste cego).</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**[4. Clusterização e Perfis](quartos/04-clusterizacao.qmd):** PCA, K-Means e Árvore Substituta.</span></code><button title="Copiar para a área de transferência" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 
