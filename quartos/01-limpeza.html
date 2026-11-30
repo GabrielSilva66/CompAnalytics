@@ -133,7 +133,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../quartos/01-limpeza.html">Análises</a></li><li class="breadcrumb-item"><a href="../quartos/01-limpeza.html">1. Limpeza e Auditoria</a></li></ol></nav>
       <div class="quarto-title-block"><div><h1 class="title">1. Limpeza e Auditoria Inicial dos Dados</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Código</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Mostrar o código</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Esconder o código</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">Ver o código fonte</a></li></ul></div></div>
-            <p class="subtitle lead">Diagnóstico de volume, duplicatas exatas e valores ausentes nas tabelas brutas do SIGAA (2022–2026)</p>
+            <p class="subtitle lead">Diagnóstico, tratamento de duplicatas/ausências estruturais e geração da base limpa em data/processed/</p>
                       </div>
   </div>
     
@@ -197,18 +197,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">2. Inferência Estatística</span></a>
   </div>
 </li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../quartos/03-modelos.qmd" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3. Modelagem Supervisionada</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../quartos/04-clusterizacao.qmd" class="sidebar-item-text sidebar-link">
- <span class="menu-text">4. Clusterização (PCA &amp; K-Means)</span></a>
-  </div>
-</li>
       </ul>
   </li>
     </ul>
@@ -221,10 +209,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">Nesta página</h2>
    
   <ul>
-  <li><a href="#carregamento-das-3-tabelas-brutas" id="toc-carregamento-das-3-tabelas-brutas" class="nav-link active" data-scroll-target="#carregamento-das-3-tabelas-brutas"><span class="header-section-number">1</span> Carregamento das 3 Tabelas Brutas</a></li>
-  <li><a href="#diagnóstico-inicial-linhas-colunas-e-duplicatas" id="toc-diagnóstico-inicial-linhas-colunas-e-duplicatas" class="nav-link" data-scroll-target="#diagnóstico-inicial-linhas-colunas-e-duplicatas"><span class="header-section-number">2</span> Diagnóstico Inicial: Linhas, Colunas e Duplicatas</a></li>
-  <li><a href="#valores-nulos-por-coluna" id="toc-valores-nulos-por-coluna" class="nav-link" data-scroll-target="#valores-nulos-por-coluna"><span class="header-section-number">3</span> Valores Nulos por Coluna</a></li>
-  <li><a href="#próximos-passos-limpeza-e-exportação" id="toc-próximos-passos-limpeza-e-exportação" class="nav-link" data-scroll-target="#próximos-passos-limpeza-e-exportação"><span class="header-section-number">4</span> Próximos Passos (Limpeza e Exportação)</a></li>
+  <li><a href="#parte-0-auditoria-inicial-dos-dados-brutos" id="toc-parte-0-auditoria-inicial-dos-dados-brutos" class="nav-link active" data-scroll-target="#parte-0-auditoria-inicial-dos-dados-brutos"><span class="header-section-number">1</span> Parte 0 — Auditoria Inicial dos Dados Brutos</a>
+  <ul class="collapse">
+  <li><a href="#valores-nulos-por-coluna-dados-brutos" id="toc-valores-nulos-por-coluna-dados-brutos" class="nav-link" data-scroll-target="#valores-nulos-por-coluna-dados-brutos"><span class="header-section-number">1.1</span> Valores Nulos por Coluna (Dados Brutos)</a></li>
+  </ul></li>
+  <li><a href="#parte-1-limpeza-resolução-de-conflitos-e-exportação" id="toc-parte-1-limpeza-resolução-de-conflitos-e-exportação" class="nav-link" data-scroll-target="#parte-1-limpeza-resolução-de-conflitos-e-exportação"><span class="header-section-number">2</span> Parte 1 — Limpeza, Resolução de Conflitos e Exportação</a>
+  <ul class="collapse">
+  <li><a href="#regras-e-funções-auxiliares" id="toc-regras-e-funções-auxiliares" class="nav-link" data-scroll-target="#regras-e-funções-auxiliares"><span class="header-section-number">2.1</span> 1.0 Regras e Funções Auxiliares</a></li>
+  <li><a href="#colapso-de-grão-unidade-alunoturmasemestre" id="toc-colapso-de-grão-unidade-alunoturmasemestre" class="nav-link" data-scroll-target="#colapso-de-grão-unidade-alunoturmasemestre"><span class="header-section-number">2.2</span> 1.1 Colapso de Grão (<code>unidade</code> → <code>Aluno–Turma–Semestre</code>)</a></li>
+  <li><a href="#histórico-anterior-t-e-exportação-para-dataprocessed" id="toc-histórico-anterior-t-e-exportação-para-dataprocessed" class="nav-link" data-scroll-target="#histórico-anterior-t-e-exportação-para-dataprocessed"><span class="header-section-number">2.3</span> 1.2 Histórico Anterior (<code>&lt; t</code>) e Exportação para <code>data/processed/</code></a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -245,65 +239,59 @@ Escopo deste documento
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Este relatório realiza a <strong>auditoria inicial</strong> das três tabelas brutas recortadas para os cursos de Computação da UFRN (<code>data/computacao_raw/</code>), antes da geração da base limpa em <code>data/processed/</code>.</p>
+<p>Este relatório realiza a <strong>auditoria inicial</strong> e a <strong>limpeza completa</strong> das três tabelas brutas (<code>data/computacao_raw/</code>), gerando as bases limpas em <code>data/processed/</code> para as etapas de inferência, modelagem e clusterização.</p>
 </div>
 </div>
-<section id="carregamento-das-3-tabelas-brutas" class="level2" data-number="1">
-<h2 data-number="1" class="anchored" data-anchor-id="carregamento-das-3-tabelas-brutas"><span class="header-section-number">1</span> Carregamento das 3 Tabelas Brutas</h2>
-<div id="48e380e2" class="cell" data-execution_count="1">
+<section id="parte-0-auditoria-inicial-dos-dados-brutos" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="parte-0-auditoria-inicial-dos-dados-brutos"><span class="header-section-number">1</span> Parte 0 — Auditoria Inicial dos Dados Brutos</h2>
+<div id="45aaf4d8" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Código</summary>
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>DATA_DIR <span class="op">=</span> Path(<span class="st">"../data/computacao_raw"</span>)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>matriculas <span class="op">=</span> pd.read_csv(</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    DATA_DIR <span class="op">/</span> <span class="st">"matriculas_computacao_raw.csv.gz"</span>,</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    sep<span class="op">=</span><span class="st">";"</span>,</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    decimal<span class="op">=</span><span class="st">","</span>,</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    dtype<span class="op">=</span>{<span class="st">"id_turma"</span>: <span class="bu">str</span>, <span class="st">"discente"</span>: <span class="bu">str</span>, <span class="st">"id_curso"</span>: <span class="bu">str</span>, <span class="st">"unidade"</span>: <span class="bu">str</span>},</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>situacoes <span class="op">=</span> pd.read_csv(</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    DATA_DIR <span class="op">/</span> <span class="st">"situacoes_computacao_raw.csv.gz"</span>,</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    sep<span class="op">=</span><span class="st">";"</span>,</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    dtype<span class="op">=</span>{<span class="st">"id_discente"</span>: <span class="bu">str</span>, <span class="st">"id_curso"</span>: <span class="bu">str</span>},</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>cursos <span class="op">=</span> pd.read_csv(</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    DATA_DIR <span class="op">/</span> <span class="st">"cursos_computacao.csv.gz"</span>,</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    sep<span class="op">=</span><span class="st">";"</span>,</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    dtype<span class="op">=</span><span class="bu">str</span>,</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path(<span class="st">".."</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>RAW_DIR <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"computacao_raw"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>PROCESSED_DIR <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"processed"</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>matriculas_raw <span class="op">=</span> pd.read_csv(</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    RAW_DIR <span class="op">/</span> <span class="st">"matriculas_computacao_raw.csv.gz"</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    sep<span class="op">=</span><span class="st">";"</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    decimal<span class="op">=</span><span class="st">","</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    dtype<span class="op">=</span>{<span class="st">"id_turma"</span>: <span class="bu">str</span>, <span class="st">"discente"</span>: <span class="bu">str</span>, <span class="st">"id_curso"</span>: <span class="bu">str</span>, <span class="st">"unidade"</span>: <span class="bu">str</span>},</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>situacoes_raw <span class="op">=</span> pd.read_csv(</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    RAW_DIR <span class="op">/</span> <span class="st">"situacoes_computacao_raw.csv.gz"</span>,</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    sep<span class="op">=</span><span class="st">";"</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    dtype<span class="op">=</span>{<span class="st">"id_discente"</span>: <span class="bu">str</span>, <span class="st">"id_curso"</span>: <span class="bu">str</span>},</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>cursos_raw <span class="op">=</span> pd.read_csv(</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    RAW_DIR <span class="op">/</span> <span class="st">"cursos_computacao.csv.gz"</span>,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    sep<span class="op">=</span><span class="st">";"</span>,</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    dtype<span class="op">=</span><span class="bu">str</span>,</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>resumo_bruto <span class="op">=</span> pd.DataFrame([</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        <span class="st">"tabela"</span>: nome,</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        <span class="st">"linhas"</span>: df.shape[<span class="dv">0</span>],</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">"colunas"</span>: df.shape[<span class="dv">1</span>],</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">"duplicatas_exatas"</span>: <span class="bu">int</span>(df.duplicated().<span class="bu">sum</span>()),</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>        <span class="st">"pct_duplicatas"</span>: <span class="bu">round</span>(df.duplicated().mean() <span class="op">*</span> <span class="dv">100</span>, <span class="dv">2</span>),</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> nome, df <span class="kw">in</span> {</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>        <span class="st">"matriculas"</span>: matriculas_raw,</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>        <span class="st">"situacoes"</span>: situacoes_raw,</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>        <span class="st">"cursos"</span>: cursos_raw,</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    }.items()</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>resumo_bruto</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
-</div>
-</section>
-<section id="diagnóstico-inicial-linhas-colunas-e-duplicatas" class="level2" data-number="2">
-<h2 data-number="2" class="anchored" data-anchor-id="diagnóstico-inicial-linhas-colunas-e-duplicatas"><span class="header-section-number">2</span> Diagnóstico Inicial: Linhas, Colunas e Duplicatas</h2>
-<div id="cc3894a7" class="cell" data-execution_count="2">
-<details class="code-fold">
-<summary>Código</summary>
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>tabelas <span class="op">=</span> {</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"matriculas"</span>: matriculas,</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"situacoes"</span>: situacoes,</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"cursos"</span>: cursos,</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>resumo <span class="op">=</span> pd.DataFrame([</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    {</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">"tabela"</span>: nome,</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">"linhas"</span>: df.shape[<span class="dv">0</span>],</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">"colunas"</span>: df.shape[<span class="dv">1</span>],</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">"duplicatas_exatas"</span>: <span class="bu">int</span>(df.duplicated().<span class="bu">sum</span>()),</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"pct_duplicatas"</span>: <span class="bu">round</span>(df.duplicated().mean() <span class="op">*</span> <span class="dv">100</span>, <span class="dv">2</span>),</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> nome, df <span class="kw">in</span> tabelas.items()</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>])</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>resumo</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-<div class="cell-output cell-output-display" data-execution_count="2">
+<div class="cell-output cell-output-display" data-execution_count="1">
 <div>
 
 
@@ -349,33 +337,32 @@ Escopo deste documento
 </div>
 </div>
 </div>
-</section>
-<section id="valores-nulos-por-coluna" class="level2" data-number="3">
-<h2 data-number="3" class="anchored" data-anchor-id="valores-nulos-por-coluna"><span class="header-section-number">3</span> Valores Nulos por Coluna</h2>
-<div id="4fe50a42" class="cell" data-execution_count="3">
+<section id="valores-nulos-por-coluna-dados-brutos" class="level3" data-number="1.1">
+<h3 data-number="1.1" class="anchored" data-anchor-id="valores-nulos-por-coluna-dados-brutos"><span class="header-section-number">1.1</span> Valores Nulos por Coluna (Dados Brutos)</h3>
+<div id="4c20a2aa" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Código</summary>
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tabela_nulos(df: pd.DataFrame) <span class="op">-&gt;</span> pd.DataFrame:</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        pd.DataFrame({</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>            <span class="st">"nulos"</span>: df.isna().<span class="bu">sum</span>(),</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>            <span class="st">"pct_nulos"</span>: (df.isna().mean() <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">2</span>),</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="st">"dtype"</span>: df.dtypes.astype(<span class="bu">str</span>),</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        })</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        .reset_index(names<span class="op">=</span><span class="st">"coluna"</span>)</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    )</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tabela_nulos(df: pd.DataFrame) <span class="op">-&gt;</span> pd.DataFrame:</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>        pd.DataFrame({</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>            <span class="st">"nulos"</span>: df.isna().<span class="bu">sum</span>(),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>            <span class="st">"pct_nulos"</span>: (df.isna().mean() <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">2</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>            <span class="st">"dtype"</span>: df.dtypes.astype(<span class="bu">str</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        })</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        .reset_index(names<span class="op">=</span><span class="st">"coluna"</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    )</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" aria-current="page">Matrículas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false">Situações de Discentes</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false">Cursos</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<div id="8bfbb24c" class="cell" data-execution_count="4">
+<div id="6e135752" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Código</summary>
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tabela_nulos(matriculas)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>tabela_nulos(matriculas_raw)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
-<div class="cell-output cell-output-display" data-execution_count="4">
+<div class="cell-output cell-output-display" data-execution_count="3">
 <div>
 
 
@@ -482,12 +469,12 @@ Escopo deste documento
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div id="b47b173f" class="cell" data-execution_count="5">
+<div id="bc137162" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Código</summary>
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>tabela_nulos(situacoes)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tabela_nulos(situacoes_raw)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
-<div class="cell-output cell-output-display" data-execution_count="5">
+<div class="cell-output cell-output-display" data-execution_count="4">
 <div>
 
 
@@ -594,12 +581,12 @@ Escopo deste documento
 </div>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
-<div id="306cf4e1" class="cell" data-execution_count="6">
+<div id="6549b6da" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Código</summary>
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>tabela_nulos(cursos)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>tabela_nulos(cursos_raw)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
-<div class="cell-output cell-output-display" data-execution_count="6">
+<div class="cell-output cell-output-display" data-execution_count="5">
 <div>
 
 
@@ -778,29 +765,245 @@ Escopo deste documento
 </div>
 </div>
 </section>
-<section id="próximos-passos-limpeza-e-exportação" class="level2" data-number="4">
-<h2 data-number="4" class="anchored" data-anchor-id="próximos-passos-limpeza-e-exportação"><span class="header-section-number">4</span> Próximos Passos (Limpeza e Exportação)</h2>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+</section>
+<section id="parte-1-limpeza-resolução-de-conflitos-e-exportação" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="parte-1-limpeza-resolução-de-conflitos-e-exportação"><span class="header-section-number">2</span> Parte 1 — Limpeza, Resolução de Conflitos e Exportação</h2>
+<section id="regras-e-funções-auxiliares" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="regras-e-funções-auxiliares"><span class="header-section-number">2.1</span> 1.0 Regras e Funções Auxiliares</h3>
+<div id="3b3a4812" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>COMPUTACAO_CURSOS: <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">str</span>] <span class="op">=</span> {</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"92127264"</span>: <span class="st">"BTI"</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2000013"</span>: <span class="st">"CC"</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2000026"</span>: <span class="st">"EC_NATAL"</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"181657650"</span>: <span class="st">"EC_CAICO"</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"17848940"</span>: <span class="st">"ES"</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"178733979"</span>: <span class="st">"IA"</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"185728896"</span>: <span class="st">"CD"</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>DESCRICOES_ADMINISTRATIVAS: <span class="bu">set</span>[<span class="bu">str</span>] <span class="op">=</span> {<span class="st">"INDEFERIDO"</span>, <span class="st">"EXCLUIDA"</span>}</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>DESCRICAO_PRIORIDADE: <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">int</span>] <span class="op">=</span> {</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"APROVADO"</span>: <span class="dv">1</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"APROVADO POR NOTA"</span>: <span class="dv">1</span>,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO"</span>: <span class="dv">1</span>,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR MÉDIA E POR FALTAS"</span>: <span class="dv">1</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR NOTA"</span>: <span class="dv">1</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR NOTA E FALTA"</span>: <span class="dv">1</span>,</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR FALTAS"</span>: <span class="dv">1</span>,</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"MATRICULADO"</span>: <span class="dv">2</span>,</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"TRANCADO"</span>: <span class="dv">3</span>,</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"CANCELADO"</span>: <span class="dv">4</span>,</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"DESISTENCIA"</span>: <span class="dv">5</span>,</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>DESCRICAO_PARA_GRUPO: <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">str</span>] <span class="op">=</span> {</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"APROVADO"</span>: <span class="st">"APROVADO"</span>,</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"APROVADO POR NOTA"</span>: <span class="st">"APROVADO"</span>,</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO"</span>: <span class="st">"REPROVADO"</span>,</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR MÉDIA E POR FALTAS"</span>: <span class="st">"REPROVADO"</span>,</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR NOTA"</span>: <span class="st">"REPROVADO"</span>,</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR NOTA E FALTA"</span>: <span class="st">"REPROVADO"</span>,</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR FALTAS"</span>: <span class="st">"REPROVADO"</span>,</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">"TRANCADO"</span>: <span class="st">"TRANCADO"</span>,</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">"CANCELADO"</span>: <span class="st">"CANCELADO"</span>,</span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"DESISTENCIA"</span>: <span class="st">"DESISTENCIA"</span>,</span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>    <span class="st">"MATRICULADO"</span>: <span class="st">"EM_ANDAMENTO"</span>,</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> semestre_idx(ano: <span class="bu">int</span>, periodo: <span class="bu">int</span>) <span class="op">-&gt;</span> <span class="bu">int</span>:</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ano <span class="op">*</span> <span class="dv">2</span> <span class="op">+</span> (periodo <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> classificar_split_temporal(ano: <span class="bu">int</span>, periodo: <span class="bu">int</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="dv">2022</span>, <span class="dv">1</span>) <span class="op">&lt;=</span> (ano, periodo) <span class="op">&lt;=</span> (<span class="dv">2025</span>, <span class="dv">2</span>):</span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">"treino_val"</span></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (ano, periodo) <span class="op">==</span> (<span class="dv">2026</span>, <span class="dv">1</span>):</span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">"teste"</span></span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (ano, periodo) <span class="op">==</span> (<span class="dv">2026</span>, <span class="dv">2</span>):</span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">"producao_2026_2"</span></span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"Semestre fora do escopo esperado: </span><span class="sc">{</span>ano<span class="sc">}</span><span class="ss">.</span><span class="sc">{</span>periodo<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-56"><a href="#cb6-56" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> parse_decimal_pt(series: pd.Series) <span class="op">-&gt;</span> pd.Series:</span>
+<span id="cb6-57"><a href="#cb6-57" aria-hidden="true" tabindex="-1"></a>    cleaned <span class="op">=</span> series.<span class="bu">str</span>.strip().replace(<span class="st">""</span>, np.nan).<span class="bu">str</span>.replace(<span class="st">","</span>, <span class="st">"."</span>, regex<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb6-58"><a href="#cb6-58" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.to_numeric(cleaned, errors<span class="op">=</span><span class="st">"raise"</span>).astype(<span class="bu">float</span>)</span>
+<span id="cb6-59"><a href="#cb6-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-60"><a href="#cb6-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-61"><a href="#cb6-61" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> parse_nullable_int(series: pd.Series) <span class="op">-&gt;</span> pd.Series:</span>
+<span id="cb6-62"><a href="#cb6-62" aria-hidden="true" tabindex="-1"></a>    cleaned <span class="op">=</span> series.<span class="bu">str</span>.strip().replace(<span class="st">""</span>, pd.NA)</span>
+<span id="cb6-63"><a href="#cb6-63" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.to_numeric(cleaned, errors<span class="op">=</span><span class="st">"raise"</span>).astype(<span class="st">"Int64"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
 </div>
-<div class="callout-title-container flex-fill">
-Etapas previstas antes de salvar em <code>data/processed/</code>
+</section>
+<section id="colapso-de-grão-unidade-alunoturmasemestre" class="level3" data-number="2.2">
+<h3 data-number="2.2" class="anchored" data-anchor-id="colapso-de-grão-unidade-alunoturmasemestre"><span class="header-section-number">2.2</span> 1.1 Colapso de Grão (<code>unidade</code> → <code>Aluno–Turma–Semestre</code>)</h3>
+<div id="e9a7d1ac" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>mat <span class="op">=</span> pd.read_csv(RAW_DIR <span class="op">/</span> <span class="st">"matriculas_computacao_raw.csv.gz"</span>, sep<span class="op">=</span><span class="st">";"</span>, dtype<span class="op">=</span><span class="bu">str</span>, keep_default_na<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>sit <span class="op">=</span> pd.read_csv(RAW_DIR <span class="op">/</span> <span class="st">"situacoes_computacao_raw.csv.gz"</span>, sep<span class="op">=</span><span class="st">";"</span>, dtype<span class="op">=</span><span class="bu">str</span>, keep_default_na<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>n_bruto <span class="op">=</span> <span class="bu">len</span>(mat)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>mat <span class="op">=</span> mat.drop_duplicates().copy()</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Duplicatas exatas removidas: </span><span class="sc">{</span>n_bruto <span class="op">-</span> <span class="bu">len</span>(mat)<span class="sc">:,}</span><span class="ss"> (restam </span><span class="sc">{</span><span class="bu">len</span>(mat)<span class="sc">:,}</span><span class="ss">)"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>mat <span class="op">=</span> mat.drop(columns<span class="op">=</span>[<span class="st">"faltas_unidade"</span>])</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>n_admin <span class="op">=</span> mat[<span class="st">"descricao"</span>].isin(DESCRICOES_ADMINISTRATIVAS).<span class="bu">sum</span>()</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>mat <span class="op">=</span> mat[<span class="op">~</span>mat[<span class="st">"descricao"</span>].isin(DESCRICOES_ADMINISTRATIVAS)].copy()</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Registros administrativos removidos: </span><span class="sc">{</span>n_admin<span class="sc">:,}</span><span class="ss"> (restam </span><span class="sc">{</span><span class="bu">len</span>(mat)<span class="sc">:,}</span><span class="ss">)"</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"ano_ref"</span>] <span class="op">=</span> mat[<span class="st">"ano_ref"</span>].astype(<span class="bu">int</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"periodo_ref"</span>] <span class="op">=</span> mat[<span class="st">"periodo_ref"</span>].astype(<span class="bu">int</span>)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"nota_num"</span>] <span class="op">=</span> parse_decimal_pt(mat[<span class="st">"nota"</span>])</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"media_final_num"</span>] <span class="op">=</span> parse_decimal_pt(mat[<span class="st">"media_final"</span>])</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"total_faltas_num"</span>] <span class="op">=</span> parse_nullable_int(mat[<span class="st">"numero_total_faltas"</span>])</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"reposicao_bool"</span>] <span class="op">=</span> mat[<span class="st">"reposicao"</span>] <span class="op">==</span> <span class="st">"true"</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"prioridade"</span>] <span class="op">=</span> mat[<span class="st">"descricao"</span>].<span class="bu">map</span>(DESCRICAO_PRIORIDADE).fillna(<span class="dv">99</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>u1 <span class="op">=</span> (</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    mat[mat[<span class="st">"unidade"</span>] <span class="op">==</span> <span class="st">"1"</span>]</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    .sort_values([<span class="st">"ano_ref"</span>, <span class="st">"periodo_ref"</span>, <span class="st">"id_turma"</span>, <span class="st">"discente"</span>, <span class="st">"prioridade"</span>])</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    .groupby([<span class="st">"ano_ref"</span>, <span class="st">"periodo_ref"</span>, <span class="st">"id_turma"</span>, <span class="st">"discente"</span>], as_index<span class="op">=</span><span class="va">False</span>)[<span class="st">"nota_num"</span>]</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    .first()</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    .rename(columns<span class="op">=</span>{<span class="st">"nota_num"</span>: <span class="st">"nota_u1"</span>})</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>df_enroll <span class="op">=</span> (</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    mat.sort_values([<span class="st">"ano_ref"</span>, <span class="st">"periodo_ref"</span>, <span class="st">"id_turma"</span>, <span class="st">"discente"</span>, <span class="st">"prioridade"</span>, <span class="st">"unidade"</span>])</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    .groupby([<span class="st">"ano_ref"</span>, <span class="st">"periodo_ref"</span>, <span class="st">"id_turma"</span>, <span class="st">"discente"</span>], as_index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    .agg(</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>        id_curso<span class="op">=</span>(<span class="st">"id_curso"</span>, <span class="st">"first"</span>),</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>        descricao<span class="op">=</span>(<span class="st">"descricao"</span>, <span class="st">"first"</span>),</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>        media_final<span class="op">=</span>(<span class="st">"media_final_num"</span>, <span class="st">"first"</span>),</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>        numero_total_faltas<span class="op">=</span>(<span class="st">"total_faltas_num"</span>, <span class="st">"first"</span>),</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>        any_reposicao<span class="op">=</span>(<span class="st">"reposicao_bool"</span>, <span class="st">"any"</span>),</span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>    .merge(u1, on<span class="op">=</span>[<span class="st">"ano_ref"</span>, <span class="st">"periodo_ref"</span>, <span class="st">"id_turma"</span>, <span class="st">"discente"</span>], how<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"grupo_descricao"</span>] <span class="op">=</span> df_enroll[<span class="st">"descricao"</span>].<span class="bu">map</span>(DESCRICAO_PARA_GRUPO)</span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"sem_idx"</span>] <span class="op">=</span> [semestre_idx(a, p) <span class="cf">for</span> a, p <span class="kw">in</span> <span class="bu">zip</span>(df_enroll[<span class="st">"ano_ref"</span>], df_enroll[<span class="st">"periodo_ref"</span>])]</span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"split_temporal"</span>] <span class="op">=</span> [classificar_split_temporal(a, p) <span class="cf">for</span> a, p <span class="kw">in</span> <span class="bu">zip</span>(df_enroll[<span class="st">"ano_ref"</span>], df_enroll[<span class="st">"periodo_ref"</span>])]</span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"sigla_curso"</span>] <span class="op">=</span> df_enroll[<span class="st">"id_curso"</span>].<span class="bu">map</span>(COMPUTACAO_CURSOS)</span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"em_risco_amplo"</span>] <span class="op">=</span> df_enroll[<span class="st">"grupo_descricao"</span>].isin({<span class="st">"REPROVADO"</span>, <span class="st">"TRANCADO"</span>, <span class="st">"CANCELADO"</span>, <span class="st">"DESISTENCIA"</span>}).astype(<span class="bu">int</span>)</span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"elegivel_modelo_pos_u1"</span>] <span class="op">=</span> df_enroll[<span class="st">"nota_u1"</span>].notna()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Duplicatas exatas removidas: 22,696 (restam 248,998)
+Registros administrativos removidos: 27,239 (restam 221,759)</code></pre>
 </div>
 </div>
-<div class="callout-body-container callout-body">
-<ul>
-<li><strong>Duplicatas exatas:</strong> remover as ~31% de linhas duplicadas em <code>matriculas</code>.</li>
-<li><strong>Ausência estrutural:</strong> não imputar notas em status sem avaliação (<code>INDEFERIDO</code>, <code>TRANCADO</code>, <code>DESISTENCIA</code>) nem tratar <code>2026.2</code> (<code>MATRICULADO</code>) como semestre concluído.</li>
-<li><strong>Colapso de grão e exportação:</strong> consolidar os dados limpos e salvar em <code>../data/processed/</code> para alimentar as etapas seguintes (<code>02-inferencia.qmd</code>, <code>03-modelos.qmd</code> e <code>04-clusterizacao.qmd</code>).</li>
-</ul>
+</section>
+<section id="histórico-anterior-t-e-exportação-para-dataprocessed" class="level3" data-number="2.3">
+<h3 data-number="2.3" class="anchored" data-anchor-id="histórico-anterior-t-e-exportação-para-dataprocessed"><span class="header-section-number">2.3</span> 1.2 Histórico Anterior (<code>&lt; t</code>) e Exportação para <code>data/processed/</code></h3>
+<div id="db1c02ee" class="cell" data-execution_count="8">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>sit <span class="op">=</span> sit.drop_duplicates().copy()</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>sit[<span class="st">"ano_ref"</span>] <span class="op">=</span> sit[<span class="st">"ano_ref"</span>].astype(<span class="bu">int</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>sit[<span class="st">"periodo_ref"</span>] <span class="op">=</span> sit[<span class="st">"periodo_ref"</span>].astype(<span class="bu">int</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>sit[<span class="st">"sem_idx"</span>] <span class="op">=</span> [semestre_idx(a, p) <span class="cf">for</span> a, p <span class="kw">in</span> <span class="bu">zip</span>(sit[<span class="st">"ano_ref"</span>], sit[<span class="st">"periodo_ref"</span>])]</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>sit[<span class="st">"ano_ingresso_num"</span>] <span class="op">=</span> parse_nullable_int(sit[<span class="st">"ano_ingresso"</span>])</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>ano_ing_map <span class="op">=</span> sit.groupby(<span class="st">"id_discente"</span>)[<span class="st">"ano_ingresso_num"</span>].<span class="bu">min</span>()</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"ano_ingresso"</span>] <span class="op">=</span> df_enroll[<span class="st">"discente"</span>].<span class="bu">map</span>(ano_ing_map)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"tempo_curso_anos"</span>] <span class="op">=</span> df_enroll[<span class="st">"ano_ref"</span>] <span class="op">-</span> df_enroll[<span class="st">"ano_ingresso"</span>].astype(<span class="bu">float</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>aluno_sem <span class="op">=</span> (</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    df_enroll.groupby([<span class="st">"discente"</span>, <span class="st">"sem_idx"</span>, <span class="st">"ano_ref"</span>, <span class="st">"periodo_ref"</span>, <span class="st">"split_temporal"</span>, <span class="st">"sigla_curso"</span>], as_index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    .agg(</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        n_turmas<span class="op">=</span>(<span class="st">"id_turma"</span>, <span class="st">"nunique"</span>),</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        media_semestral<span class="op">=</span>(<span class="st">"media_final"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        nota_u1_mean<span class="op">=</span>(<span class="st">"nota_u1"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        taxa_risco_sem<span class="op">=</span>(<span class="st">"em_risco_amplo"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        total_faltas_sem<span class="op">=</span>(<span class="st">"numero_total_faltas"</span>, <span class="st">"sum"</span>),</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>        usou_reposicao_sem<span class="op">=</span>(<span class="st">"any_reposicao"</span>, <span class="st">"max"</span>),</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>        tempo_curso_anos<span class="op">=</span>(<span class="st">"tempo_curso_anos"</span>, <span class="st">"first"</span>),</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    .sort_values([<span class="st">"discente"</span>, <span class="st">"sem_idx"</span>])</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    .reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>aluno_sem[<span class="st">"semestres_prev"</span>] <span class="op">=</span> aluno_sem.groupby(<span class="st">"discente"</span>).cumcount()</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>aluno_sem[<span class="st">"media_hist_prev"</span>] <span class="op">=</span> aluno_sem.groupby(<span class="st">"discente"</span>)[<span class="st">"media_semestral"</span>].transform(<span class="kw">lambda</span> s: s.shift(<span class="dv">1</span>).expanding().mean())</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>aluno_sem[<span class="st">"risco_hist_prev"</span>] <span class="op">=</span> aluno_sem.groupby(<span class="st">"discente"</span>)[<span class="st">"taxa_risco_sem"</span>].transform(<span class="kw">lambda</span> s: s.shift(<span class="dv">1</span>).expanding().mean())</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>hist_cols <span class="op">=</span> [<span class="st">"discente"</span>, <span class="st">"sem_idx"</span>, <span class="st">"n_turmas"</span>, <span class="st">"semestres_prev"</span>, <span class="st">"media_hist_prev"</span>, <span class="st">"risco_hist_prev"</span>]</span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>df_enroll <span class="op">=</span> df_enroll.merge(aluno_sem[hist_cols], on<span class="op">=</span>[<span class="st">"discente"</span>, <span class="st">"sem_idx"</span>], how<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>PROCESSED_DIR.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>enroll_path <span class="op">=</span> PROCESSED_DIR <span class="op">/</span> <span class="st">"matriculas_limpas.csv.gz"</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>aluno_path <span class="op">=</span> PROCESSED_DIR <span class="op">/</span> <span class="st">"resumo_aluno_semestre.csv.gz"</span></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>df_enroll.to_csv(enroll_path, sep<span class="op">=</span><span class="st">";"</span>, index<span class="op">=</span><span class="va">False</span>, compression<span class="op">=</span><span class="st">"gzip"</span>)</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>aluno_sem.to_csv(aluno_path, sep<span class="op">=</span><span class="st">";"</span>, index<span class="op">=</span><span class="va">False</span>, compression<span class="op">=</span><span class="st">"gzip"</span>)</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>df_enroll.groupby(<span class="st">"split_temporal"</span>).agg(</span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>    matriculas<span class="op">=</span>(<span class="st">"discente"</span>, <span class="st">"size"</span>),</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>    alunos_unicos<span class="op">=</span>(<span class="st">"discente"</span>, <span class="st">"nunique"</span>),</span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>    pct_elegivel_pos_u1<span class="op">=</span>(<span class="st">"elegivel_modelo_pos_u1"</span>, <span class="kw">lambda</span> s: <span class="bu">round</span>(s.mean() <span class="op">*</span> <span class="dv">100</span>, <span class="dv">1</span>)),</span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>    taxa_risco_amplo<span class="op">=</span>(<span class="st">"em_risco_amplo"</span>, <span class="kw">lambda</span> s: <span class="bu">round</span>(s.mean() <span class="op">*</span> <span class="dv">100</span>, <span class="dv">1</span>)),</span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">matriculas</th>
+<th data-quarto-table-cell-role="th">alunos_unicos</th>
+<th data-quarto-table-cell-role="th">pct_elegivel_pos_u1</th>
+<th data-quarto-table-cell-role="th">taxa_risco_amplo</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">split_temporal</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">producao_2026_2</td>
+<td>9670</td>
+<td>1987</td>
+<td>7.4</td>
+<td>10.0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">teste</td>
+<td>11371</td>
+<td>2203</td>
+<td>86.9</td>
+<td>29.2</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">treino_val</td>
+<td>66129</td>
+<td>3911</td>
+<td>88.6</td>
+<td>31.6</td>
+</tr>
+</tbody>
+</table>
+
+</div>
 </div>
 </div>
 
 
 <!-- -->
 
+</section>
 </section>
 
 </main> <!-- /main -->
@@ -1421,112 +1624,273 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
   }
 });
 </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Código fonte</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="sourceCode" id="cb7" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "1. Limpeza e Auditoria Inicial dos Dados"</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Diagnóstico de volume, duplicatas exatas e valores ausentes nas tabelas brutas do SIGAA (2022–2026)"</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> today</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Escopo deste documento</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>Este relatório realiza a **auditoria inicial** das três tabelas brutas recortadas para os cursos de Computação da UFRN (<span class="in">`data/computacao_raw/`</span>), antes da geração da base limpa em <span class="in">`data/processed/`</span>.</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="fu">## Carregamento das 3 Tabelas Brutas</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>DATA_DIR <span class="op">=</span> Path(<span class="st">"../data/computacao_raw"</span>)</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>matriculas <span class="op">=</span> pd.read_csv(</span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    DATA_DIR <span class="op">/</span> <span class="st">"matriculas_computacao_raw.csv.gz"</span>,</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    sep<span class="op">=</span><span class="st">";"</span>,</span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    decimal<span class="op">=</span><span class="st">","</span>,</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    dtype<span class="op">=</span>{<span class="st">"id_turma"</span>: <span class="bu">str</span>, <span class="st">"discente"</span>: <span class="bu">str</span>, <span class="st">"id_curso"</span>: <span class="bu">str</span>, <span class="st">"unidade"</span>: <span class="bu">str</span>},</span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>situacoes <span class="op">=</span> pd.read_csv(</span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    DATA_DIR <span class="op">/</span> <span class="st">"situacoes_computacao_raw.csv.gz"</span>,</span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    sep<span class="op">=</span><span class="st">";"</span>,</span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    dtype<span class="op">=</span>{<span class="st">"id_discente"</span>: <span class="bu">str</span>, <span class="st">"id_curso"</span>: <span class="bu">str</span>},</span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>cursos <span class="op">=</span> pd.read_csv(</span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>    DATA_DIR <span class="op">/</span> <span class="st">"cursos_computacao.csv.gz"</span>,</span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>    sep<span class="op">=</span><span class="st">";"</span>,</span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>    dtype<span class="op">=</span><span class="bu">str</span>,</span>
-<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a><span class="fu">## Diagnóstico Inicial: Linhas, Colunas e Duplicatas</span></span>
-<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>tabelas <span class="op">=</span> {</span>
-<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>    <span class="st">"matriculas"</span>: matriculas,</span>
-<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>    <span class="st">"situacoes"</span>: situacoes,</span>
-<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>    <span class="st">"cursos"</span>: cursos,</span>
-<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>resumo <span class="op">=</span> pd.DataFrame([</span>
-<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a>    {</span>
-<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a>        <span class="st">"tabela"</span>: nome,</span>
-<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a>        <span class="st">"linhas"</span>: df.shape[<span class="dv">0</span>],</span>
-<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a>        <span class="st">"colunas"</span>: df.shape[<span class="dv">1</span>],</span>
-<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a>        <span class="st">"duplicatas_exatas"</span>: <span class="bu">int</span>(df.duplicated().<span class="bu">sum</span>()),</span>
-<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a>        <span class="st">"pct_duplicatas"</span>: <span class="bu">round</span>(df.duplicated().mean() <span class="op">*</span> <span class="dv">100</span>, <span class="dv">2</span>),</span>
-<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> nome, df <span class="kw">in</span> tabelas.items()</span>
-<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a>])</span>
-<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a>resumo</span>
-<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a><span class="fu">## Valores Nulos por Coluna</span></span>
-<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tabela_nulos(df: pd.DataFrame) <span class="op">-&gt;</span> pd.DataFrame:</span>
-<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
-<span id="cb7-74"><a href="#cb7-74" aria-hidden="true" tabindex="-1"></a>        pd.DataFrame({</span>
-<span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a>            <span class="st">"nulos"</span>: df.isna().<span class="bu">sum</span>(),</span>
-<span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a>            <span class="st">"pct_nulos"</span>: (df.isna().mean() <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">2</span>),</span>
-<span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a>            <span class="st">"dtype"</span>: df.dtypes.astype(<span class="bu">str</span>),</span>
-<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a>        })</span>
-<span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a>        .reset_index(names<span class="op">=</span><span class="st">"coluna"</span>)</span>
-<span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-82"><a href="#cb7-82" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-83"><a href="#cb7-83" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset}</span>
-<span id="cb7-84"><a href="#cb7-84" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-85"><a href="#cb7-85" aria-hidden="true" tabindex="-1"></a><span class="fu">### Matrículas</span></span>
-<span id="cb7-86"><a href="#cb7-86" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-89"><a href="#cb7-89" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb7-90"><a href="#cb7-90" aria-hidden="true" tabindex="-1"></a>tabela_nulos(matriculas)</span>
-<span id="cb7-91"><a href="#cb7-91" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-92"><a href="#cb7-92" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-93"><a href="#cb7-93" aria-hidden="true" tabindex="-1"></a><span class="fu">### Situações de Discentes</span></span>
-<span id="cb7-94"><a href="#cb7-94" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-97"><a href="#cb7-97" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb7-98"><a href="#cb7-98" aria-hidden="true" tabindex="-1"></a>tabela_nulos(situacoes)</span>
-<span id="cb7-99"><a href="#cb7-99" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-100"><a href="#cb7-100" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-101"><a href="#cb7-101" aria-hidden="true" tabindex="-1"></a><span class="fu">### Cursos</span></span>
-<span id="cb7-102"><a href="#cb7-102" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-105"><a href="#cb7-105" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb7-106"><a href="#cb7-106" aria-hidden="true" tabindex="-1"></a>tabela_nulos(cursos)</span>
-<span id="cb7-107"><a href="#cb7-107" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-108"><a href="#cb7-108" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-109"><a href="#cb7-109" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb7-110"><a href="#cb7-110" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-111"><a href="#cb7-111" aria-hidden="true" tabindex="-1"></a><span class="fu">## Próximos Passos (Limpeza e Exportação)</span></span>
-<span id="cb7-112"><a href="#cb7-112" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-113"><a href="#cb7-113" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
-<span id="cb7-114"><a href="#cb7-114" aria-hidden="true" tabindex="-1"></a><span class="fu">## Etapas previstas antes de salvar em `data/processed/`</span></span>
-<span id="cb7-115"><a href="#cb7-115" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Duplicatas exatas:** remover as ~31% de linhas duplicadas em <span class="in">`matriculas`</span>.</span>
-<span id="cb7-116"><a href="#cb7-116" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Ausência estrutural:** não imputar notas em status sem avaliação (<span class="in">`INDEFERIDO`</span>, <span class="in">`TRANCADO`</span>, <span class="in">`DESISTENCIA`</span>) nem tratar <span class="in">`2026.2`</span> (<span class="in">`MATRICULADO`</span>) como semestre concluído.</span>
-<span id="cb7-117"><a href="#cb7-117" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Colapso de grão e exportação:** consolidar os dados limpos e salvar em <span class="in">`../data/processed/`</span> para alimentar as etapas seguintes (<span class="in">`02-inferencia.qmd`</span>, <span class="in">`03-modelos.qmd`</span> e <span class="in">`04-clusterizacao.qmd`</span>).</span>
-<span id="cb7-118"><a href="#cb7-118" aria-hidden="true" tabindex="-1"></a>:::</span>
+<div class="sourceCode" id="cb10" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "1. Limpeza e Auditoria Inicial dos Dados"</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Diagnóstico, tratamento de duplicatas/ausências estruturais e geração da base limpa em data/processed/"</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> today</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Escopo deste documento</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>Este relatório realiza a **auditoria inicial** e a **limpeza completa** das três tabelas brutas (<span class="in">`data/computacao_raw/`</span>), gerando as bases limpas em <span class="in">`data/processed/`</span> para as etapas de inferência, modelagem e clusterização.</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="fu">## Parte 0 — Auditoria Inicial dos Dados Brutos</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path(<span class="st">".."</span>)</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>RAW_DIR <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"computacao_raw"</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>PROCESSED_DIR <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"processed"</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>matriculas_raw <span class="op">=</span> pd.read_csv(</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>    RAW_DIR <span class="op">/</span> <span class="st">"matriculas_computacao_raw.csv.gz"</span>,</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>    sep<span class="op">=</span><span class="st">";"</span>,</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>    decimal<span class="op">=</span><span class="st">","</span>,</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    dtype<span class="op">=</span>{<span class="st">"id_turma"</span>: <span class="bu">str</span>, <span class="st">"discente"</span>: <span class="bu">str</span>, <span class="st">"id_curso"</span>: <span class="bu">str</span>, <span class="st">"unidade"</span>: <span class="bu">str</span>},</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>situacoes_raw <span class="op">=</span> pd.read_csv(</span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>    RAW_DIR <span class="op">/</span> <span class="st">"situacoes_computacao_raw.csv.gz"</span>,</span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>    sep<span class="op">=</span><span class="st">";"</span>,</span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>    dtype<span class="op">=</span>{<span class="st">"id_discente"</span>: <span class="bu">str</span>, <span class="st">"id_curso"</span>: <span class="bu">str</span>},</span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>cursos_raw <span class="op">=</span> pd.read_csv(</span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>    RAW_DIR <span class="op">/</span> <span class="st">"cursos_computacao.csv.gz"</span>,</span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>    sep<span class="op">=</span><span class="st">";"</span>,</span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>    dtype<span class="op">=</span><span class="bu">str</span>,</span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>resumo_bruto <span class="op">=</span> pd.DataFrame([</span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a>        <span class="st">"tabela"</span>: nome,</span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a>        <span class="st">"linhas"</span>: df.shape[<span class="dv">0</span>],</span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a>        <span class="st">"colunas"</span>: df.shape[<span class="dv">1</span>],</span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>        <span class="st">"duplicatas_exatas"</span>: <span class="bu">int</span>(df.duplicated().<span class="bu">sum</span>()),</span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>        <span class="st">"pct_duplicatas"</span>: <span class="bu">round</span>(df.duplicated().mean() <span class="op">*</span> <span class="dv">100</span>, <span class="dv">2</span>),</span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> nome, df <span class="kw">in</span> {</span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a>        <span class="st">"matriculas"</span>: matriculas_raw,</span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a>        <span class="st">"situacoes"</span>: situacoes_raw,</span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a>        <span class="st">"cursos"</span>: cursos_raw,</span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a>    }.items()</span>
+<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a>resumo_bruto</span>
+<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-61"><a href="#cb10-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-62"><a href="#cb10-62" aria-hidden="true" tabindex="-1"></a><span class="fu">### Valores Nulos por Coluna (Dados Brutos)</span></span>
+<span id="cb10-63"><a href="#cb10-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-66"><a href="#cb10-66" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb10-67"><a href="#cb10-67" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tabela_nulos(df: pd.DataFrame) <span class="op">-&gt;</span> pd.DataFrame:</span>
+<span id="cb10-68"><a href="#cb10-68" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
+<span id="cb10-69"><a href="#cb10-69" aria-hidden="true" tabindex="-1"></a>        pd.DataFrame({</span>
+<span id="cb10-70"><a href="#cb10-70" aria-hidden="true" tabindex="-1"></a>            <span class="st">"nulos"</span>: df.isna().<span class="bu">sum</span>(),</span>
+<span id="cb10-71"><a href="#cb10-71" aria-hidden="true" tabindex="-1"></a>            <span class="st">"pct_nulos"</span>: (df.isna().mean() <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">2</span>),</span>
+<span id="cb10-72"><a href="#cb10-72" aria-hidden="true" tabindex="-1"></a>            <span class="st">"dtype"</span>: df.dtypes.astype(<span class="bu">str</span>),</span>
+<span id="cb10-73"><a href="#cb10-73" aria-hidden="true" tabindex="-1"></a>        })</span>
+<span id="cb10-74"><a href="#cb10-74" aria-hidden="true" tabindex="-1"></a>        .reset_index(names<span class="op">=</span><span class="st">"coluna"</span>)</span>
+<span id="cb10-75"><a href="#cb10-75" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-76"><a href="#cb10-76" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-77"><a href="#cb10-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-78"><a href="#cb10-78" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset}</span>
+<span id="cb10-79"><a href="#cb10-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-80"><a href="#cb10-80" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Matrículas</span></span>
+<span id="cb10-81"><a href="#cb10-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-84"><a href="#cb10-84" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb10-85"><a href="#cb10-85" aria-hidden="true" tabindex="-1"></a>tabela_nulos(matriculas_raw)</span>
+<span id="cb10-86"><a href="#cb10-86" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-87"><a href="#cb10-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-88"><a href="#cb10-88" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Situações de Discentes</span></span>
+<span id="cb10-89"><a href="#cb10-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-92"><a href="#cb10-92" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb10-93"><a href="#cb10-93" aria-hidden="true" tabindex="-1"></a>tabela_nulos(situacoes_raw)</span>
+<span id="cb10-94"><a href="#cb10-94" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-95"><a href="#cb10-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-96"><a href="#cb10-96" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Cursos</span></span>
+<span id="cb10-97"><a href="#cb10-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-100"><a href="#cb10-100" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb10-101"><a href="#cb10-101" aria-hidden="true" tabindex="-1"></a>tabela_nulos(cursos_raw)</span>
+<span id="cb10-102"><a href="#cb10-102" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-103"><a href="#cb10-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-104"><a href="#cb10-104" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb10-105"><a href="#cb10-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-106"><a href="#cb10-106" aria-hidden="true" tabindex="-1"></a><span class="fu">## Parte 1 — Limpeza, Resolução de Conflitos e Exportação</span></span>
+<span id="cb10-107"><a href="#cb10-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-108"><a href="#cb10-108" aria-hidden="true" tabindex="-1"></a><span class="fu">### 1.0 Regras e Funções Auxiliares</span></span>
+<span id="cb10-109"><a href="#cb10-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-112"><a href="#cb10-112" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb10-113"><a href="#cb10-113" aria-hidden="true" tabindex="-1"></a>COMPUTACAO_CURSOS: <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">str</span>] <span class="op">=</span> {</span>
+<span id="cb10-114"><a href="#cb10-114" aria-hidden="true" tabindex="-1"></a>    <span class="st">"92127264"</span>: <span class="st">"BTI"</span>,</span>
+<span id="cb10-115"><a href="#cb10-115" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2000013"</span>: <span class="st">"CC"</span>,</span>
+<span id="cb10-116"><a href="#cb10-116" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2000026"</span>: <span class="st">"EC_NATAL"</span>,</span>
+<span id="cb10-117"><a href="#cb10-117" aria-hidden="true" tabindex="-1"></a>    <span class="st">"181657650"</span>: <span class="st">"EC_CAICO"</span>,</span>
+<span id="cb10-118"><a href="#cb10-118" aria-hidden="true" tabindex="-1"></a>    <span class="st">"17848940"</span>: <span class="st">"ES"</span>,</span>
+<span id="cb10-119"><a href="#cb10-119" aria-hidden="true" tabindex="-1"></a>    <span class="st">"178733979"</span>: <span class="st">"IA"</span>,</span>
+<span id="cb10-120"><a href="#cb10-120" aria-hidden="true" tabindex="-1"></a>    <span class="st">"185728896"</span>: <span class="st">"CD"</span>,</span>
+<span id="cb10-121"><a href="#cb10-121" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-122"><a href="#cb10-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-123"><a href="#cb10-123" aria-hidden="true" tabindex="-1"></a>DESCRICOES_ADMINISTRATIVAS: <span class="bu">set</span>[<span class="bu">str</span>] <span class="op">=</span> {<span class="st">"INDEFERIDO"</span>, <span class="st">"EXCLUIDA"</span>}</span>
+<span id="cb10-124"><a href="#cb10-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-125"><a href="#cb10-125" aria-hidden="true" tabindex="-1"></a>DESCRICAO_PRIORIDADE: <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">int</span>] <span class="op">=</span> {</span>
+<span id="cb10-126"><a href="#cb10-126" aria-hidden="true" tabindex="-1"></a>    <span class="st">"APROVADO"</span>: <span class="dv">1</span>,</span>
+<span id="cb10-127"><a href="#cb10-127" aria-hidden="true" tabindex="-1"></a>    <span class="st">"APROVADO POR NOTA"</span>: <span class="dv">1</span>,</span>
+<span id="cb10-128"><a href="#cb10-128" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO"</span>: <span class="dv">1</span>,</span>
+<span id="cb10-129"><a href="#cb10-129" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR MÉDIA E POR FALTAS"</span>: <span class="dv">1</span>,</span>
+<span id="cb10-130"><a href="#cb10-130" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR NOTA"</span>: <span class="dv">1</span>,</span>
+<span id="cb10-131"><a href="#cb10-131" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR NOTA E FALTA"</span>: <span class="dv">1</span>,</span>
+<span id="cb10-132"><a href="#cb10-132" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR FALTAS"</span>: <span class="dv">1</span>,</span>
+<span id="cb10-133"><a href="#cb10-133" aria-hidden="true" tabindex="-1"></a>    <span class="st">"MATRICULADO"</span>: <span class="dv">2</span>,</span>
+<span id="cb10-134"><a href="#cb10-134" aria-hidden="true" tabindex="-1"></a>    <span class="st">"TRANCADO"</span>: <span class="dv">3</span>,</span>
+<span id="cb10-135"><a href="#cb10-135" aria-hidden="true" tabindex="-1"></a>    <span class="st">"CANCELADO"</span>: <span class="dv">4</span>,</span>
+<span id="cb10-136"><a href="#cb10-136" aria-hidden="true" tabindex="-1"></a>    <span class="st">"DESISTENCIA"</span>: <span class="dv">5</span>,</span>
+<span id="cb10-137"><a href="#cb10-137" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-138"><a href="#cb10-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-139"><a href="#cb10-139" aria-hidden="true" tabindex="-1"></a>DESCRICAO_PARA_GRUPO: <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">str</span>] <span class="op">=</span> {</span>
+<span id="cb10-140"><a href="#cb10-140" aria-hidden="true" tabindex="-1"></a>    <span class="st">"APROVADO"</span>: <span class="st">"APROVADO"</span>,</span>
+<span id="cb10-141"><a href="#cb10-141" aria-hidden="true" tabindex="-1"></a>    <span class="st">"APROVADO POR NOTA"</span>: <span class="st">"APROVADO"</span>,</span>
+<span id="cb10-142"><a href="#cb10-142" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO"</span>: <span class="st">"REPROVADO"</span>,</span>
+<span id="cb10-143"><a href="#cb10-143" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR MÉDIA E POR FALTAS"</span>: <span class="st">"REPROVADO"</span>,</span>
+<span id="cb10-144"><a href="#cb10-144" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR NOTA"</span>: <span class="st">"REPROVADO"</span>,</span>
+<span id="cb10-145"><a href="#cb10-145" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR NOTA E FALTA"</span>: <span class="st">"REPROVADO"</span>,</span>
+<span id="cb10-146"><a href="#cb10-146" aria-hidden="true" tabindex="-1"></a>    <span class="st">"REPROVADO POR FALTAS"</span>: <span class="st">"REPROVADO"</span>,</span>
+<span id="cb10-147"><a href="#cb10-147" aria-hidden="true" tabindex="-1"></a>    <span class="st">"TRANCADO"</span>: <span class="st">"TRANCADO"</span>,</span>
+<span id="cb10-148"><a href="#cb10-148" aria-hidden="true" tabindex="-1"></a>    <span class="st">"CANCELADO"</span>: <span class="st">"CANCELADO"</span>,</span>
+<span id="cb10-149"><a href="#cb10-149" aria-hidden="true" tabindex="-1"></a>    <span class="st">"DESISTENCIA"</span>: <span class="st">"DESISTENCIA"</span>,</span>
+<span id="cb10-150"><a href="#cb10-150" aria-hidden="true" tabindex="-1"></a>    <span class="st">"MATRICULADO"</span>: <span class="st">"EM_ANDAMENTO"</span>,</span>
+<span id="cb10-151"><a href="#cb10-151" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-152"><a href="#cb10-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-153"><a href="#cb10-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-154"><a href="#cb10-154" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> semestre_idx(ano: <span class="bu">int</span>, periodo: <span class="bu">int</span>) <span class="op">-&gt;</span> <span class="bu">int</span>:</span>
+<span id="cb10-155"><a href="#cb10-155" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ano <span class="op">*</span> <span class="dv">2</span> <span class="op">+</span> (periodo <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb10-156"><a href="#cb10-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-157"><a href="#cb10-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-158"><a href="#cb10-158" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> classificar_split_temporal(ano: <span class="bu">int</span>, periodo: <span class="bu">int</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb10-159"><a href="#cb10-159" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="dv">2022</span>, <span class="dv">1</span>) <span class="op">&lt;=</span> (ano, periodo) <span class="op">&lt;=</span> (<span class="dv">2025</span>, <span class="dv">2</span>):</span>
+<span id="cb10-160"><a href="#cb10-160" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">"treino_val"</span></span>
+<span id="cb10-161"><a href="#cb10-161" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (ano, periodo) <span class="op">==</span> (<span class="dv">2026</span>, <span class="dv">1</span>):</span>
+<span id="cb10-162"><a href="#cb10-162" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">"teste"</span></span>
+<span id="cb10-163"><a href="#cb10-163" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (ano, periodo) <span class="op">==</span> (<span class="dv">2026</span>, <span class="dv">2</span>):</span>
+<span id="cb10-164"><a href="#cb10-164" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">"producao_2026_2"</span></span>
+<span id="cb10-165"><a href="#cb10-165" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"Semestre fora do escopo esperado: </span><span class="sc">{</span>ano<span class="sc">}</span><span class="ss">.</span><span class="sc">{</span>periodo<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb10-166"><a href="#cb10-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-167"><a href="#cb10-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-168"><a href="#cb10-168" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> parse_decimal_pt(series: pd.Series) <span class="op">-&gt;</span> pd.Series:</span>
+<span id="cb10-169"><a href="#cb10-169" aria-hidden="true" tabindex="-1"></a>    cleaned <span class="op">=</span> series.<span class="bu">str</span>.strip().replace(<span class="st">""</span>, np.nan).<span class="bu">str</span>.replace(<span class="st">","</span>, <span class="st">"."</span>, regex<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-170"><a href="#cb10-170" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.to_numeric(cleaned, errors<span class="op">=</span><span class="st">"raise"</span>).astype(<span class="bu">float</span>)</span>
+<span id="cb10-171"><a href="#cb10-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-172"><a href="#cb10-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-173"><a href="#cb10-173" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> parse_nullable_int(series: pd.Series) <span class="op">-&gt;</span> pd.Series:</span>
+<span id="cb10-174"><a href="#cb10-174" aria-hidden="true" tabindex="-1"></a>    cleaned <span class="op">=</span> series.<span class="bu">str</span>.strip().replace(<span class="st">""</span>, pd.NA)</span>
+<span id="cb10-175"><a href="#cb10-175" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.to_numeric(cleaned, errors<span class="op">=</span><span class="st">"raise"</span>).astype(<span class="st">"Int64"</span>)</span>
+<span id="cb10-176"><a href="#cb10-176" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-177"><a href="#cb10-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-178"><a href="#cb10-178" aria-hidden="true" tabindex="-1"></a><span class="fu">### 1.1 Colapso de Grão (`unidade` → `Aluno–Turma–Semestre`)</span></span>
+<span id="cb10-179"><a href="#cb10-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-182"><a href="#cb10-182" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb10-183"><a href="#cb10-183" aria-hidden="true" tabindex="-1"></a>mat <span class="op">=</span> pd.read_csv(RAW_DIR <span class="op">/</span> <span class="st">"matriculas_computacao_raw.csv.gz"</span>, sep<span class="op">=</span><span class="st">";"</span>, dtype<span class="op">=</span><span class="bu">str</span>, keep_default_na<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-184"><a href="#cb10-184" aria-hidden="true" tabindex="-1"></a>sit <span class="op">=</span> pd.read_csv(RAW_DIR <span class="op">/</span> <span class="st">"situacoes_computacao_raw.csv.gz"</span>, sep<span class="op">=</span><span class="st">";"</span>, dtype<span class="op">=</span><span class="bu">str</span>, keep_default_na<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-185"><a href="#cb10-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-186"><a href="#cb10-186" aria-hidden="true" tabindex="-1"></a>n_bruto <span class="op">=</span> <span class="bu">len</span>(mat)</span>
+<span id="cb10-187"><a href="#cb10-187" aria-hidden="true" tabindex="-1"></a>mat <span class="op">=</span> mat.drop_duplicates().copy()</span>
+<span id="cb10-188"><a href="#cb10-188" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Duplicatas exatas removidas: </span><span class="sc">{</span>n_bruto <span class="op">-</span> <span class="bu">len</span>(mat)<span class="sc">:,}</span><span class="ss"> (restam </span><span class="sc">{</span><span class="bu">len</span>(mat)<span class="sc">:,}</span><span class="ss">)"</span>)</span>
+<span id="cb10-189"><a href="#cb10-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-190"><a href="#cb10-190" aria-hidden="true" tabindex="-1"></a>mat <span class="op">=</span> mat.drop(columns<span class="op">=</span>[<span class="st">"faltas_unidade"</span>])</span>
+<span id="cb10-191"><a href="#cb10-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-192"><a href="#cb10-192" aria-hidden="true" tabindex="-1"></a>n_admin <span class="op">=</span> mat[<span class="st">"descricao"</span>].isin(DESCRICOES_ADMINISTRATIVAS).<span class="bu">sum</span>()</span>
+<span id="cb10-193"><a href="#cb10-193" aria-hidden="true" tabindex="-1"></a>mat <span class="op">=</span> mat[<span class="op">~</span>mat[<span class="st">"descricao"</span>].isin(DESCRICOES_ADMINISTRATIVAS)].copy()</span>
+<span id="cb10-194"><a href="#cb10-194" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Registros administrativos removidos: </span><span class="sc">{</span>n_admin<span class="sc">:,}</span><span class="ss"> (restam </span><span class="sc">{</span><span class="bu">len</span>(mat)<span class="sc">:,}</span><span class="ss">)"</span>)</span>
+<span id="cb10-195"><a href="#cb10-195" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-196"><a href="#cb10-196" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"ano_ref"</span>] <span class="op">=</span> mat[<span class="st">"ano_ref"</span>].astype(<span class="bu">int</span>)</span>
+<span id="cb10-197"><a href="#cb10-197" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"periodo_ref"</span>] <span class="op">=</span> mat[<span class="st">"periodo_ref"</span>].astype(<span class="bu">int</span>)</span>
+<span id="cb10-198"><a href="#cb10-198" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"nota_num"</span>] <span class="op">=</span> parse_decimal_pt(mat[<span class="st">"nota"</span>])</span>
+<span id="cb10-199"><a href="#cb10-199" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"media_final_num"</span>] <span class="op">=</span> parse_decimal_pt(mat[<span class="st">"media_final"</span>])</span>
+<span id="cb10-200"><a href="#cb10-200" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"total_faltas_num"</span>] <span class="op">=</span> parse_nullable_int(mat[<span class="st">"numero_total_faltas"</span>])</span>
+<span id="cb10-201"><a href="#cb10-201" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"reposicao_bool"</span>] <span class="op">=</span> mat[<span class="st">"reposicao"</span>] <span class="op">==</span> <span class="st">"true"</span></span>
+<span id="cb10-202"><a href="#cb10-202" aria-hidden="true" tabindex="-1"></a>mat[<span class="st">"prioridade"</span>] <span class="op">=</span> mat[<span class="st">"descricao"</span>].<span class="bu">map</span>(DESCRICAO_PRIORIDADE).fillna(<span class="dv">99</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb10-203"><a href="#cb10-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-204"><a href="#cb10-204" aria-hidden="true" tabindex="-1"></a>u1 <span class="op">=</span> (</span>
+<span id="cb10-205"><a href="#cb10-205" aria-hidden="true" tabindex="-1"></a>    mat[mat[<span class="st">"unidade"</span>] <span class="op">==</span> <span class="st">"1"</span>]</span>
+<span id="cb10-206"><a href="#cb10-206" aria-hidden="true" tabindex="-1"></a>    .sort_values([<span class="st">"ano_ref"</span>, <span class="st">"periodo_ref"</span>, <span class="st">"id_turma"</span>, <span class="st">"discente"</span>, <span class="st">"prioridade"</span>])</span>
+<span id="cb10-207"><a href="#cb10-207" aria-hidden="true" tabindex="-1"></a>    .groupby([<span class="st">"ano_ref"</span>, <span class="st">"periodo_ref"</span>, <span class="st">"id_turma"</span>, <span class="st">"discente"</span>], as_index<span class="op">=</span><span class="va">False</span>)[<span class="st">"nota_num"</span>]</span>
+<span id="cb10-208"><a href="#cb10-208" aria-hidden="true" tabindex="-1"></a>    .first()</span>
+<span id="cb10-209"><a href="#cb10-209" aria-hidden="true" tabindex="-1"></a>    .rename(columns<span class="op">=</span>{<span class="st">"nota_num"</span>: <span class="st">"nota_u1"</span>})</span>
+<span id="cb10-210"><a href="#cb10-210" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-211"><a href="#cb10-211" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-212"><a href="#cb10-212" aria-hidden="true" tabindex="-1"></a>df_enroll <span class="op">=</span> (</span>
+<span id="cb10-213"><a href="#cb10-213" aria-hidden="true" tabindex="-1"></a>    mat.sort_values([<span class="st">"ano_ref"</span>, <span class="st">"periodo_ref"</span>, <span class="st">"id_turma"</span>, <span class="st">"discente"</span>, <span class="st">"prioridade"</span>, <span class="st">"unidade"</span>])</span>
+<span id="cb10-214"><a href="#cb10-214" aria-hidden="true" tabindex="-1"></a>    .groupby([<span class="st">"ano_ref"</span>, <span class="st">"periodo_ref"</span>, <span class="st">"id_turma"</span>, <span class="st">"discente"</span>], as_index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-215"><a href="#cb10-215" aria-hidden="true" tabindex="-1"></a>    .agg(</span>
+<span id="cb10-216"><a href="#cb10-216" aria-hidden="true" tabindex="-1"></a>        id_curso<span class="op">=</span>(<span class="st">"id_curso"</span>, <span class="st">"first"</span>),</span>
+<span id="cb10-217"><a href="#cb10-217" aria-hidden="true" tabindex="-1"></a>        descricao<span class="op">=</span>(<span class="st">"descricao"</span>, <span class="st">"first"</span>),</span>
+<span id="cb10-218"><a href="#cb10-218" aria-hidden="true" tabindex="-1"></a>        media_final<span class="op">=</span>(<span class="st">"media_final_num"</span>, <span class="st">"first"</span>),</span>
+<span id="cb10-219"><a href="#cb10-219" aria-hidden="true" tabindex="-1"></a>        numero_total_faltas<span class="op">=</span>(<span class="st">"total_faltas_num"</span>, <span class="st">"first"</span>),</span>
+<span id="cb10-220"><a href="#cb10-220" aria-hidden="true" tabindex="-1"></a>        any_reposicao<span class="op">=</span>(<span class="st">"reposicao_bool"</span>, <span class="st">"any"</span>),</span>
+<span id="cb10-221"><a href="#cb10-221" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-222"><a href="#cb10-222" aria-hidden="true" tabindex="-1"></a>    .merge(u1, on<span class="op">=</span>[<span class="st">"ano_ref"</span>, <span class="st">"periodo_ref"</span>, <span class="st">"id_turma"</span>, <span class="st">"discente"</span>], how<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb10-223"><a href="#cb10-223" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-224"><a href="#cb10-224" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-225"><a href="#cb10-225" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"grupo_descricao"</span>] <span class="op">=</span> df_enroll[<span class="st">"descricao"</span>].<span class="bu">map</span>(DESCRICAO_PARA_GRUPO)</span>
+<span id="cb10-226"><a href="#cb10-226" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"sem_idx"</span>] <span class="op">=</span> [semestre_idx(a, p) <span class="cf">for</span> a, p <span class="kw">in</span> <span class="bu">zip</span>(df_enroll[<span class="st">"ano_ref"</span>], df_enroll[<span class="st">"periodo_ref"</span>])]</span>
+<span id="cb10-227"><a href="#cb10-227" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"split_temporal"</span>] <span class="op">=</span> [classificar_split_temporal(a, p) <span class="cf">for</span> a, p <span class="kw">in</span> <span class="bu">zip</span>(df_enroll[<span class="st">"ano_ref"</span>], df_enroll[<span class="st">"periodo_ref"</span>])]</span>
+<span id="cb10-228"><a href="#cb10-228" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"sigla_curso"</span>] <span class="op">=</span> df_enroll[<span class="st">"id_curso"</span>].<span class="bu">map</span>(COMPUTACAO_CURSOS)</span>
+<span id="cb10-229"><a href="#cb10-229" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"em_risco_amplo"</span>] <span class="op">=</span> df_enroll[<span class="st">"grupo_descricao"</span>].isin({<span class="st">"REPROVADO"</span>, <span class="st">"TRANCADO"</span>, <span class="st">"CANCELADO"</span>, <span class="st">"DESISTENCIA"</span>}).astype(<span class="bu">int</span>)</span>
+<span id="cb10-230"><a href="#cb10-230" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"elegivel_modelo_pos_u1"</span>] <span class="op">=</span> df_enroll[<span class="st">"nota_u1"</span>].notna()</span>
+<span id="cb10-231"><a href="#cb10-231" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-232"><a href="#cb10-232" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-233"><a href="#cb10-233" aria-hidden="true" tabindex="-1"></a><span class="fu">### 1.2 Histórico Anterior (`&lt; t`) e Exportação para `data/processed/`</span></span>
+<span id="cb10-234"><a href="#cb10-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-237"><a href="#cb10-237" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb10-238"><a href="#cb10-238" aria-hidden="true" tabindex="-1"></a>sit <span class="op">=</span> sit.drop_duplicates().copy()</span>
+<span id="cb10-239"><a href="#cb10-239" aria-hidden="true" tabindex="-1"></a>sit[<span class="st">"ano_ref"</span>] <span class="op">=</span> sit[<span class="st">"ano_ref"</span>].astype(<span class="bu">int</span>)</span>
+<span id="cb10-240"><a href="#cb10-240" aria-hidden="true" tabindex="-1"></a>sit[<span class="st">"periodo_ref"</span>] <span class="op">=</span> sit[<span class="st">"periodo_ref"</span>].astype(<span class="bu">int</span>)</span>
+<span id="cb10-241"><a href="#cb10-241" aria-hidden="true" tabindex="-1"></a>sit[<span class="st">"sem_idx"</span>] <span class="op">=</span> [semestre_idx(a, p) <span class="cf">for</span> a, p <span class="kw">in</span> <span class="bu">zip</span>(sit[<span class="st">"ano_ref"</span>], sit[<span class="st">"periodo_ref"</span>])]</span>
+<span id="cb10-242"><a href="#cb10-242" aria-hidden="true" tabindex="-1"></a>sit[<span class="st">"ano_ingresso_num"</span>] <span class="op">=</span> parse_nullable_int(sit[<span class="st">"ano_ingresso"</span>])</span>
+<span id="cb10-243"><a href="#cb10-243" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-244"><a href="#cb10-244" aria-hidden="true" tabindex="-1"></a>ano_ing_map <span class="op">=</span> sit.groupby(<span class="st">"id_discente"</span>)[<span class="st">"ano_ingresso_num"</span>].<span class="bu">min</span>()</span>
+<span id="cb10-245"><a href="#cb10-245" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"ano_ingresso"</span>] <span class="op">=</span> df_enroll[<span class="st">"discente"</span>].<span class="bu">map</span>(ano_ing_map)</span>
+<span id="cb10-246"><a href="#cb10-246" aria-hidden="true" tabindex="-1"></a>df_enroll[<span class="st">"tempo_curso_anos"</span>] <span class="op">=</span> df_enroll[<span class="st">"ano_ref"</span>] <span class="op">-</span> df_enroll[<span class="st">"ano_ingresso"</span>].astype(<span class="bu">float</span>)</span>
+<span id="cb10-247"><a href="#cb10-247" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-248"><a href="#cb10-248" aria-hidden="true" tabindex="-1"></a>aluno_sem <span class="op">=</span> (</span>
+<span id="cb10-249"><a href="#cb10-249" aria-hidden="true" tabindex="-1"></a>    df_enroll.groupby([<span class="st">"discente"</span>, <span class="st">"sem_idx"</span>, <span class="st">"ano_ref"</span>, <span class="st">"periodo_ref"</span>, <span class="st">"split_temporal"</span>, <span class="st">"sigla_curso"</span>], as_index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-250"><a href="#cb10-250" aria-hidden="true" tabindex="-1"></a>    .agg(</span>
+<span id="cb10-251"><a href="#cb10-251" aria-hidden="true" tabindex="-1"></a>        n_turmas<span class="op">=</span>(<span class="st">"id_turma"</span>, <span class="st">"nunique"</span>),</span>
+<span id="cb10-252"><a href="#cb10-252" aria-hidden="true" tabindex="-1"></a>        media_semestral<span class="op">=</span>(<span class="st">"media_final"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb10-253"><a href="#cb10-253" aria-hidden="true" tabindex="-1"></a>        nota_u1_mean<span class="op">=</span>(<span class="st">"nota_u1"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb10-254"><a href="#cb10-254" aria-hidden="true" tabindex="-1"></a>        taxa_risco_sem<span class="op">=</span>(<span class="st">"em_risco_amplo"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb10-255"><a href="#cb10-255" aria-hidden="true" tabindex="-1"></a>        total_faltas_sem<span class="op">=</span>(<span class="st">"numero_total_faltas"</span>, <span class="st">"sum"</span>),</span>
+<span id="cb10-256"><a href="#cb10-256" aria-hidden="true" tabindex="-1"></a>        usou_reposicao_sem<span class="op">=</span>(<span class="st">"any_reposicao"</span>, <span class="st">"max"</span>),</span>
+<span id="cb10-257"><a href="#cb10-257" aria-hidden="true" tabindex="-1"></a>        tempo_curso_anos<span class="op">=</span>(<span class="st">"tempo_curso_anos"</span>, <span class="st">"first"</span>),</span>
+<span id="cb10-258"><a href="#cb10-258" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-259"><a href="#cb10-259" aria-hidden="true" tabindex="-1"></a>    .sort_values([<span class="st">"discente"</span>, <span class="st">"sem_idx"</span>])</span>
+<span id="cb10-260"><a href="#cb10-260" aria-hidden="true" tabindex="-1"></a>    .reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-261"><a href="#cb10-261" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-262"><a href="#cb10-262" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-263"><a href="#cb10-263" aria-hidden="true" tabindex="-1"></a>aluno_sem[<span class="st">"semestres_prev"</span>] <span class="op">=</span> aluno_sem.groupby(<span class="st">"discente"</span>).cumcount()</span>
+<span id="cb10-264"><a href="#cb10-264" aria-hidden="true" tabindex="-1"></a>aluno_sem[<span class="st">"media_hist_prev"</span>] <span class="op">=</span> aluno_sem.groupby(<span class="st">"discente"</span>)[<span class="st">"media_semestral"</span>].transform(<span class="kw">lambda</span> s: s.shift(<span class="dv">1</span>).expanding().mean())</span>
+<span id="cb10-265"><a href="#cb10-265" aria-hidden="true" tabindex="-1"></a>aluno_sem[<span class="st">"risco_hist_prev"</span>] <span class="op">=</span> aluno_sem.groupby(<span class="st">"discente"</span>)[<span class="st">"taxa_risco_sem"</span>].transform(<span class="kw">lambda</span> s: s.shift(<span class="dv">1</span>).expanding().mean())</span>
+<span id="cb10-266"><a href="#cb10-266" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-267"><a href="#cb10-267" aria-hidden="true" tabindex="-1"></a>hist_cols <span class="op">=</span> [<span class="st">"discente"</span>, <span class="st">"sem_idx"</span>, <span class="st">"n_turmas"</span>, <span class="st">"semestres_prev"</span>, <span class="st">"media_hist_prev"</span>, <span class="st">"risco_hist_prev"</span>]</span>
+<span id="cb10-268"><a href="#cb10-268" aria-hidden="true" tabindex="-1"></a>df_enroll <span class="op">=</span> df_enroll.merge(aluno_sem[hist_cols], on<span class="op">=</span>[<span class="st">"discente"</span>, <span class="st">"sem_idx"</span>], how<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb10-269"><a href="#cb10-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-270"><a href="#cb10-270" aria-hidden="true" tabindex="-1"></a>PROCESSED_DIR.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-271"><a href="#cb10-271" aria-hidden="true" tabindex="-1"></a>enroll_path <span class="op">=</span> PROCESSED_DIR <span class="op">/</span> <span class="st">"matriculas_limpas.csv.gz"</span></span>
+<span id="cb10-272"><a href="#cb10-272" aria-hidden="true" tabindex="-1"></a>aluno_path <span class="op">=</span> PROCESSED_DIR <span class="op">/</span> <span class="st">"resumo_aluno_semestre.csv.gz"</span></span>
+<span id="cb10-273"><a href="#cb10-273" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-274"><a href="#cb10-274" aria-hidden="true" tabindex="-1"></a>df_enroll.to_csv(enroll_path, sep<span class="op">=</span><span class="st">";"</span>, index<span class="op">=</span><span class="va">False</span>, compression<span class="op">=</span><span class="st">"gzip"</span>)</span>
+<span id="cb10-275"><a href="#cb10-275" aria-hidden="true" tabindex="-1"></a>aluno_sem.to_csv(aluno_path, sep<span class="op">=</span><span class="st">";"</span>, index<span class="op">=</span><span class="va">False</span>, compression<span class="op">=</span><span class="st">"gzip"</span>)</span>
+<span id="cb10-276"><a href="#cb10-276" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-277"><a href="#cb10-277" aria-hidden="true" tabindex="-1"></a>df_enroll.groupby(<span class="st">"split_temporal"</span>).agg(</span>
+<span id="cb10-278"><a href="#cb10-278" aria-hidden="true" tabindex="-1"></a>    matriculas<span class="op">=</span>(<span class="st">"discente"</span>, <span class="st">"size"</span>),</span>
+<span id="cb10-279"><a href="#cb10-279" aria-hidden="true" tabindex="-1"></a>    alunos_unicos<span class="op">=</span>(<span class="st">"discente"</span>, <span class="st">"nunique"</span>),</span>
+<span id="cb10-280"><a href="#cb10-280" aria-hidden="true" tabindex="-1"></a>    pct_elegivel_pos_u1<span class="op">=</span>(<span class="st">"elegivel_modelo_pos_u1"</span>, <span class="kw">lambda</span> s: <span class="bu">round</span>(s.mean() <span class="op">*</span> <span class="dv">100</span>, <span class="dv">1</span>)),</span>
+<span id="cb10-281"><a href="#cb10-281" aria-hidden="true" tabindex="-1"></a>    taxa_risco_amplo<span class="op">=</span>(<span class="st">"em_risco_amplo"</span>, <span class="kw">lambda</span> s: <span class="bu">round</span>(s.mean() <span class="op">*</span> <span class="dv">100</span>, <span class="dv">1</span>)),</span>
+<span id="cb10-282"><a href="#cb10-282" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-283"><a href="#cb10-283" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code><button title="Copiar para a área de transferência" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
