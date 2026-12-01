@@ -4,8 +4,10 @@
 :root {
   --accent-orange: #ff4d00;
   --accent-blue: #3b7bff;
-  --bs-link-color: #3b7bff;
-  --bs-link-hover-color: #ff4d00;
+  --bs-link-color: #ff4d00;
+  --bs-link-color-rgb: 255, 77, 0;
+  --bs-link-hover-color: #cc3d00;
+  --bs-link-hover-color-rgb: 204, 61, 0;
 }
 
 body,
@@ -19,6 +21,12 @@ h1, h2, h3, h4, h5, h6,
 
 body {
   line-height: 1.68;
+}
+
+.quarto-content p,
+.quarto-content li {
+  text-align: justify;
+  hyphens: auto;
 }
 
 body.quarto-light {
@@ -50,10 +58,12 @@ h1, h2, h3 {
   color: inherit !important;
 }
 
+#quarto-document-content a,
+main a,
 .quarto-content p a,
 .quarto-content li a,
 .quarto-title-breadcrumbs .breadcrumb a {
-  color: var(--accent-blue) !important;
+  color: var(--accent-orange) !important;
 }
 
 .nav-tabs .nav-link {
