@@ -60,7 +60,7 @@ Todos os dados originais são públicos e estão disponíveis no [Portal de Dado
 - **Python 3.10+**
 - **Quarto CLI** (`quarto`) + **Jupyter** (`jupyter`) para renderizar os arquivos `.qmd`
 - **Bibliotecas Python:**
-  - Já utilizadas (`scripts/01_recorte_computacao.py` e `limpeza_dados.qmd`): `pandas`
+  - Já utilizadas (`scripts/01_recorte_computacao.py` e `quartos/01-limpeza.qmd`): `pandas`, `numpy`
   - Previstas para as próximas etapas (inferência, visualização e ML): `numpy`, `scipy`, `matplotlib`, `seaborn`, `scikit-learn`
 
 ```bash
@@ -79,3 +79,19 @@ pip install pandas numpy scipy matplotlib seaborn scikit-learn jupyter
   ```bash
   python3 scripts/01_recorte_computacao.py
   ```
+
+## Como Visualizar o Relatório Localmente
+
+- **Modo interativo com atualização automática (recomendado):**  
+  Na raiz do projeto, execute o servidor de pré-visualização do Quarto:
+  ```bash
+  quarto preview
+  ```
+  O navegador abrirá automaticamente com o site completo (e recarregará a cada alteração nos `.qmd` ou no `styles.css`).
+
+- **Apenas servir o HTML já gerado em `_site/`:**  
+  Caso já tenha rodado `quarto render`, você pode abrir um servidor HTTP local:
+  ```bash
+  python3 -m http.server -d _site 8000
+  ```
+  E acessar `http://localhost:8000` no navegador.
