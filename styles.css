@@ -23,8 +23,8 @@ body {
   line-height: 1.68;
 }
 
-.quarto-content p,
-.quarto-content li {
+#quarto-document-content p:not(.subtitle),
+#quarto-document-content li:not(.nav-item) {
   text-align: justify;
   hyphens: auto;
 }
@@ -60,8 +60,8 @@ h1, h2, h3 {
 
 #quarto-document-content a,
 main a,
-.quarto-content p a,
-.quarto-content li a,
+#quarto-content p a,
+#quarto-content li a,
 .quarto-title-breadcrumbs .breadcrumb a {
   color: var(--accent-orange) !important;
 }
