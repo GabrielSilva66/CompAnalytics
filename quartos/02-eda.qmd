@@ -76,3 +76,87 @@ print("Tipos de dados convertidos")
 print(matriculas_limpas.dtypes)
 
 ```
+
+
+### 1.2 Analisando taxa de reprovação com reposição
+
+As flags *usou_reposicao* e  *usou_reposicao_u1* nos indicam se o aluno teve que fazer a prova repositiva.
+Vejamos as proporções dos status finais (*resultado_disciplina*) entre os alunos que usaram reposição:
+
+```{python}
+rep_alunos = matriculas_limpas[matriculas_limpas['usou_reposicao_semestre'] == True]
+prop_resultados = rep_alunos['resultado_disciplina'].value_counts(normalize=True).reset_index()
+prop_resultados.columns = ['resultado_disciplina', 'proporcao']
+
+# tabela de status dos alunos que fizeram a reposição
+display(prop_resultados)
+
+# filtrar apenas os status  para o gráfico
+status_interesse = ['APROVADO POR NOTA', 'APROVADO', 'REPROVADO', 'REPROVADO POR NOTA']
+prop_grafico = prop_resultados[prop_resultados['resultado_disciplina'].isin(status_interesse)]
+
+plt.figure(figsize=(8, 5))
+sns.barplot(data=prop_grafico, x='resultado_disciplina', y='proporcao', hue='resultado_disciplina', palette='viridis', legend=False)
+plt.title('Proporção de Resultados Específicos para Alunos que usaram Reposição')
+plt.xlabel('Resultado da Disciplina')
+plt.ylabel('Proporção')
+plt.grid(axis='y', linestyle='--', alpha=0.7)
+plt.show()
+
+display(
+    f"Porcentagem de alunos na repositiva aprovados: "
+    f"{prop_resultados[
+        prop_resultados['resultado_disciplina'].str.contains(
+            'APROVADO', na=False
+        )
+    ]['proporcao'].sum() * 100:.2f}%"
+)
+```
+Para os estudantes que precisam fazer a reposição, cerca de $70\%$ consegue a aprovação (status *APROVADO POR NOTA* e *APROVADO*).
+
+Analisando a tabela com a proporção de resultados para os alunos em avaliação repositiva, podemos ver uma porcentagem não nula para
+a situação *TRANCADO*, o que pode indicar o problema que, no dataset original, o valor da flag é definido no momento que o aluno registra
+alguma nota abaixo do limiar de prova repositiva em alguma unidade do semestre (3.0 até 2023.2 e e 4.0 a partir de 2024.1).
+
+A presença da coluna *usou_reposicao_u1* nos permite observar os resultados dos alunos que fazem a repositiva substituindo a primeira avaliação - ou seja,
+alunos cuja menor nota no semestre foi da 1° unidade:
+
+```{python}
+rep_u1_alunos = matriculas_limpas[matriculas_limpas['usou_reposicao_u1'] == True]
+
+prop_resultados_u1 = rep_u1_alunos['resultado_disciplina'].value_counts(normalize=True).reset_index()
+prop_resultados_u1.columns = ['resultado_disciplina', 'proporcao']
+
+print("== Proporções Completas para Alunos que Usaram Reposição na U1 ==")
+display(prop_resultados_u1)
+
+status_interesse = ['APROVADO POR NOTA', 'APROVADO', 'REPROVADO', 'REPROVADO POR NOTA']
+prop_u1_grafico = prop_resultados_u1[prop_resultados_u1['resultado_disciplina'].isin(status_interesse)]
+
+plt.figure(figsize=(8, 5))
+sns.barplot(data=prop_u1_grafico, x='resultado_disciplina', y='proporcao', hue='resultado_disciplina', palette='mako', legend=False)
+plt.title('Proporção de Resultados para Alunos que usaram Reposição na U1 (Primeira Nota)')
+plt.xlabel('Resultado da Disciplina')
+plt.ylabel('Proporção')
+plt.grid(axis='y', linestyle='--', alpha=0.7)
+plt.show()
+
+display(
+    f"Porcentagem de alunos com repositiva na U1 aprovados: "
+    f"{prop_resultados_u1[
+        prop_resultados_u1['resultado_disciplina'].str.contains(
+            'APROVADO', na=False
+        )
+    ]['proporcao'].sum() * 100:.2f}%"
+)
+```
+
+Podemos ver que, para os alunos que tiveram notas insuficientes na primeira unidade, quase $80\%$ consegue a aprovação na avaliação repositiva.
+Isso é um indicativo forte que alunos com desempenho aquém no início do semestre possuem maior capacidade de se recuperarem. Esta flag, no entanto,
+não estará presente no nosso dataset de treino para o agrupamento - o *resumo_aluno_semestre* - pois configuraria um vazamento de dados.
+
+A afirmação de que o aluno substituiria - "usaria" - a reposição na primeira nota só pode ser feita posteriormente, pois: significa que o discente
+conseguiu resultados melhores nas unidades posteriores e não desistiu ou trancou o componente.
+
+O resultado acima, portanto, estaria representando os alunos que, após um deslize inicial,
+tiveram uma tendência de melhoria com o decorrer do semestre.
