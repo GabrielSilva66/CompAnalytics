@@ -21,8 +21,8 @@ website:
         contents:
           - text: "1. Limpeza e Auditoria"
             href: quartos/01-limpeza.qmd
-          - text: "2. Inferência Estatística"
-            href: quartos/02-inferencia.qmd
+          - text: "2. Análise Exploratória"
+            href: quartos/02-eda.qmd
 
 language:
   title-block-author-single: "Autor"

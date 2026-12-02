@@ -31,7 +31,7 @@ Todos os dados originais são públicos e estão disponíveis no [Portal de Dado
 ├── index.qmd                             # Página inicial do site
 ├── quartos/                              # Relatórios Quarto por etapa
 │   ├── 01-limpeza.qmd                    # Auditoria inicial e limpeza das 3 tabelas
-│   ├── 02-inferencia.qmd                 # EDA e testes estatísticos
+│   ├── 02-eda.qmd                        # Análise exploratória de dados
 │   ├── 03-modelos.qmd                    # Regressão e classificação
 │   └── 04-clusterizacao.qmd              # PCA, K-Means e árvore substituta
 ├── styles.css                            # Tema customizado
@@ -61,7 +61,7 @@ Todos os dados originais são públicos e estão disponíveis no [Portal de Dado
 - **Quarto CLI** (`quarto`) + **Jupyter** (`jupyter`) para renderizar os arquivos `.qmd`
 - **Bibliotecas Python:**
   - Já utilizadas (`scripts/01_recorte_computacao.py` e `quartos/01-limpeza.qmd`): `pandas`, `numpy`
-  - Previstas para as próximas etapas (inferência, visualização e ML): `numpy`, `scipy`, `matplotlib`, `seaborn`, `scikit-learn`
+  - Previstas para as próximas etapas (visualização e ML): `numpy`, `scipy`, `matplotlib`, `seaborn`, `scikit-learn`
 
 ```bash
 pip install pandas numpy scipy matplotlib seaborn scikit-learn jupyter
