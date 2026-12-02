@@ -426,12 +426,11 @@ Para facilitar o uso nas etapas seguintes (inferência, modelagem e clusterizaç
 | `taxa_risco_anterior` | Pré-semestre | Proporção de insucessos (reprovação/trancamento/desistência) até o semestre anterior. |
 | `sem_historico_anterior` | Pré-semestre | Indica se o aluno não possui histórico anterior na janela (*cold start*). |
 | `nota_u1` | Pós-U1 | Nota da 1ª unidade na disciplina. |
-| `usou_reposicao_u1` | Pós-U1 | Indica se houve prova de reposição na 1ª unidade. |
-| `elegivel_modelo_pos_u1` | Pós-U1 | Indica se a matrícula possui `nota_u1` lançada para o modelo pós-U1. |
+| `usou_reposicao_u1` | Pós-semestre | Indica se houve prova de reposição na 1ª unidade (registrada ao fim do semestre; não usar no $X$ pós-U1). |
 | `resultado_disciplina`, `grupo_descricao` | Pós-semestre | Desfecho detalhado no SIGAA e agrupado (aprovado, reprovado, trancado, etc.). |
 | `media_final`, `numero_total_faltas` | Pós-semestre | Média final da disciplina e total acumulado de faltas. |
 | `usou_reposicao_semestre` | Pós-semestre | Indica se houve reposição em qualquer unidade do semestre. |
-| `em_risco_amplo` | Alvo ($y$) | 1 para reprovação, trancamento, cancelamento ou desistência; 0 caso contrário. |
+| `em_risco_amplo` | Alvo ($y$) | `1` para reprovação, trancamento, cancelamento ou desistência; `0` para aprovado; `NA` para em andamento. |
 
 #### Resumo aluno–semestre (`resumo_aluno_semestre`)
 
@@ -442,7 +441,8 @@ Para facilitar o uso nas etapas seguintes (inferência, modelagem e clusterizaç
 | `n_turmas`, `tempo_curso_anos` | Pré-semestre | Carga de turmas no semestre e anos desde o ingresso. |
 | `semestres_anteriores`, `sem_historico_anterior` | Pré-semestre | Semestres anteriores observados e indicador de ausência de histórico. |
 | `media_hist_anterior`, `taxa_risco_anterior` | Pré-semestre | Média e taxa de risco acumuladas até o semestre anterior (ponderadas). |
-| `nota_u1_mean`, `usou_reposicao_u1_sem` | Pós-U1 | Média das notas da 1ª unidade e uso de reposição na U1 no semestre. |
+| `nota_u1_mean` | Pós-U1 | Média das notas da 1ª unidade do aluno no semestre. |
+| `usou_reposicao_u1_sem` | Pós-semestre | Indica se houve reposição na 1ª unidade no semestre (registrada ao fim do semestre; não usar no $X$ pós-U1). |
 | `media_semestral`, `taxa_risco_sem` | Pós-semestre | Média das médias finais e proporção de insucessos do aluno no semestre. |
 | `total_faltas_sem`, `usou_reposicao_sem` | Pós-semestre | Soma das faltas no semestre (preserva `NA` se ausentes) e reposição no semestre. |
 
