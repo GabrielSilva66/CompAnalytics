@@ -289,8 +289,14 @@ df_enroll["grupo_descricao"] = df_enroll["resultado_disciplina"].map(DESCRICAO_P
 df_enroll["sigla_curso"] = df_enroll["id_curso"].map(COMPUTACAO_CURSOS)
 df_enroll["sem_idx"] = df_enroll.apply(lambda r: semestre_idx(r["ano"], r["semestre"]), axis=1)
 df_enroll["split_temporal"] = df_enroll.apply(lambda r: classificar_split_temporal(r["ano"], r["semestre"]), axis=1)
-df_enroll["em_risco_amplo"] = df_enroll["grupo_descricao"].isin({"REPROVADO", "TRANCADO", "CANCELADO", "DESISTENCIA"}).astype(int)
-df_enroll["elegivel_modelo_pos_u1"] = df_enroll["nota_u1"].notna()
+
+# Alvo binário anulável: 0 = APROVADO, 1 = Insucesso amplo, pd.NA = EM_ANDAMENTO
+df_enroll["em_risco_amplo"] = pd.Series(pd.NA, index=df_enroll.index, dtype="Int64")
+df_enroll.loc[df_enroll["grupo_descricao"] == "APROVADO", "em_risco_amplo"] = 0
+df_enroll.loc[
+    df_enroll["grupo_descricao"].isin({"REPROVADO", "TRANCADO", "CANCELADO", "DESISTENCIA"}),
+    "em_risco_amplo",
+] = 1
 
 # Amostra após o colapso de grão (1 linha por aluno, turma e semestre)
 df_enroll.head()
