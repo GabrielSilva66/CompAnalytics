@@ -6,7 +6,7 @@ date: today
 
 ## Motivação
 
-Antes de ajustar qualquer modelo estatístico ou de aprendizado de máquina, é fundamental entender a estrutura real dos dados extraídos do SIGAA. Nesta etapa, realizamos a auditoria inicial das três tabelas brutas dos cursos de Computação da UFRN — matrículas, situações de discentes e cursos — para identificar duplicatas, inconsistências de formato e valores ausentes estruturais, consolidando ao final uma base limpa pronta para as etapas seguintes.
+Antes de ajustar qualquer modelo estatístico ou de aprendizado de máquina, é necessário entender a estrutura real dos dados extraídos do SIGAA. Nesta etapa, realizamos a auditoria inicial das três tabelas brutas dos cursos de Computação da UFRN (matrículas, situações de discentes e cursos) para identificar duplicatas, inconsistências de formato e valores ausentes estruturais, consolidando ao final uma base limpa pronta para as etapas seguintes.
 
 ## Parte 0 — Auditoria inicial dos dados brutos
 
@@ -72,9 +72,9 @@ pct_matriculado_2026_2 = (n_matriculado_2026_2 / n_matriculado_total) * 100
 
 ### O que a auditoria inicial revelou
 
-A tabela de **matrículas** possui *{python} f"{n_mat_raw:,}".replace(",", ".")* linhas distribuídas em *{python} matriculas_raw.shape[1]* colunas, mas cerca de *{python} f"{pct_dup_mat:.1f}".replace(".", ",")*% delas são **duplicatas exatas** — linhas idênticas repetidas no arquivo bruto. Além disso, o grão atual não representa um aluno por turma: cada matrícula se repete de três a quatro vezes por causa da coluna de unidade avaliativa (1, 2, 3 e 4).
+A tabela de matrículas possui `{python} f"{n_mat_raw:,}".replace(",", ".")` linhas distribuídas em `{python} matriculas_raw.shape[1]` colunas, mas cerca de `{python} f"{pct_dup_mat:.1f}".replace(".", ",")`% delas são duplicatas exatas. Além disso, o grão atual não representa um aluno por turma: cada matrícula se repete até três vezes por causa da coluna de unidade avaliativa (1, 2 e 3).
 
-A tabela de **situações de discentes** tem *{python} f"{n_sit_raw:,}".replace(",", ".")* linhas e nenhum valor nulo, mas funciona como um registro longitudinal de eventos: um mesmo aluno aparece várias vezes sempre que muda de vínculo (por exemplo, de cadastrado para ativo, trancado ou formado). Já a tabela de **cursos** reúne os *{python} n_cursos_raw* cursos de graduação em Computação da UFRN, incluindo dois cursos novos iniciados em 2026 (Inteligência Artificial e Ciência de Dados).
+A tabela de situações de discentes tem `{python} f"{n_sit_raw:,}".replace(",", ".")` linhas e nenhum valor nulo, mas funciona como um registro longitudinal de eventos: um mesmo aluno aparece várias vezes sempre que muda de vínculo (por exemplo, de cadastrado para ativo, trancado ou formado). Já a tabela de cursos reúne os `{python} n_cursos_raw` cursos de graduação em Computação da UFRN, incluindo dois cursos novos iniciados em 2026 (Inteligência Artificial e Ciência de Dados).
 
 ### Valores nulos por coluna
 
@@ -100,7 +100,7 @@ tabela_nulos(cursos_raw)
 
 :::
 
-Observando os nulos em matrículas, nota-se que parte relevante das linhas não possui unidade, nota, reposição, média final ou total de faltas. Antes de decidir por qualquer imputação, precisamos verificar **por que** esses valores faltam.
+Observando os nulos em matrículas, nota-se que parte relevante das linhas não possui unidade, nota, reposição, média final ou total de faltas. Antes de decidir por qualquer imputação, precisamos verificar por que esses valores faltam.
 
 ```{python}
 # Evidência de ausência estrutural por status (desfecho da matrícula)
@@ -123,10 +123,10 @@ auditoria_status = (
 auditoria_status
 ```
 
-O cruzamento acima confirma que a ausência de notas é **estrutural**, e não aleatória:
+O cruzamento acima confirma que a ausência de notas é estrutural, e não aleatória:
 
-- **Registros administrativos e desistências precoces** (indeferido, excluída, desistência, trancado e cancelado) não chegam a ter avaliações lançadas na maioria dos casos — imputar a média nessas linhas fabricaria notas inexistentes.
-- **Semestre 2026.2 em andamento:** como mostra a distribuição abaixo, das *{python} f"{n_matriculado_total:,}".replace(",", ".")* linhas com status matriculado, *{python} f"{n_matriculado_2026_2:,}".replace(",", ".")* (*{python} f"{pct_matriculado_2026_2:.2f}".replace(".", ",")*%) pertencem a 2026.2. Como o período ainda estava em curso na data de extração, a maioria das turmas ainda não havia lançado notas das unidades nem fechado a média final. Por isso, 2026.2 é mantido separado do treino e do teste de 2026.1.
+- **Registros administrativos e desistências precoces** (indeferido, excluída, desistência, trancado e cancelado) não chegam a ter avaliações lançadas na maioria dos casos, então imputar a média nessas linhas fabricaria notas inexistentes.
+- **Semestre 2026.2 em andamento:** como mostra a distribuição abaixo, das `{python} f"{n_matriculado_total:,}".replace(",", ".")` linhas com status matriculado, `{python} f"{n_matriculado_2026_2:,}".replace(",", ".")` (`{python} f"{pct_matriculado_2026_2:.2f}".replace(".", ",")`%) pertencem a 2026.2. Como o período ainda estava em curso na data de extração, a maioria das turmas ainda não havia lançado notas das unidades nem fechado a média final. Por isso, 2026.2 é mantido separado do treino e do teste de 2026.1.
 
 ```{python}
 mat_por_sem
@@ -167,9 +167,9 @@ DESCRICAO_PRIORIDADE: dict[str, int] = {
     "REPROVADO POR FALTAS": 5,
     "REPROVADO POR NOTA E FALTA": 6,
     "REPROVADO POR MÉDIA E POR FALTAS": 7,
-    "MATRICULADO": 8,
-    "TRANCADO": 9,
-    "CANCELADO": 10,
+    "TRANCADO": 8,
+    "CANCELADO": 9,
+    "MATRICULADO": 10,
     "DESISTENCIA": 11,
 }
 
@@ -214,7 +214,7 @@ def parse_nullable_int(series: pd.Series) -> pd.Series:
 
 ### 1.1 Limpeza inicial e colapso de grão
 
-Primeiro removemos as duplicatas exatas, filtramos registros administrativos (indeferimentos e matrículas excluídas) e **descartamos a coluna de faltas por unidade por ter variância zero**: 100% dos valores preenchidos são zero, enquanto as faltas reais ficam registradas no total de faltas da disciplina.
+Primeiro removemos as duplicatas exatas, filtramos registros administrativos (indeferimentos e matrículas excluídas) e descartamos a coluna de faltas por unidade por ter variância zero: 100% dos valores preenchidos são zero, enquanto as faltas reais ficam registradas no total de faltas da disciplina.
 
 ```{python}
 mat = matriculas_raw.copy()
@@ -239,7 +239,7 @@ assert not status_nao_mapeados, f"Status não mapeados: {status_nao_mapeados}"
 mat.head()
 ```
 
-Em seguida, convertemos os tipos numéricos (vírgula decimal para ponto) e extraímos **apenas a nota e a reposição da 1ª unidade** (*nota_u1* e *usou_reposicao_u1*) para evitar *data leakage* em alertas precoces pós-U1.
+Em seguida, convertemos os tipos numéricos (vírgula decimal para ponto) e extraímos apenas a nota e a reposição da 1ª unidade (*nota_u1* e *usou_reposicao_u1*) para evitar *data leakage* em alertas precoces pós-U1.
 
 ```{python}
 mat["ano_ref"] = mat["ano_ref"].astype(int)
@@ -262,7 +262,7 @@ u1 = (
 )
 ```
 
-Agora colapsamos as unidades (1 a 4) para **uma única linha por aluno, turma e semestre** (*df_enroll*), mantendo *usou_reposicao_semestre* separado como variável pós-semestre (assim como *media_final* e *numero_total_faltas*).
+Agora colapsamos as unidades (1 a 3) para uma única linha por aluno, turma e semestre (*df_enroll*), mantendo *usou_reposicao_semestre* separado como variável pós-semestre (assim como *media_final* e *numero_total_faltas*).
 
 ```{python}
 df_enroll = (
@@ -293,7 +293,7 @@ df_enroll.head()
 
 ### 1.2 Ano de ingresso, resumo aluno–semestre e histórico anterior
 
-Primeiro limpamos a tabela de situações para obter o **ano de ingresso** de cada estudante e calcular o tempo de curso (*tempo_curso_anos*).
+Primeiro limpamos a tabela de situações para obter o ano de ingresso de cada estudante e calcular o tempo de curso (*tempo_curso_anos*).
 
 ```{python}
 sit = sit.drop_duplicates().copy()
@@ -308,7 +308,7 @@ df_enroll["ano_ingresso"] = df_enroll["id_discente"].map(ano_ing_map)
 df_enroll["tempo_curso_anos"] = df_enroll["ano"] - df_enroll["ano_ingresso"].astype(float)
 ```
 
-Em seguida, resumimos os dados para o grão **aluno–semestre** (*aluno_sem*). Para *total_faltas_sem*, usamos *sum(min_count=1)* para preservar *NA* quando nenhuma disciplina do semestre teve faltas lançadas (caso típico de *2026.2*), evitando confundir dado ausente com zero faltas.
+Em seguida, resumimos os dados para o grão aluno–semestre (*aluno_sem*). Para *total_faltas_sem*, usamos *sum(min_count=1)* para preservar *NA* quando nenhuma disciplina do semestre teve faltas lançadas (caso típico de *2026.2*), evitando confundir dado ausente com zero faltas.
 
 ```{python}
 def soma_ou_na(serie: pd.Series):
@@ -335,7 +335,7 @@ aluno_sem["semestres_anteriores"] = aluno_sem.groupby("id_discente").cumcount()
 aluno_sem.head()
 ```
 
-Agora calculamos o **histórico acumulado estritamente anterior** ao semestre atual (*media_hist_anterior* e *taxa_risco_anterior*), ponderado pelo número de disciplinas avaliadas nos semestres anteriores.
+Agora calculamos o histórico acumulado estritamente anterior ao semestre atual (*media_hist_anterior* e *taxa_risco_anterior*), ponderado pelo número de disciplinas avaliadas nos semestres anteriores.
 
 - **Limitações conhecidas:** *semestres_anteriores* sofre censura à esquerda na janela 2022–2026 (veteranos que ingressaram antes de 2022 iniciam a contagem em 0 no primeiro semestre observado), e alunos em seu primeiro semestre observado ficam com *NA* no histórico (*cold start*).
 
@@ -373,7 +373,7 @@ df_enroll = df_enroll.merge(aluno_sem[cols_hist_enroll], on=["id_discente", "sem
 df_enroll.head()
 ```
 
-Por fim, exportamos **duas bases separadas** para preservar a independência de cada análise:
+Por fim, exportamos duas bases separadas para preservar a independência de cada análise:
 
 - **Matrículas limpas (*matriculas_limpas*):** mantém 1 linha por aluno, turma e semestre, ideal para prever risco por disciplina.
 - **Resumo aluno–semestre (*resumo_aluno_semestre*):** mantém 1 linha por estudante em cada semestre, evitando que um aluno matriculado em 6 matérias tenha peso 6 vezes maior do que quem cursa 1 matéria nos testes estatísticos e na clusterização.
