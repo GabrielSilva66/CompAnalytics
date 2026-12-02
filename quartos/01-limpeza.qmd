@@ -284,7 +284,7 @@ df_enroll = (
     .rename(columns={"discente": "id_discente", "ano_ref": "ano", "periodo_ref": "semestre"})
 )
 
-df_enroll["usou_reposicao_u1"] = df_enroll["usou_reposicao_u1"].fillna(False)
+df_enroll["usou_reposicao_u1"] = df_enroll["usou_reposicao_u1"].fillna(False).astype(bool)
 df_enroll["grupo_descricao"] = df_enroll["resultado_disciplina"].map(DESCRICAO_PARA_GRUPO)
 df_enroll["sigla_curso"] = df_enroll["id_curso"].map(COMPUTACAO_CURSOS)
 df_enroll["sem_idx"] = df_enroll.apply(lambda r: semestre_idx(r["ano"], r["semestre"]), axis=1)
