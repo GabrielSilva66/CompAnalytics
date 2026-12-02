@@ -250,6 +250,11 @@ mat["total_faltas_num"] = parse_nullable_int(mat["numero_total_faltas"])
 mat["reposicao_bool"] = mat["reposicao"] == "true"
 mat["prioridade"] = mat["descricao"].map(DESCRICAO_PRIORIDADE).astype(int)
 
+key_mat = ["ano_ref", "periodo_ref", "id_turma", "discente"]
+min_prio = mat.groupby(key_mat)["prioridade"].transform("min")
+mat = mat[mat["prioridade"] == min_prio].copy()
+assert mat.duplicated(subset=key_mat + ["unidade"]).sum() == 0
+
 # Extrai nota e reposição exclusivamente da Unidade 1
 u1 = (
     mat[mat["unidade"] == "1"]
