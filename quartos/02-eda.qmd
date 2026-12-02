@@ -15,7 +15,9 @@ Esta página será preenchida a partir da base limpa gerada na etapa [1. Limpeza
 - **Associações categóricas e correlações:** Qui-quadrado (com Cramér's *V*) e correlações de Spearman ($\rho$) e Pearson ($r$).
 
 
-### 1.1 Importações, datasets e correção de tipos
+### 1.1 Importações e leitura das bases
+
+Como as bases limpas da etapa [1](01-limpeza.qmd) foram persistidas em formato Parquet (`.parquet`), os tipos de dados nativos (`Int64`, `float64`, `bool` e texto) já são preservados diretamente na leitura:
 
 ```{python}
 from pathlib import Path
@@ -23,59 +25,33 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+
 ROOT = Path("..")
 PROCESSED_DIR = ROOT / "data" / "processed"
-resumo_aluno_semestre = pd.read_csv(PROCESSED_DIR / "resumo_aluno_semestre.csv.gz", sep=";", dtype=str)
-matriculas_limpas = pd.read_csv(PROCESSED_DIR / "matriculas_limpas.csv.gz", sep=";", dtype=str)
-display("Head alunos-semestre")
-display("Head matriculas")
+
+resumo_aluno_semestre = pd.read_parquet(PROCESSED_DIR / "resumo_aluno_semestre.parquet")
+matriculas_limpas = pd.read_parquet(PROCESSED_DIR / "matriculas_limpas.parquet")
+```
+::: {.panel-tabset}
+
+#### Head aluno semestre
+```{python}
+
+display(resumo_aluno_semestre.head())
+```
+
+#### Head matrículas
+```{python}
 display(matriculas_limpas.head())
 ```
 
-Como fizemos a persistência das bases trabalhadas na etapa [1](01-limpeza.qmd) em arquivos .csv, precisamos aplicar as conversões de tipos novamente.
-**TODO: ** rever essa lógica de persistência;
+#### Matriculas limpas (Tipos)
 ```{python}
-# ints
-cols_int = [
-    'ano', 'semestre', 'numero_total_faltas', 'ano_ingresso',
-    'sem_idx', 'n_turmas', 'semestres_anteriores'
-]
-for col in cols_int:
-    if col in matriculas_limpas.columns:
-        matriculas_limpas[col] = pd.to_numeric(matriculas_limpas[col], errors='coerce').astype('Int64')
-
-# floats
-cols_float = [
-    'media_final', 'nota_u1', 'tempo_curso_anos',
-    'media_hist_anterior', 'taxa_risco_anterior'
-]
-for col in cols_float:
-    if col in matriculas_limpas.columns:
-        matriculas_limpas[col] = pd.to_numeric(matriculas_limpas[col].str.replace(',', '.'), errors='coerce').astype(float)
-
-# bools
-cols_bool = [
-    'usou_reposicao_semestre', 'usou_reposicao_u1',
-    'em_risco_amplo', 'sem_historico_anterior'
-]
-for col in cols_bool:
-    if col in matriculas_limpas.columns:
-        matriculas_limpas[col] = matriculas_limpas[col].astype(str).str.strip().str.upper().map({'TRUE': True, 'FALSE': False, '1': True, '0': False, '1.0': True, '0.0': False})
-        matriculas_limpas[col] = matriculas_limpas[col].astype('boolean')
-
-# Mantendo o resto como str
-cols_str = [
-    'id_turma', 'id_discente', 'id_curso', 'resultado_disciplina',
-    'grupo_descricao', 'sigla_curso', 'split_temporal'
-]
-for col in cols_str:
-    if col in matriculas_limpas.columns:
-        matriculas_limpas[col] = matriculas_limpas[col].astype('string')
-
-print("Tipos de dados convertidos")
 print(matriculas_limpas.dtypes)
-
 ```
+
+:::
+
 
 
 ### 1.2 Analisando taxa de reprovação com reposição
