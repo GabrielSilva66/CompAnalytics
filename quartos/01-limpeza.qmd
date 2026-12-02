@@ -357,8 +357,8 @@ hist_base = (
     .agg(
         soma_media=("media_final", soma_ou_na),
         qtd_media=("media_final", "count"),
-        soma_risco=("em_risco_amplo", "sum"),
-        qtd_mat=("id_turma", "size"),
+        soma_risco=("em_risco_amplo", soma_ou_na),
+        qtd_risco=("em_risco_amplo", "count"),
     )
     .sort_values(["id_discente", "sem_idx"])
 )
@@ -368,10 +368,10 @@ g = hist_base.groupby("id_discente")
 soma_media_prev = g["soma_media"].transform(lambda s: s.shift(1).expanding().sum())
 qtd_media_prev = g["qtd_media"].transform(lambda s: s.shift(1).expanding().sum())
 soma_risco_prev = g["soma_risco"].transform(lambda s: s.shift(1).expanding().sum())
-qtd_mat_prev = g["qtd_mat"].transform(lambda s: s.shift(1).expanding().sum())
+qtd_risco_prev = g["qtd_risco"].transform(lambda s: s.shift(1).expanding().sum())
 
 hist_base["media_hist_anterior"] = soma_media_prev / qtd_media_prev.replace(0, np.nan)
-hist_base["taxa_risco_anterior"] = soma_risco_prev / qtd_mat_prev.replace(0, np.nan)
+hist_base["taxa_risco_anterior"] = soma_risco_prev / qtd_risco_prev.replace(0, np.nan)
 hist_base["sem_historico_anterior"] = hist_base["media_hist_anterior"].isna()
 
 # Anexa o histórico anterior às duas tabelas finais
@@ -397,11 +397,18 @@ aluno_path = PROCESSED_DIR / "resumo_aluno_semestre.csv.gz"
 df_enroll.to_csv(enroll_path, sep=";", index=False, compression="gzip")
 aluno_sem.to_csv(aluno_path, sep=";", index=False, compression="gzip")
 
+def taxa_risco_consolidada(serie: pd.Series) -> float:
+    valid = serie.dropna()
+    if valid.empty or not (valid == 0).any():
+        return np.nan
+    return round(valid.mean() * 100, 1)
+
 df_enroll.groupby("split_temporal").agg(
     matriculas=("id_discente", "size"),
     alunos_unicos=("id_discente", "nunique"),
-    pct_elegivel_pos_u1=("elegivel_modelo_pos_u1", pct_true),
-    taxa_risco_amplo=("em_risco_amplo", pct_true),
+    em_andamento=("grupo_descricao", lambda s: int((s == "EM_ANDAMENTO").sum())),
+    pct_com_nota_u1=("nota_u1", lambda s: round(s.notna().mean() * 100, 1)),
+    taxa_risco_amplo=("em_risco_amplo", taxa_risco_consolidada),
 )
 ```
 
