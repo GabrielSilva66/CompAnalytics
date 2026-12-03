@@ -288,6 +288,7 @@ df_train.groupby("cluster").agg(
     **{c: (c, "mean") for c in FEATURES},
 ).round(2)
 ```
+
 ```{python}
 clusters_3 = kmeans_3.labels_
 
@@ -318,3 +319,32 @@ mas apresenta uma nota na U1 positiva e um `delta_u1_vs_hist` (melhora em relaç
 A ANOVA para K=3 mostra que, embora a nota da U1 ainda seja a principal separadora ($F=12.066$), a variável `delta_u1_vs_hist` salta para
 a segunda posição em importância ($F=5.467$). Portanto, enquanto o K=2 apenas separa "quem foi bem" de "quem foi mal na prova",
 o K=3 permite identificar quem está em perigo e quem está em perigo mas reagindo positivamente.
+
+
+#### 9. Validação com resultados finais
+
+Fazemos uma tabela comparando
+
+```{python}
+print("=== Validação Real: Taxa de Risco do Semestre por Cluster (K = 2) ===")
+df_train["cluster_k2"] = clusters_2
+
+val_k2 = df_train.groupby("cluster_k2").agg(
+    qtd_alunos=("id_discente", "count"),
+    taxa_risco_real_media=("taxa_risco_sem", "mean"),
+    nota_final_media=("media_semestral", "mean")
+).round(3)
+
+display(val_k2)
+
+print("\n=== Validação Real: Taxa de Risco do Semestre por Cluster (K = 3) ===")
+df_train["cluster_k3"] = clusters_3
+
+val_k3 = df_train.groupby("cluster_k3").agg(
+    qtd_alunos=("id_discente", "count"),
+    taxa_risco_real_media=("taxa_risco_sem", "mean"),
+    nota_final_media=("media_semestral", "mean")
+).round(3)
+
+display(val_k3)
+```
