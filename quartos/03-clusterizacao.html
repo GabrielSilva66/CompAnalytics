@@ -73,8 +73,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-8ea72dc5fed832574809a9c94082fbbb.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-0ab32d5e51ba5e52c851a835cdbff84c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-cab39df463d9ad4e273c70ffb2220280.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-f64514720258df13c3d06e561f302f0f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-46ebb8e0b7352a860548b3baf97698af.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -239,7 +239,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>faltas_turma_anterior</code>: média de faltas por disciplina nos semestres anteriores.</li>
 </ul>
 <p>Colunas do fim do semestre (como <code>media_semestral</code>, <code>taxa_risco_sem</code> e <code>total_faltas_sem</code>) ficam de fora para evitar vazamento de dados futuros, e alunos sem nenhuma nota de U1 também saem do K-Means porque, em semestres já fechados, quase todos abandonaram todas as matérias.</p>
-<div id="5f5b55a7" class="cell" data-execution_count="1">
+<div id="ccf05736" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -281,7 +281,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="correlação" class="level2">
 <h2 class="anchored" data-anchor-id="correlação">2. Correlação</h2>
 <p>Checamos a correlação entre as cinco variáveis no treino (já com <code>log1p</code> nas faltas anteriores) para garantir que não há redundância forte entre elas.</p>
-<div id="551415ca" class="cell" data-execution_count="2">
+<div id="7a3b010b" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>corr_df <span class="op">=</span> df_train[FEATURES].copy()</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>corr_df[<span class="st">"faltas_turma_anterior"</span>] <span class="op">=</span> np.log1p(corr_df[<span class="st">"faltas_turma_anterior"</span>])</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>corr_df <span class="op">=</span> corr_df.rename(columns<span class="op">=</span>{<span class="st">"faltas_turma_anterior"</span>: <span class="st">"log1p_faltas_turma_ant"</span>})</span>
@@ -303,7 +303,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="pré-processamento-e-padronização" class="level2">
 <h2 class="anchored" data-anchor-id="pré-processamento-e-padronização">3. Pré-processamento e padronização</h2>
 <p>A maioria dos alunos tem poucas faltas por turma, mas uma minoria acumula valores bem altos. Essa cauda longa puxaria os grupos do K-Means para os extremos, então aplicamos <code>log1p(x) = ln(1 + x)</code> em <code>faltas_turma_anterior</code>: isso comprime os valores muito altos e mantém o <code>0</code> igual a <code>0</code>.</p>
-<div id="74031543" class="cell" data-execution_count="3">
+<div id="1bb831ce" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>faltas <span class="op">=</span> df_train[<span class="st">"faltas_turma_anterior"</span>].dropna()</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>faltas_log <span class="op">=</span> np.log1p(faltas)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -327,7 +327,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Calouros sem histórico recebem a mediana do treino em <code>taxa_risco_anterior</code> e <code>faltas_turma_anterior</code>, e <code>0</code> em <code>delta_u1_vs_hist</code> (sem variação observada). Depois da transformação <code>log1p</code>, padronizamos todas as variáveis com <code>StandardScaler</code>, ajustando os parâmetros apenas no conjunto de treino.</p>
-<div id="701b7d21" class="cell" data-execution_count="4">
+<div id="412817b0" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>X_train <span class="op">=</span> df_train[FEATURES]</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>X_test <span class="op">=</span> df_test[FEATURES]</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>X_prod <span class="op">=</span> df_prod[FEATURES]</span>

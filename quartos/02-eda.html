@@ -73,8 +73,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-8ea72dc5fed832574809a9c94082fbbb.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-0ab32d5e51ba5e52c851a835cdbff84c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-cab39df463d9ad4e273c70ffb2220280.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-f64514720258df13c3d06e561f302f0f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-46ebb8e0b7352a860548b3baf97698af.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -221,13 +221,15 @@ window.Quarto = {
     <h2 id="toc-title">Nesta página</h2>
    
   <ul>
-  <li><a href="#roteiro-planejado" id="toc-roteiro-planejado" class="nav-link active" data-scroll-target="#roteiro-planejado">Roteiro planejado</a>
+  <li><a href="#estratégia-e-objetivos" id="toc-estratégia-e-objetivos" class="nav-link active" data-scroll-target="#estratégia-e-objetivos">Estratégia e Objetivos</a>
   <ul class="collapse">
-  <li><a href="#uso-dos-datasets" id="toc-uso-dos-datasets" class="nav-link" data-scroll-target="#uso-dos-datasets">1. Uso dos <em>datasets</em></a></li>
-  <li><a href="#importações-e-leitura-das-bases" id="toc-importações-e-leitura-das-bases" class="nav-link" data-scroll-target="#importações-e-leitura-das-bases">1.1 Importações e leitura das bases</a></li>
-  <li><a href="#analisando-taxa-de-reprovação-com-reposição" id="toc-analisando-taxa-de-reprovação-com-reposição" class="nav-link" data-scroll-target="#analisando-taxa-de-reprovação-com-reposição">1.2 Analisando taxa de reprovação com reposição</a></li>
-  <li><a href="#matriz-de-correlação-analisando-as-features" id="toc-matriz-de-correlação-analisando-as-features" class="nav-link" data-scroll-target="#matriz-de-correlação-analisando-as-features">1.3 Matriz de Correlação: analisando as features</a></li>
-  <li><a href="#como-o-tempo-de-curso-afeta-as-aprovações" id="toc-como-o-tempo-de-curso-afeta-as-aprovações" class="nav-link" data-scroll-target="#como-o-tempo-de-curso-afeta-as-aprovações">1.4 Como o tempo de curso afeta as aprovações?</a></li>
+  <li><a href="#importações-e-leitura-das-bases" id="toc-importações-e-leitura-das-bases" class="nav-link" data-scroll-target="#importações-e-leitura-das-bases">1. Importações e leitura das bases</a></li>
+  <li><a href="#analisando-dos-fenômenos-de-reposição-e-reprovação" id="toc-analisando-dos-fenômenos-de-reposição-e-reprovação" class="nav-link" data-scroll-target="#analisando-dos-fenômenos-de-reposição-e-reprovação">2. Analisando dos fenômenos de reposição e reprovação</a></li>
+  <li><a href="#qual-a-proporção-de-alunos-em-reposição-conseguem-a-aprovação" id="toc-qual-a-proporção-de-alunos-em-reposição-conseguem-a-aprovação" class="nav-link" data-scroll-target="#qual-a-proporção-de-alunos-em-reposição-conseguem-a-aprovação">2.1 Qual a proporção de alunos em reposição conseguem a aprovação?</a></li>
+  <li><a href="#a-reposição-substituindo-a-primeira-nota-u1-é-mais-eficaz" id="toc-a-reposição-substituindo-a-primeira-nota-u1-é-mais-eficaz" class="nav-link" data-scroll-target="#a-reposição-substituindo-a-primeira-nota-u1-é-mais-eficaz">2.2 A reposição substituindo a primeira nota (U1) é mais eficaz?</a></li>
+  <li><a href="#como-o-tempo-de-curso-afeta-as-aprovações" id="toc-como-o-tempo-de-curso-afeta-as-aprovações" class="nav-link" data-scroll-target="#como-o-tempo-de-curso-afeta-as-aprovações">3. Como o tempo de curso afeta as aprovações</a></li>
+  <li><a href="#analisando-quedas-de-desempenho-como-fator-de-risco" id="toc-analisando-quedas-de-desempenho-como-fator-de-risco" class="nav-link" data-scroll-target="#analisando-quedas-de-desempenho-como-fator-de-risco">5. Analisando quedas de desempenho como fator de risco</a></li>
+  <li><a href="#matriz-de-correlação-analisando-as-relaçãoes-entre-features" id="toc-matriz-de-correlação-analisando-as-relaçãoes-entre-features" class="nav-link" data-scroll-target="#matriz-de-correlação-analisando-as-relaçãoes-entre-features">1.3 Matriz de Correlação: analisando as relaçãoes entre features</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/GabrielSilva66/CompAnalytics/blob/main/quartos/02-eda.qmd" class="toc-action"><i class="bi bi-github"></i>Ver o código fonte</a></li><li><a href="https://github.com/GabrielSilva66/CompAnalytics/issues/new" class="toc-action"><i class="bi empty"></i>Criar uma issue</a></li></ul></div></nav>
@@ -261,26 +263,26 @@ window.Quarto = {
 </header>
 
 
-<section id="roteiro-planejado" class="level2">
-<h2 class="anchored" data-anchor-id="roteiro-planejado">Roteiro planejado</h2>
+<section id="estratégia-e-objetivos" class="level2">
+<h2 class="anchored" data-anchor-id="estratégia-e-objetivos">Estratégia e Objetivos</h2>
+<p>Esta análise tem como objetivo preparar o terreno para as duas etapas principais de Machine Learning:</p>
 <ul>
-<li><strong>Análise de distribuições nos datasets <em>matriculas_limpas</em> e <em>resumo_aluno_semestre</em>.</strong></li>
-<li><strong>Analisar possíveis relações entre variáveis e como elas podem ser usadas nos processos de clustering e classificação</strong></li>
-<li><strong>Perguntas de negócio:</strong> Qual proporção de alunos em reposição que consegue aprovação? A proporção muda se a reposição subsitui a 1° nota? Quais correlações podemos apontar? Quão forte elas são?</li>
+<li><ol type="1">
+<li><strong>Clusterização:</strong> Agrupar alunos com perfis de risco semelhantes.</li>
+</ol></li>
+<li><ol start="2" type="1">
+<li><strong>Classificação:</strong> Prever o risco de reprovação/evasão com base no perfil do cluster.</li>
+</ol></li>
 </ul>
-<section id="uso-dos-datasets" class="level3">
-<h3 class="anchored" data-anchor-id="uso-dos-datasets">1. Uso dos <em>datasets</em></h3>
-<p>A análise performada neste documento utiliza os dois <em>datasets</em> limpos da etapa <a href="../quartos/01-limpeza.html">1</a>. Os dois cojuntos de dados nos dão visões diferentes:</p>
+<p>Para isso, utilizaremos duas granularidades de dados obtidas na <a href="../quartos/01-limpeza.html">Etapa 1</a>:</p>
 <ul>
-<li><p><em>resumo_aluno_semestre</em> possui granularidade menor, agrega as características e resultados do semestre do aluno (identificado por <em>id_discente</em>) de todas as suas turmas no semestre correspondente. As métricas de suas colunas (<em>media_semestral</em>, <em>nota_u1_mean</em> etc) resumem sua performance.</p></li>
-<li><p><em>matriculas_limpas</em> possui granularidade maior, já que cada linha representa uma matrícula em um componente (identificado por <em>id_turma</em>), agrega as características e resultados do semestre do aluno (identificado por <em>id_turma</em>). Suas colunas, portanto, descrevem os componentes específicos.</p></li>
+<li><p><strong><code>matriculas_limpas</code>:</strong> Nível matrícula (aluno x disciplina). Útil para entender o comportamento micro (ex: em quais disciplinas as faltas ocorrem).</p></li>
+<li><p><strong><code>resumo_aluno_semestre</code>:</strong> Nível aluno x semestre. <strong>Este será o dataset principal para o modelo</strong>, pois fornece uma visão holística do esforço e desempenho do aluno no semestre.</p></li>
 </ul>
-<p>Para os propósitos de agrupamento e classificação deste trabalho, a perspectiva holística do <em>dataset</em> <em>resumo_aluno_semestre</em> será adotada; mas o <em>dataset</em> <em>matriculas_limpas</em> será também empregado para análises concernindo o desenvolvimento individual dos discentes.</p>
-</section>
 <section id="importações-e-leitura-das-bases" class="level3">
-<h3 class="anchored" data-anchor-id="importações-e-leitura-das-bases">1.1 Importações e leitura das bases</h3>
+<h3 class="anchored" data-anchor-id="importações-e-leitura-das-bases">1. Importações e leitura das bases</h3>
 <p>Como as bases limpas da etapa <a href="../quartos/01-limpeza.html">1</a> foram persistidas em formato Parquet (<code>.parquet</code>), os tipos de dados nativos (<code>Int64</code>, <code>float64</code>, <code>bool</code> e texto) já são preservados diretamente na leitura:</p>
-<div id="958cd0f4" class="cell" data-execution_count="1">
+<div id="0b84e5f7" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -297,7 +299,7 @@ window.Quarto = {
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" aria-current="page">Head aluno semestre</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false">Head matrículas</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<div id="c5a319a2" class="cell" data-execution_count="2">
+<div id="c5728c70" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>display(resumo_aluno_semestre.head())</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -453,7 +455,7 @@ window.Quarto = {
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div id="77bfe49f" class="cell" data-execution_count="3">
+<div id="93dc0675" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>display(matriculas_limpas.head())</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -618,10 +620,14 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="analisando-taxa-de-reprovação-com-reposição" class="level3">
-<h3 class="anchored" data-anchor-id="analisando-taxa-de-reprovação-com-reposição">1.2 Analisando taxa de reprovação com reposição</h3>
+<section id="analisando-dos-fenômenos-de-reposição-e-reprovação" class="level3">
+<h3 class="anchored" data-anchor-id="analisando-dos-fenômenos-de-reposição-e-reprovação">2. Analisando dos fenômenos de reposição e reprovação</h3>
+<p>Primeiramente, precisamos entender o impacto da avaliação repositiva.</p>
+</section>
+<section id="qual-a-proporção-de-alunos-em-reposição-conseguem-a-aprovação" class="level3">
+<h3 class="anchored" data-anchor-id="qual-a-proporção-de-alunos-em-reposição-conseguem-a-aprovação">2.1 Qual a proporção de alunos em reposição conseguem a aprovação?</h3>
 <p>As flags <em>usou_reposicao</em> e <em>usou_reposicao_u1</em> nos indicam se o aluno teve que fazer a prova repositiva. Vejamos as proporções dos status finais (<em>resultado_disciplina</em>) entre os alunos que usaram reposição:</p>
-<div id="a88c7110" class="cell" data-execution_count="4">
+<div id="fe4732a5" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>rep_alunos <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'usou_reposicao_semestre'</span>] <span class="op">==</span> <span class="va">True</span>]</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>prop_resultados <span class="op">=</span> rep_alunos[<span class="st">'resultado_disciplina'</span>].value_counts(normalize<span class="op">=</span><span class="va">True</span>).reset_index()</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>prop_resultados.columns <span class="op">=</span> [<span class="st">'resultado_disciplina'</span>, <span class="st">'proporcao'</span>]</span>
@@ -718,10 +724,13 @@ window.Quarto = {
 <pre><code>'Porcentagem de alunos na repositiva aprovados: 71.36%'</code></pre>
 </div>
 </div>
-<p>Para os estudantes que precisam fazer a reposição, cerca de <span class="math inline">\(70\%\)</span> consegue a aprovação (status <em>APROVADO POR NOTA</em> e <em>APROVADO</em>).</p>
+<p>Para os estudantes que precisam fazer a reposição, cerca de <span class="math inline">\(71.36\%\)</span> consegue a aprovação (status <em>APROVADO POR NOTA</em> e <em>APROVADO</em>).</p>
 <p>Analisando a tabela com a proporção de resultados para os alunos em avaliação repositiva, podemos ver uma porcentagem não nula para a situação <em>TRANCADO</em>, o que pode indicar o problema que, no dataset original, o valor da flag é definido no momento que o aluno registra alguma nota abaixo do limiar de prova repositiva em alguma unidade do semestre (3.0 até 2023.2 e e 4.0 a partir de 2024.1).</p>
+</section>
+<section id="a-reposição-substituindo-a-primeira-nota-u1-é-mais-eficaz" class="level3">
+<h3 class="anchored" data-anchor-id="a-reposição-substituindo-a-primeira-nota-u1-é-mais-eficaz">2.2 A reposição substituindo a primeira nota (U1) é mais eficaz?</h3>
 <p>A presença da coluna <em>usou_reposicao_u1</em> nos permite observar os resultados dos alunos que fazem a repositiva substituindo a primeira avaliação - ou seja, alunos cuja menor nota no semestre foi da 1° unidade:</p>
-<div id="2920aefb" class="cell" data-execution_count="5">
+<div id="c4c6686f" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>rep_u1_alunos <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'usou_reposicao_u1'</span>] <span class="op">==</span> <span class="va">True</span>]</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>prop_resultados_u1 <span class="op">=</span> rep_u1_alunos[<span class="st">'resultado_disciplina'</span>].value_counts(normalize<span class="op">=</span><span class="va">True</span>).reset_index()</span>
@@ -815,148 +824,65 @@ window.Quarto = {
 <p>A afirmação de que o aluno substituiria - “usaria” - a reposição na primeira nota só pode ser feita posteriormente, pois: significa que o discente conseguiu resultados melhores nas unidades posteriores e não desistiu ou trancou o componente.</p>
 <p>O resultado acima, portanto, estaria representando os alunos que, após um deslize inicial, tiveram uma tendência de melhoria com o decorrer do semestre.</p>
 </section>
-<section id="matriz-de-correlação-analisando-as-features" class="level3">
-<h3 class="anchored" data-anchor-id="matriz-de-correlação-analisando-as-features">1.3 Matriz de Correlação: analisando as features</h3>
-<p>Traçaremos a matriz de correlação das principais variáveis de ambos os <em>datasets</em>. Esta análise nos habilita a análise das correlações entre as variáveis. Considerando nosso objetivo de aplicar a técnica de clusterização k-means, manter features com alta tendência de colinearidade infla o peso das variáveis. Nossa principal, intenção é, portanto, encontrar variáveis redundantes e cercar um conjunto promissor de features.</p>
-<section id="correlações-em-matriculas_limpas" class="level4">
-<h4 class="anchored" data-anchor-id="correlações-em-matriculas_limpas">Correlações em <em>matriculas_limpas</em></h4>
-<p>Primeiro, observamos a correlação entre todos os</p>
-<div id="b888bf9b" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># excluindo colunas</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>colunas_remover <span class="op">=</span> [<span class="st">'ano'</span>, <span class="st">'semestre'</span>, <span class="st">'sem_idx'</span>, <span class="st">'ano_ingresso'</span>, <span class="st">'tempo_curso_anos'</span>]</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>cols_numericas_disponiveis <span class="op">=</span> matriculas_limpas.select_dtypes(include<span class="op">=</span>[np.number]).columns</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>cols_filtradas <span class="op">=</span> [col <span class="cf">for</span> col <span class="kw">in</span> cols_numericas_disponiveis <span class="cf">if</span> col <span class="kw">not</span> <span class="kw">in</span> colunas_remover]</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>matriz_correlacao_matriculas <span class="op">=</span> matriculas_limpas[cols_filtradas].corr()</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Plotar o heatmap com as variáveis selecionadas</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">8</span>))</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>sns.heatmap(</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    matriz_correlacao_matriculas,</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    annot<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">=</span><span class="st">".2f"</span>,</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">"coolwarm"</span>,</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    vmin<span class="op">=-</span><span class="dv">1</span>,</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    vmax<span class="op">=</span><span class="dv">1</span>,</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    linewidths<span class="op">=</span><span class="fl">0.5</span></span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Matriz de Correlação - Matriculas'</span>)</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="02-eda_files/figure-html/cell-7-output-1.png" width="920" height="766" class="figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>Podemos tecer algumas análises com os resultados obtidos:</p>
-<ul>
-<li><strong>Correlação forte:</strong>
-<ul>
-<li><p><em>media_final</em> x <em>nota_u1</em> = 0.85: Alunos com boa média final tendem a ter ótimas notas na primeira unidade (U1). Para fins de agrupamento, manter as duas variáveis simultaneamente pode enviesar o algoritmo. Fortíssima Correlação entre Notas (media_final x nota_u1 = 0.85): Alunos com boa média final tendem a ter ótimas notas na primeira unidade (U1). Para fins de agrupamento (clustering), manter as duas variáveis simultaneamente pode enviesar o algoritmo devido à colinearidade (peso duplicado para desempenho).</p></li>
-<li><p><em>numero_total_faltas</em> x <em>media_final</em> = -0.52: Há uma correlação negativa moderada a forte. Faltas são um indicador direto de desengajamento e são essenciais para separar perfis de alunos, como desistentes vs.&nbsp;com dificuldades acadêmicas.</p></li>
-<li><p><em>media_hist_anterior</em> x <em>taxa_risco_anterior</em> = -0.86: Alta colinearidade negativa. O comportamento histórico do aluno é muito consistente, logo, selecionar apenas uma delas é o ideal.</p></li>
-</ul></li>
-</ul>
-</section>
-<section id="correlações-em-resumo_aluno_semestre" class="level4">
-<h4 class="anchored" data-anchor-id="correlações-em-resumo_aluno_semestre">Correlações em <em>resumo_aluno_semestre</em></h4>
-<div id="35a29dde" class="cell" data-execution_count="7">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>colunas_remover_sem <span class="op">=</span> [<span class="st">'ano'</span>, <span class="st">'semestre'</span>, <span class="st">'sem_idx'</span>, <span class="st">'tempo_curso_anos'</span>]</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>cols_num_sem <span class="op">=</span> resumo_aluno_semestre.select_dtypes(include<span class="op">=</span>[np.number]).columns</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>cols_filtradas_sem <span class="op">=</span> [col <span class="cf">for</span> col <span class="kw">in</span> cols_num_sem <span class="cf">if</span> col <span class="kw">not</span> <span class="kw">in</span> colunas_remover_sem]</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Calcular a matriz de correlação</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>matriz_correlacao_alunos <span class="op">=</span> resumo_aluno_semestre[cols_filtradas_sem].corr()</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">8</span>))</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>sns.heatmap(</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    matriz_correlacao_alunos,</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    annot<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">=</span><span class="st">".2f"</span>,</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">"coolwarm"</span>,</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    vmin<span class="op">=-</span><span class="dv">1</span>,</span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    vmax<span class="op">=</span><span class="dv">1</span>,</span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    linewidths<span class="op">=</span><span class="fl">0.5</span></span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Matriz de Correlação - Aluno'</span>)</span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="02-eda_files/figure-html/cell-8-output-1.png" width="920" height="766" class="figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>Analisando o plot acima:</p>
-<ul>
-<li><em>media_semestral</em> x <em>nota_u1_mean</em> = 0.92: No nível agregado do semestre, a média da primeira unidade é quase perfeitamente linear com a média final do semestre. Isso aponta a possível inf</li>
-<li><em>taxa_risco_sem</em> x <em>media_semestral</em> = -0.87: Existe uma correlação linear extremamente forte. O risco semestral calculado é quase uma transformação direta das notas obtidas. Incluir ambos no mesmo algoritmo de clusterização pode dar peso excessivo e redundante ao fator “nota”.</li>
-<li><em>n_turmas</em>: Apresenta correlações fracas a moderadas com as outras variáveis (ex: ~0.30 com a média). Isso sugere que o volume de disciplinas que o aluno cursa traz uma dimensão de informação distinta (indica carga horária/esforço do semestre) e é excelente para compor os clusters.</li>
-</ul>
-</section>
-</section>
 <section id="como-o-tempo-de-curso-afeta-as-aprovações" class="level3">
-<h3 class="anchored" data-anchor-id="como-o-tempo-de-curso-afeta-as-aprovações">1.4 Como o tempo de curso afeta as aprovações?</h3>
+<h3 class="anchored" data-anchor-id="como-o-tempo-de-curso-afeta-as-aprovações">3. Como o tempo de curso afeta as aprovações</h3>
 <p>O número de semestres já cursados por um aluno - <em>semestres_anteriores</em> - pode ser uma variável interessante a ser inserida na análise. É possível que alunos mais experientes apresentem performances diferentes nas reposições que fazem, variando a taxa de aprovação mediante o tempo de curso do discente.</p>
 <p>A matriz de correlação aponta uma correlação fraca entre esta variável de as demais de nosso interesse (como <em>media_semestral</em> ou <em>nota_u1_mean</em>), indicando a falta de redundância na sua inclusão como feature do agrupamento. Vamos fazer análises da distribuição para fundamentar sua relação com os resultados.</p>
 <p>Para uma análise mais granular, empregaremos o dataset <em>matriculas_limpas</em>, por permitir a visualização dos resultados por componente.</p>
-<section id="taxa-de-reprovações-e-reposições-por-tempo-de-curso" class="level4">
-<h4 class="anchored" data-anchor-id="taxa-de-reprovações-e-reposições-por-tempo-de-curso">1.4.1 Taxa de reprovações e reposições por tempo de curso</h4>
+<section id="taxa-de-reprovações-e-reposições-variam-com-tempo-de-curso" class="level4">
+<h4 class="anchored" data-anchor-id="taxa-de-reprovações-e-reposições-variam-com-tempo-de-curso">3.1 Taxa de reprovações e reposições variam com tempo de curso?</h4>
 <p>Usando a variável <em>semestres_anteriores</em>, fazemos uma análise da evolução da taxa de reprovações dos alunos conforme avançam em seus cursos, estratificando-os de novatos à veteranos. Vemos também a proporção de discentes que necessitam fazer a reposição conforme seu percurso na graduação.</p>
-<div id="51ba1c0c" class="cell" data-execution_count="8">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Segmentando resultados relevantes</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>aprovados_status <span class="op">=</span> [<span class="st">'APROVADO POR NOTA'</span>, <span class="st">'APROVADO'</span>]</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>matriculas_limpas[<span class="st">'aprovado_oficial'</span>] <span class="op">=</span> matriculas_limpas[<span class="st">'resultado_disciplina'</span>].isin(aprovados_status)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>matriculas_limpas[<span class="st">'reprovado_oficial'</span>] <span class="op">=</span> <span class="op">~</span>matriculas_limpas[<span class="st">'aprovado_oficial'</span>]</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>analise_temporal <span class="op">=</span> matriculas_limpas.groupby(<span class="st">'semestres_anteriores'</span>).agg(</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    taxa_reposicao<span class="op">=</span>(<span class="st">'usou_reposicao_semestre'</span>, <span class="st">'mean'</span>),</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    taxa_reprovacao<span class="op">=</span>(<span class="st">'reprovado_oficial'</span>, <span class="st">'mean'</span>),</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    total_matriculas<span class="op">=</span>(<span class="st">'id_discente'</span>, <span class="st">'count'</span>)</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>).reset_index()</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Filtrar grupos com amostra estatisticamente relevante (mais de 100 matrículas)</span></span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>analise_temporal_filtrada <span class="op">=</span> analise_temporal[analise_temporal[<span class="st">'total_matriculas'</span>] <span class="op">&gt;</span> <span class="dv">100</span>]</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Criar subplots para as duas análises</span></span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">16</span>, <span class="dv">6</span>))</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>sns.lineplot(</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>analise_temporal_filtrada,</span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">'semestres_anteriores'</span>,</span>
-<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span><span class="st">'taxa_reposicao'</span>,</span>
-<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="st">'o'</span>,</span>
-<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">'orange'</span>,</span>
-<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    linewidth<span class="op">=</span><span class="fl">2.5</span>,</span>
-<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>axes[<span class="dv">0</span>]</span>
-<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">'Taxa de Execução da Avaliação Repositiva vs. Semestres Cursados'</span>)</span>
-<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_xlabel(<span class="st">'Semestres Anteriores Cursados'</span>)</span>
-<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">'Proporção de Alunos que Fizeram Reposição'</span>)</span>
-<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].grid(<span class="va">True</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.6</span>)</span>
-<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>sns.lineplot(</span>
-<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>analise_temporal_filtrada,</span>
-<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">'semestres_anteriores'</span>,</span>
-<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span><span class="st">'taxa_reprovacao'</span>,</span>
-<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="st">'s'</span>,</span>
-<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">'red'</span>,</span>
-<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    linewidth<span class="op">=</span><span class="fl">2.5</span>,</span>
-<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>axes[<span class="dv">1</span>]</span>
-<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_title(<span class="st">'Taxa de Reprovação Oficial vs. Semestres Cursados'</span>)</span>
-<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_xlabel(<span class="st">'Semestres Anteriores Cursados'</span>)</span>
-<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_ylabel(<span class="st">'Taxa de Reprovação Oficial'</span>)</span>
-<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].grid(<span class="va">True</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.6</span>)</span>
-<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>display(analise_temporal_filtrada.head(<span class="dv">15</span>))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="57a48b9c" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Segmentando resultados relevantes</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>aprovados_status <span class="op">=</span> [<span class="st">'APROVADO POR NOTA'</span>, <span class="st">'APROVADO'</span>]</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>matriculas_limpas[<span class="st">'aprovado_oficial'</span>] <span class="op">=</span> matriculas_limpas[<span class="st">'resultado_disciplina'</span>].isin(aprovados_status)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>matriculas_limpas[<span class="st">'reprovado_oficial'</span>] <span class="op">=</span> <span class="op">~</span>matriculas_limpas[<span class="st">'aprovado_oficial'</span>]</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>analise_temporal <span class="op">=</span> matriculas_limpas.groupby(<span class="st">'semestres_anteriores'</span>).agg(</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    taxa_reposicao<span class="op">=</span>(<span class="st">'usou_reposicao_semestre'</span>, <span class="st">'mean'</span>),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    taxa_reprovacao<span class="op">=</span>(<span class="st">'reprovado_oficial'</span>, <span class="st">'mean'</span>),</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    total_matriculas<span class="op">=</span>(<span class="st">'id_discente'</span>, <span class="st">'count'</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>).reset_index()</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>analise_temporal_filtrada <span class="op">=</span> analise_temporal[analise_temporal[<span class="st">'total_matriculas'</span>] <span class="op">&gt;</span> <span class="dv">100</span>]</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Criar subplots para as duas análises</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">16</span>, <span class="dv">6</span>))</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>sns.lineplot(</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>analise_temporal_filtrada,</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">'semestres_anteriores'</span>,</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span><span class="st">'taxa_reposicao'</span>,</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="st">'o'</span>,</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">'orange'</span>,</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    linewidth<span class="op">=</span><span class="fl">2.5</span>,</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>axes[<span class="dv">0</span>]</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">'Taxa de Execução da Avaliação Repositiva vs. Semestres Cursados'</span>)</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_xlabel(<span class="st">'Semestres Anteriores Cursados'</span>)</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">'Proporção de Alunos que Fizeram Reposição'</span>)</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].grid(<span class="va">True</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>sns.lineplot(</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>analise_temporal_filtrada,</span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">'semestres_anteriores'</span>,</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span><span class="st">'taxa_reprovacao'</span>,</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="st">'s'</span>,</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">'red'</span>,</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>    linewidth<span class="op">=</span><span class="fl">2.5</span>,</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>axes[<span class="dv">1</span>]</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_title(<span class="st">'Taxa de Reprovação Oficial vs. Semestres Cursados'</span>)</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_xlabel(<span class="st">'Semestres Anteriores Cursados'</span>)</span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_ylabel(<span class="st">'Taxa de Reprovação Oficial'</span>)</span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].grid(<span class="va">True</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>display(analise_temporal_filtrada.head(<span class="dv">15</span>))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="02-eda_files/figure-html/cell-9-output-1.png" width="1528" height="566" class="figure-img"></p>
+<p><img src="02-eda_files/figure-html/cell-7-output-1.png" width="1528" height="566" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1052,56 +978,56 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="taxa-de-sucesso-na-reposição-por-tempo-de-curso" class="level4">
-<h4 class="anchored" data-anchor-id="taxa-de-sucesso-na-reposição-por-tempo-de-curso">1.4.2 Taxa de sucesso na reposição por tempo de curso</h4>
-<div id="a8bef078" class="cell" data-execution_count="9">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>mat_reposicao <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'usou_reposicao_semestre'</span>] <span class="op">==</span> <span class="va">True</span>].copy()</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> categorizar_tempo_mat(semestres):</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> pd.isna(semestres):</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> np.nan</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> semestres <span class="op">==</span> <span class="dv">0</span>:</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'0 (Calouro)'</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> semestres <span class="op">&lt;=</span> <span class="dv">2</span>:</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'1-2 (Início)'</span></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> semestres <span class="op">&lt;=</span> <span class="dv">5</span>:</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'3-5 (Intermediário)'</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> semestres <span class="op">&lt;=</span> <span class="dv">8</span>:</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'6-8 (Veterano)'</span></span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'9+ (Veterano Tardio)'</span></span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>mat_reposicao[<span class="st">'faixa_tempo'</span>] <span class="op">=</span> mat_reposicao[<span class="st">'semestres_anteriores'</span>].<span class="bu">apply</span>(categorizar_tempo_mat)</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>taxa_aprov_rep_mat <span class="op">=</span> mat_reposicao.groupby(<span class="st">'faixa_tempo'</span>).agg(</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    taxa_aprovacao_oficial<span class="op">=</span>(<span class="st">'aprovado_oficial'</span>, <span class="st">'mean'</span>),</span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>    total_matriculas<span class="op">=</span>(<span class="st">'id_discente'</span>, <span class="st">'count'</span>)</span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>).reset_index()</span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>ordem_categorias <span class="op">=</span> [<span class="st">'0 (Calouro)'</span>, <span class="st">'1-2 (Início)'</span>, <span class="st">'3-5 (Intermediário)'</span>, <span class="st">'6-8 (Veterano)'</span>, <span class="st">'9+ (Veterano Tardio)'</span>]</span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>taxa_aprov_rep_mat[<span class="st">'faixa_tempo'</span>] <span class="op">=</span> pd.Categorical(taxa_aprov_rep_mat[<span class="st">'faixa_tempo'</span>], categories<span class="op">=</span>ordem_categorias, ordered<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>taxa_aprov_rep_mat <span class="op">=</span> taxa_aprov_rep_mat.sort_values(<span class="st">'faixa_tempo'</span>)</span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">6</span>))</span>
-<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>sns.barplot(data<span class="op">=</span>taxa_aprov_rep_mat, x<span class="op">=</span><span class="st">'faixa_tempo'</span>, y<span class="op">=</span><span class="st">'taxa_aprovacao_oficial'</span>, palette<span class="op">=</span><span class="st">'viridis'</span>, hue<span class="op">=</span><span class="st">'faixa_tempo'</span>, legend<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Taxa de Aprovação Oficial de Alunos que Fizeram Reposição (Estratificado por Tempo)'</span>)</span>
-<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">'Fase do Aluno (Semestres Anteriores)'</span>)</span>
-<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">'Taxa de Aprovação Oficial (Status Aprovado / Aprovado por Nota)'</span>)</span>
-<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>plt.ylim(<span class="dv">0</span>, <span class="fl">1.0</span>)</span>
-<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>plt.grid(axis<span class="op">=</span><span class="st">'y'</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>)</span>
-<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a><span class="co"># anotacoes nas colunas</span></span>
-<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> idx, row <span class="kw">in</span> taxa_aprov_rep_mat.reset_index(drop<span class="op">=</span><span class="va">True</span>).iterrows():</span>
-<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> pd.isna(row[<span class="st">'taxa_aprovacao_oficial'</span>]):</span>
-<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>        plt.text(idx, row[<span class="st">'taxa_aprovacao_oficial'</span>] <span class="op">+</span> <span class="fl">0.02</span>, <span class="ss">f"</span><span class="sc">{</span>row[<span class="st">'taxa_aprovacao_oficial'</span>]<span class="sc">:.1%}</span><span class="ss"> (N=</span><span class="sc">{</span>row[<span class="st">'total_matriculas'</span>]<span class="sc">}</span><span class="ss">)"</span>,</span>
-<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>                 ha<span class="op">=</span><span class="st">'center'</span>, fontsize<span class="op">=</span><span class="dv">10</span>, fontweight<span class="op">=</span><span class="st">'bold'</span>)</span>
-<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>display(taxa_aprov_rep_mat)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="a-taxa-de-sucesso-na-reposição-varia-com-o-tempo-de-curso" class="level4">
+<h4 class="anchored" data-anchor-id="a-taxa-de-sucesso-na-reposição-varia-com-o-tempo-de-curso">3.2 A taxa de sucesso na reposição varia com o tempo de curso</h4>
+<div id="0d483d97" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>mat_reposicao <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'usou_reposicao_semestre'</span>] <span class="op">==</span> <span class="va">True</span>].copy()</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> categorizar_tempo_mat(semestres):</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> pd.isna(semestres):</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> np.nan</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> semestres <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'0 (Calouro)'</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> semestres <span class="op">&lt;=</span> <span class="dv">2</span>:</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'1-2 (Início)'</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> semestres <span class="op">&lt;=</span> <span class="dv">5</span>:</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'3-5 (Intermediário)'</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> semestres <span class="op">&lt;=</span> <span class="dv">8</span>:</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'6-8 (Veterano)'</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'9+ (Veterano Tardio)'</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>mat_reposicao[<span class="st">'faixa_tempo'</span>] <span class="op">=</span> mat_reposicao[<span class="st">'semestres_anteriores'</span>].<span class="bu">apply</span>(categorizar_tempo_mat)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>taxa_aprov_rep_mat <span class="op">=</span> mat_reposicao.groupby(<span class="st">'faixa_tempo'</span>).agg(</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    taxa_aprovacao_oficial<span class="op">=</span>(<span class="st">'aprovado_oficial'</span>, <span class="st">'mean'</span>),</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    total_matriculas<span class="op">=</span>(<span class="st">'id_discente'</span>, <span class="st">'count'</span>)</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>).reset_index()</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>ordem_categorias <span class="op">=</span> [<span class="st">'0 (Calouro)'</span>, <span class="st">'1-2 (Início)'</span>, <span class="st">'3-5 (Intermediário)'</span>, <span class="st">'6-8 (Veterano)'</span>, <span class="st">'9+ (Veterano Tardio)'</span>]</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>taxa_aprov_rep_mat[<span class="st">'faixa_tempo'</span>] <span class="op">=</span> pd.Categorical(taxa_aprov_rep_mat[<span class="st">'faixa_tempo'</span>], categories<span class="op">=</span>ordem_categorias, ordered<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>taxa_aprov_rep_mat <span class="op">=</span> taxa_aprov_rep_mat.sort_values(<span class="st">'faixa_tempo'</span>)</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">6</span>))</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>sns.barplot(data<span class="op">=</span>taxa_aprov_rep_mat, x<span class="op">=</span><span class="st">'faixa_tempo'</span>, y<span class="op">=</span><span class="st">'taxa_aprovacao_oficial'</span>, palette<span class="op">=</span><span class="st">'viridis'</span>, hue<span class="op">=</span><span class="st">'faixa_tempo'</span>, legend<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Taxa de Aprovação Oficial de Alunos que Fizeram Reposição (Estratificado por Tempo)'</span>)</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">'Fase do Aluno (Semestres Anteriores)'</span>)</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">'Taxa de Aprovação Oficial (Status Aprovado / Aprovado por Nota)'</span>)</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>plt.ylim(<span class="dv">0</span>, <span class="fl">1.0</span>)</span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>plt.grid(axis<span class="op">=</span><span class="st">'y'</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>)</span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a><span class="co"># anotacoes nas colunas</span></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> idx, row <span class="kw">in</span> taxa_aprov_rep_mat.reset_index(drop<span class="op">=</span><span class="va">True</span>).iterrows():</span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> pd.isna(row[<span class="st">'taxa_aprovacao_oficial'</span>]):</span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>        plt.text(idx, row[<span class="st">'taxa_aprovacao_oficial'</span>] <span class="op">+</span> <span class="fl">0.02</span>, <span class="ss">f"</span><span class="sc">{</span>row[<span class="st">'taxa_aprovacao_oficial'</span>]<span class="sc">:.1%}</span><span class="ss"> (N=</span><span class="sc">{</span>row[<span class="st">'total_matriculas'</span>]<span class="sc">}</span><span class="ss">)"</span>,</span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>                 ha<span class="op">=</span><span class="st">'center'</span>, fontsize<span class="op">=</span><span class="dv">10</span>, fontweight<span class="op">=</span><span class="st">'bold'</span>)</span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>display(taxa_aprov_rep_mat)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="02-eda_files/figure-html/cell-10-output-1.png" width="951" height="566" class="figure-img"></p>
+<p><img src="02-eda_files/figure-html/cell-8-output-1.png" width="951" height="566" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1150,102 +1076,102 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="como-a-média-de-faltas-acumuladas-se-relaciona-com-as-reprovações-e-reposições" class="level4">
-<h4 class="anchored" data-anchor-id="como-a-média-de-faltas-acumuladas-se-relaciona-com-as-reprovações-e-reposições">1.5 Como a média de faltas acumuladas se relaciona com as reprovações e reposições</h4>
+<section id="a-média-de-faltas-na-graduação-e-o-risco" class="level4">
+<h4 class="anchored" data-anchor-id="a-média-de-faltas-na-graduação-e-o-risco">4. A média de faltas na graduação e o risco</h4>
 <p>Conceitualmente, um alto número médio de faltas, acumulado na coluna <em>faltas_turma_anterior</em> em ambos os datasets, pode ser visto como um dos fatores principais para o risco de insucesso do aluno: se ele não frequenta as aulas, é evidente o maior perigo de reprovação. Esta medida é, portanto, forte candidato a ser parâmetro de nossa clusterização.</p>
 <p>Para observar com maior proximidade a relação desta variável com a performance, fazemos as seguintes análises:</p>
 </section>
 <section id="como-a-taxa-de-reposições-e-reprovações-muda-com-a-média-de-faltas" class="level4">
-<h4 class="anchored" data-anchor-id="como-a-taxa-de-reposições-e-reprovações-muda-com-a-média-de-faltas">1.5.1 Como a taxa de reposições e reprovações muda com a média de faltas</h4>
-<div id="46af41c5" class="cell" data-execution_count="10">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Filtrar registros válidos para a análise</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>df_analise_faltas <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'faltas_turma_anterior'</span>].notna()].copy()</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Agrupar a média acumulada de faltas em faixas</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> faixa_media_faltas(faltas):</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> faltas <span class="op">==</span> <span class="dv">0</span>:</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'0 faltas (média)'</span></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> faltas <span class="op">&lt;=</span> <span class="dv">4</span>:</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'1-4 faltas (média)'</span></span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> faltas <span class="op">&lt;=</span> <span class="dv">8</span>:</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'5-8 faltas (média)'</span></span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> faltas <span class="op">&lt;=</span> <span class="dv">12</span>:</span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'9-12 faltas (média)'</span></span>
-<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> faltas <span class="op">&lt;=</span> <span class="dv">20</span>:</span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'13-20 faltas (média)'</span></span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
-<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'21+ faltas (média)'</span></span>
-<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>df_analise_faltas[<span class="st">'faixa_media_faltas'</span>] <span class="op">=</span> df_analise_faltas[<span class="st">'faltas_turma_anterior'</span>].<span class="bu">apply</span>(faixa_media_faltas)</span>
-<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Agregar taxas de reprovação e de reposição por faixa de média acumulada</span></span>
-<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>consolidado_faltas <span class="op">=</span> df_analise_faltas.groupby(<span class="st">'faixa_media_faltas'</span>).agg(</span>
-<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>    taxa_reprovacao<span class="op">=</span>(<span class="st">'reprovado_oficial'</span>, <span class="st">'mean'</span>),</span>
-<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>    taxa_reposicao<span class="op">=</span>(<span class="st">'usou_reposicao_semestre'</span>, <span class="st">'mean'</span>),</span>
-<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>    total_alunos<span class="op">=</span>(<span class="st">'id_discente'</span>, <span class="st">'count'</span>)</span>
-<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>).reset_index()</span>
-<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a><span class="co"># Ordenação das categorias</span></span>
-<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>ordem_categorias <span class="op">=</span> [<span class="st">'0 faltas (média)'</span>, <span class="st">'1-4 faltas (média)'</span>, <span class="st">'5-8 faltas (média)'</span>, <span class="st">'9-12 faltas (média)'</span>, <span class="st">'13-20 faltas (média)'</span>, <span class="st">'21+ faltas (média)'</span>]</span>
-<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>consolidado_faltas[<span class="st">'faixa_media_faltas'</span>] <span class="op">=</span> pd.Categorical(</span>
-<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>    consolidado_faltas[<span class="st">'faixa_media_faltas'</span>], categories<span class="op">=</span>ordem_categorias, ordered<span class="op">=</span><span class="va">True</span></span>
-<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>consolidado_faltas <span class="op">=</span> consolidado_faltas.sort_values(<span class="st">'faixa_media_faltas'</span>)</span>
-<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Plotar a relação</span></span>
-<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>fig, ax1 <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">6</span>))</span>
-<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Barra para a Taxa de Reprovação</span></span>
-<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>sns.barplot(</span>
-<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>consolidado_faltas,</span>
-<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">'faixa_media_faltas'</span>,</span>
-<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span><span class="st">'taxa_reprovacao'</span>,</span>
-<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>    alpha<span class="op">=</span><span class="fl">0.7</span>,</span>
-<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">'red'</span>,</span>
-<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>ax1,</span>
-<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">'Taxa de Reprovação'</span></span>
-<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>ax1.set_title(<span class="st">'Impacto da Média Acumulada de Faltas Anterior na Reprovação e Uso de Reposição'</span>)</span>
-<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a>ax1.set_xlabel(<span class="st">'Média Acumulada de Faltas por Disciplina (Até Semestre Anterior)'</span>)</span>
-<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>ax1.set_ylabel(<span class="st">'Taxa de Reprovação Oficial'</span>, color<span class="op">=</span><span class="st">'red'</span>)</span>
-<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a>ax1.tick_params(axis<span class="op">=</span><span class="st">'y'</span>, labelcolor<span class="op">=</span><span class="st">'red'</span>)</span>
-<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a>ax1.set_ylim(<span class="dv">0</span>, <span class="fl">1.0</span>)</span>
-<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a><span class="co"># Linha para a Taxa de Reposição</span></span>
-<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> ax1.twinx()</span>
-<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a>sns.lineplot(</span>
-<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>consolidado_faltas,</span>
-<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">'faixa_media_faltas'</span>,</span>
-<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span><span class="st">'taxa_reposicao'</span>,</span>
-<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="st">'o'</span>,</span>
-<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">'blue'</span>,</span>
-<span id="cb13-62"><a href="#cb13-62" aria-hidden="true" tabindex="-1"></a>    linewidth<span class="op">=</span><span class="fl">2.5</span>,</span>
-<span id="cb13-63"><a href="#cb13-63" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>ax2,</span>
-<span id="cb13-64"><a href="#cb13-64" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">'Taxa de Reposição'</span></span>
-<span id="cb13-65"><a href="#cb13-65" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb13-66"><a href="#cb13-66" aria-hidden="true" tabindex="-1"></a>ax2.set_ylabel(<span class="st">'Taxa de Execução de Reposição'</span>, color<span class="op">=</span><span class="st">'blue'</span>)</span>
-<span id="cb13-67"><a href="#cb13-67" aria-hidden="true" tabindex="-1"></a>ax2.tick_params(axis<span class="op">=</span><span class="st">'y'</span>, labelcolor<span class="op">=</span><span class="st">'blue'</span>)</span>
-<span id="cb13-68"><a href="#cb13-68" aria-hidden="true" tabindex="-1"></a>ax2.set_ylim(<span class="dv">0</span>, <span class="fl">0.3</span>)</span>
-<span id="cb13-69"><a href="#cb13-69" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-70"><a href="#cb13-70" aria-hidden="true" tabindex="-1"></a><span class="co"># Adicionar rótulos numéricos nas barras</span></span>
-<span id="cb13-71"><a href="#cb13-71" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> idx, row <span class="kw">in</span> consolidado_faltas.reset_index(drop<span class="op">=</span><span class="va">True</span>).iterrows():</span>
-<span id="cb13-72"><a href="#cb13-72" aria-hidden="true" tabindex="-1"></a>    ax1.text(</span>
-<span id="cb13-73"><a href="#cb13-73" aria-hidden="true" tabindex="-1"></a>        idx,</span>
-<span id="cb13-74"><a href="#cb13-74" aria-hidden="true" tabindex="-1"></a>        row[<span class="st">'taxa_reprovacao'</span>] <span class="op">+</span> <span class="fl">0.02</span>,</span>
-<span id="cb13-75"><a href="#cb13-75" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span>row[<span class="st">'taxa_reprovacao'</span>]<span class="sc">:.1%}</span><span class="ss">"</span>,</span>
-<span id="cb13-76"><a href="#cb13-76" aria-hidden="true" tabindex="-1"></a>        ha<span class="op">=</span><span class="st">'center'</span>,</span>
-<span id="cb13-77"><a href="#cb13-77" aria-hidden="true" tabindex="-1"></a>        color<span class="op">=</span><span class="st">'black'</span>,</span>
-<span id="cb13-78"><a href="#cb13-78" aria-hidden="true" tabindex="-1"></a>        fontweight<span class="op">=</span><span class="st">'bold'</span></span>
-<span id="cb13-79"><a href="#cb13-79" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb13-80"><a href="#cb13-80" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-81"><a href="#cb13-81" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb13-82"><a href="#cb13-82" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb13-83"><a href="#cb13-83" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-84"><a href="#cb13-84" aria-hidden="true" tabindex="-1"></a>display(consolidado_faltas)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<h4 class="anchored" data-anchor-id="como-a-taxa-de-reposições-e-reprovações-muda-com-a-média-de-faltas">4.1 Como a taxa de reposições e reprovações muda com a média de faltas?</h4>
+<div id="29c6bd46" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Filtrar registros válidos para a análise</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>df_analise_faltas <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'faltas_turma_anterior'</span>].notna()].copy()</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Agrupar a média acumulada de faltas em faixas</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> faixa_media_faltas(faltas):</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> faltas <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'0 faltas (média)'</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> faltas <span class="op">&lt;=</span> <span class="dv">4</span>:</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'1-4 faltas (média)'</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> faltas <span class="op">&lt;=</span> <span class="dv">8</span>:</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'5-8 faltas (média)'</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> faltas <span class="op">&lt;=</span> <span class="dv">12</span>:</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'9-12 faltas (média)'</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> faltas <span class="op">&lt;=</span> <span class="dv">20</span>:</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'13-20 faltas (média)'</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'21+ faltas (média)'</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>df_analise_faltas[<span class="st">'faixa_media_faltas'</span>] <span class="op">=</span> df_analise_faltas[<span class="st">'faltas_turma_anterior'</span>].<span class="bu">apply</span>(faixa_media_faltas)</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Agregar taxas de reprovação e de reposição por faixa de média acumulada</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>consolidado_faltas <span class="op">=</span> df_analise_faltas.groupby(<span class="st">'faixa_media_faltas'</span>).agg(</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    taxa_reprovacao<span class="op">=</span>(<span class="st">'reprovado_oficial'</span>, <span class="st">'mean'</span>),</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    taxa_reposicao<span class="op">=</span>(<span class="st">'usou_reposicao_semestre'</span>, <span class="st">'mean'</span>),</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    total_alunos<span class="op">=</span>(<span class="st">'id_discente'</span>, <span class="st">'count'</span>)</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>).reset_index()</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a><span class="co"># Ordenação das categorias</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>ordem_categorias <span class="op">=</span> [<span class="st">'0 faltas (média)'</span>, <span class="st">'1-4 faltas (média)'</span>, <span class="st">'5-8 faltas (média)'</span>, <span class="st">'9-12 faltas (média)'</span>, <span class="st">'13-20 faltas (média)'</span>, <span class="st">'21+ faltas (média)'</span>]</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>consolidado_faltas[<span class="st">'faixa_media_faltas'</span>] <span class="op">=</span> pd.Categorical(</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    consolidado_faltas[<span class="st">'faixa_media_faltas'</span>], categories<span class="op">=</span>ordem_categorias, ordered<span class="op">=</span><span class="va">True</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>consolidado_faltas <span class="op">=</span> consolidado_faltas.sort_values(<span class="st">'faixa_media_faltas'</span>)</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Plotar a relação</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>fig, ax1 <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">6</span>))</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Barra para a Taxa de Reprovação</span></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>sns.barplot(</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>consolidado_faltas,</span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">'faixa_media_faltas'</span>,</span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span><span class="st">'taxa_reprovacao'</span>,</span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>    alpha<span class="op">=</span><span class="fl">0.7</span>,</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">'red'</span>,</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>ax1,</span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">'Taxa de Reprovação'</span></span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a>ax1.set_title(<span class="st">'Impacto da Média Acumulada de Faltas Anterior na Reprovação e Uso de Reposição'</span>)</span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>ax1.set_xlabel(<span class="st">'Média Acumulada de Faltas por Disciplina (Até Semestre Anterior)'</span>)</span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>ax1.set_ylabel(<span class="st">'Taxa de Reprovação Oficial'</span>, color<span class="op">=</span><span class="st">'red'</span>)</span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>ax1.tick_params(axis<span class="op">=</span><span class="st">'y'</span>, labelcolor<span class="op">=</span><span class="st">'red'</span>)</span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>ax1.set_ylim(<span class="dv">0</span>, <span class="fl">1.0</span>)</span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a><span class="co"># Linha para a Taxa de Reposição</span></span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> ax1.twinx()</span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a>sns.lineplot(</span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>consolidado_faltas,</span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">'faixa_media_faltas'</span>,</span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span><span class="st">'taxa_reposicao'</span>,</span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="st">'o'</span>,</span>
+<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">'blue'</span>,</span>
+<span id="cb11-62"><a href="#cb11-62" aria-hidden="true" tabindex="-1"></a>    linewidth<span class="op">=</span><span class="fl">2.5</span>,</span>
+<span id="cb11-63"><a href="#cb11-63" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>ax2,</span>
+<span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">'Taxa de Reposição'</span></span>
+<span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a>ax2.set_ylabel(<span class="st">'Taxa de Execução de Reposição'</span>, color<span class="op">=</span><span class="st">'blue'</span>)</span>
+<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a>ax2.tick_params(axis<span class="op">=</span><span class="st">'y'</span>, labelcolor<span class="op">=</span><span class="st">'blue'</span>)</span>
+<span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a>ax2.set_ylim(<span class="dv">0</span>, <span class="fl">0.3</span>)</span>
+<span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-70"><a href="#cb11-70" aria-hidden="true" tabindex="-1"></a><span class="co"># Adicionar rótulos numéricos nas barras</span></span>
+<span id="cb11-71"><a href="#cb11-71" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> idx, row <span class="kw">in</span> consolidado_faltas.reset_index(drop<span class="op">=</span><span class="va">True</span>).iterrows():</span>
+<span id="cb11-72"><a href="#cb11-72" aria-hidden="true" tabindex="-1"></a>    ax1.text(</span>
+<span id="cb11-73"><a href="#cb11-73" aria-hidden="true" tabindex="-1"></a>        idx,</span>
+<span id="cb11-74"><a href="#cb11-74" aria-hidden="true" tabindex="-1"></a>        row[<span class="st">'taxa_reprovacao'</span>] <span class="op">+</span> <span class="fl">0.02</span>,</span>
+<span id="cb11-75"><a href="#cb11-75" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span>row[<span class="st">'taxa_reprovacao'</span>]<span class="sc">:.1%}</span><span class="ss">"</span>,</span>
+<span id="cb11-76"><a href="#cb11-76" aria-hidden="true" tabindex="-1"></a>        ha<span class="op">=</span><span class="st">'center'</span>,</span>
+<span id="cb11-77"><a href="#cb11-77" aria-hidden="true" tabindex="-1"></a>        color<span class="op">=</span><span class="st">'black'</span>,</span>
+<span id="cb11-78"><a href="#cb11-78" aria-hidden="true" tabindex="-1"></a>        fontweight<span class="op">=</span><span class="st">'bold'</span></span>
+<span id="cb11-79"><a href="#cb11-79" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb11-80"><a href="#cb11-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-81"><a href="#cb11-81" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb11-82"><a href="#cb11-82" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb11-83"><a href="#cb11-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-84"><a href="#cb11-84" aria-hidden="true" tabindex="-1"></a>display(consolidado_faltas)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="02-eda_files/figure-html/cell-11-output-1.png" width="1145" height="566" class="figure-img"></p>
+<p><img src="02-eda_files/figure-html/cell-9-output-1.png" width="1145" height="566" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1313,15 +1239,15 @@ window.Quarto = {
 </div>
 </div>
 <p><strong>Apontar o valor</strong>. dizer que o resto é obvio;</p>
-<div id="6fcaec68" class="cell" data-execution_count="11">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>df_zero_faltas_med <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'faltas_turma_anterior'</span>] <span class="op">==</span> <span class="dv">0</span>]</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>tabela_status_med_zero <span class="op">=</span> df_zero_faltas_med[<span class="st">'resultado_disciplina'</span>].value_counts().reset_index()</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>tabela_status_med_zero.columns <span class="op">=</span> [<span class="st">'Resultado da Disciplina'</span>, <span class="st">'Quantidade de Alunos'</span>]</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>tabela_status_med_zero[<span class="st">'Porcentagem'</span>] <span class="op">=</span> (tabela_status_med_zero[<span class="st">'Quantidade de Alunos'</span>] <span class="op">/</span> tabela_status_med_zero[<span class="st">'Quantidade de Alunos'</span>].<span class="bu">sum</span>()) <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"--- Distribuição de Status para Alunos com Média de 0 Faltas Anterior ---"</span>)</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>display(tabela_status_med_zero.style.<span class="bu">format</span>({<span class="st">'Porcentagem'</span>: <span class="st">'</span><span class="sc">{:.2f}</span><span class="st">%'</span>}).hide(axis<span class="op">=</span><span class="st">'index'</span>))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="59667078" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>df_zero_faltas_med <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'faltas_turma_anterior'</span>] <span class="op">==</span> <span class="dv">0</span>]</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>tabela_status_med_zero <span class="op">=</span> df_zero_faltas_med[<span class="st">'resultado_disciplina'</span>].value_counts().reset_index()</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>tabela_status_med_zero.columns <span class="op">=</span> [<span class="st">'Resultado da Disciplina'</span>, <span class="st">'Quantidade de Alunos'</span>]</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>tabela_status_med_zero[<span class="st">'Porcentagem'</span>] <span class="op">=</span> (tabela_status_med_zero[<span class="st">'Quantidade de Alunos'</span>] <span class="op">/</span> tabela_status_med_zero[<span class="st">'Quantidade de Alunos'</span>].<span class="bu">sum</span>()) <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"--- Distribuição de Status para Alunos com Média de 0 Faltas Anterior ---"</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>display(tabela_status_med_zero.style.<span class="bu">format</span>({<span class="st">'Porcentagem'</span>: <span class="st">'</span><span class="sc">{:.2f}</span><span class="st">%'</span>}).hide(axis<span class="op">=</span><span class="st">'index'</span>))</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>--- Distribuição de Status para Alunos com Média de 0 Faltas Anterior ---</code></pre>
 </div>
@@ -1329,70 +1255,172 @@ window.Quarto = {
 <style type="text/css">
 </style>
 
-<table id="T_3d8aa" class="caption-top table table-sm table-striped small" data-quarto-postprocess="true">
+<table id="T_cd5f1" class="caption-top table table-sm table-striped small" data-quarto-postprocess="true">
 <thead>
 <tr class="header">
-<th id="T_3d8aa_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Resultado da Disciplina</th>
-<th id="T_3d8aa_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Quantidade de Alunos</th>
-<th id="T_3d8aa_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Porcentagem</th>
+<th id="T_cd5f1_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Resultado da Disciplina</th>
+<th id="T_cd5f1_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Quantidade de Alunos</th>
+<th id="T_cd5f1_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Porcentagem</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_3d8aa_row0_col0" class="data row0 col0">APROVADO</td>
-<td id="T_3d8aa_row0_col1" class="data row0 col1">483</td>
-<td id="T_3d8aa_row0_col2" class="data row0 col2">36.56%</td>
+<td id="T_cd5f1_row0_col0" class="data row0 col0">APROVADO</td>
+<td id="T_cd5f1_row0_col1" class="data row0 col1">483</td>
+<td id="T_cd5f1_row0_col2" class="data row0 col2">36.56%</td>
 </tr>
 <tr class="even">
-<td id="T_3d8aa_row1_col0" class="data row1 col0">CANCELADO</td>
-<td id="T_3d8aa_row1_col1" class="data row1 col1">197</td>
-<td id="T_3d8aa_row1_col2" class="data row1 col2">14.91%</td>
+<td id="T_cd5f1_row1_col0" class="data row1 col0">CANCELADO</td>
+<td id="T_cd5f1_row1_col1" class="data row1 col1">197</td>
+<td id="T_cd5f1_row1_col2" class="data row1 col2">14.91%</td>
 </tr>
 <tr class="odd">
-<td id="T_3d8aa_row2_col0" class="data row2 col0">MATRICULADO</td>
-<td id="T_3d8aa_row2_col1" class="data row2 col1">176</td>
-<td id="T_3d8aa_row2_col2" class="data row2 col2">13.32%</td>
+<td id="T_cd5f1_row2_col0" class="data row2 col0">MATRICULADO</td>
+<td id="T_cd5f1_row2_col1" class="data row2 col1">176</td>
+<td id="T_cd5f1_row2_col2" class="data row2 col2">13.32%</td>
 </tr>
 <tr class="even">
-<td id="T_3d8aa_row3_col0" class="data row3 col0">APROVADO POR NOTA</td>
-<td id="T_3d8aa_row3_col1" class="data row3 col1">119</td>
-<td id="T_3d8aa_row3_col2" class="data row3 col2">9.01%</td>
+<td id="T_cd5f1_row3_col0" class="data row3 col0">APROVADO POR NOTA</td>
+<td id="T_cd5f1_row3_col1" class="data row3 col1">119</td>
+<td id="T_cd5f1_row3_col2" class="data row3 col2">9.01%</td>
 </tr>
 <tr class="odd">
-<td id="T_3d8aa_row4_col0" class="data row4 col0">REPROVADO</td>
-<td id="T_3d8aa_row4_col1" class="data row4 col1">112</td>
-<td id="T_3d8aa_row4_col2" class="data row4 col2">8.48%</td>
+<td id="T_cd5f1_row4_col0" class="data row4 col0">REPROVADO</td>
+<td id="T_cd5f1_row4_col1" class="data row4 col1">112</td>
+<td id="T_cd5f1_row4_col2" class="data row4 col2">8.48%</td>
 </tr>
 <tr class="even">
-<td id="T_3d8aa_row5_col0" class="data row5 col0">REPROVADO POR MÉDIA E POR FALTAS</td>
-<td id="T_3d8aa_row5_col1" class="data row5 col1">92</td>
-<td id="T_3d8aa_row5_col2" class="data row5 col2">6.96%</td>
+<td id="T_cd5f1_row5_col0" class="data row5 col0">REPROVADO POR MÉDIA E POR FALTAS</td>
+<td id="T_cd5f1_row5_col1" class="data row5 col1">92</td>
+<td id="T_cd5f1_row5_col2" class="data row5 col2">6.96%</td>
 </tr>
 <tr class="odd">
-<td id="T_3d8aa_row6_col0" class="data row6 col0">DESISTENCIA</td>
-<td id="T_3d8aa_row6_col1" class="data row6 col1">82</td>
-<td id="T_3d8aa_row6_col2" class="data row6 col2">6.21%</td>
+<td id="T_cd5f1_row6_col0" class="data row6 col0">DESISTENCIA</td>
+<td id="T_cd5f1_row6_col1" class="data row6 col1">82</td>
+<td id="T_cd5f1_row6_col2" class="data row6 col2">6.21%</td>
 </tr>
 <tr class="even">
-<td id="T_3d8aa_row7_col0" class="data row7 col0">TRANCADO</td>
-<td id="T_3d8aa_row7_col1" class="data row7 col1">57</td>
-<td id="T_3d8aa_row7_col2" class="data row7 col2">4.31%</td>
+<td id="T_cd5f1_row7_col0" class="data row7 col0">TRANCADO</td>
+<td id="T_cd5f1_row7_col1" class="data row7 col1">57</td>
+<td id="T_cd5f1_row7_col2" class="data row7 col2">4.31%</td>
 </tr>
 <tr class="odd">
-<td id="T_3d8aa_row8_col0" class="data row8 col0">REPROVADO POR NOTA</td>
-<td id="T_3d8aa_row8_col1" class="data row8 col1">2</td>
-<td id="T_3d8aa_row8_col2" class="data row8 col2">0.15%</td>
+<td id="T_cd5f1_row8_col0" class="data row8 col0">REPROVADO POR NOTA</td>
+<td id="T_cd5f1_row8_col1" class="data row8 col1">2</td>
+<td id="T_cd5f1_row8_col2" class="data row8 col2">0.15%</td>
 </tr>
 <tr class="even">
-<td id="T_3d8aa_row9_col0" class="data row9 col0">REPROVADO POR NOTA E FALTA</td>
-<td id="T_3d8aa_row9_col1" class="data row9 col1">1</td>
-<td id="T_3d8aa_row9_col2" class="data row9 col2">0.08%</td>
+<td id="T_cd5f1_row9_col0" class="data row9 col0">REPROVADO POR NOTA E FALTA</td>
+<td id="T_cd5f1_row9_col1" class="data row9 col1">1</td>
+<td id="T_cd5f1_row9_col2" class="data row9 col2">0.08%</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 <p><strong>Explicar o número de reprovações para alunos com 0 faltas. Falar do status CANCELADO</strong></p>
+</section>
+</section>
+<section id="analisando-quedas-de-desempenho-como-fator-de-risco" class="level3">
+<h3 class="anchored" data-anchor-id="analisando-quedas-de-desempenho-como-fator-de-risco">5. Analisando quedas de desempenho como fator de risco</h3>
+<p><strong>Criando coluna em <code>matriculas_limpas</code></strong></p>
+<div id="d9fc6011" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>df_delta <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'nota_u1'</span>].notna() <span class="op">&amp;</span> matriculas_limpas[<span class="st">'media_hist_anterior'</span>].notna()].copy()</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>df_delta[<span class="st">'delta_u1_historico'</span>] <span class="op">=</span> df_delta[<span class="st">'nota_u1'</span>] <span class="op">-</span> df_delta[<span class="st">'media_hist_anterior'</span>]</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> faixa_delta(delta):</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> delta <span class="op">&lt;=</span> <span class="op">-</span><span class="fl">4.0</span>:</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'Muito Abaixo (&lt;= -4)'</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> delta <span class="op">&lt;=</span> <span class="op">-</span><span class="fl">1.5</span>:</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'Abaixo (-4 a -1.5)'</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> delta <span class="op">&lt;</span> <span class="fl">1.5</span>:</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'Dentro do Esperado (-1.5 a 1.5)'</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> delta <span class="op">&lt;</span> <span class="fl">4.0</span>:</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'Acima (1.5 a 4)'</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'Muito Acima (&gt;= 4)'</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>df_delta[<span class="st">'faixa_delta'</span>] <span class="op">=</span> df_delta[<span class="st">'delta_u1_historico'</span>].<span class="bu">apply</span>(faixa_delta)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="matriz-de-correlação-analisando-as-relaçãoes-entre-features" class="level3">
+<h3 class="anchored" data-anchor-id="matriz-de-correlação-analisando-as-relaçãoes-entre-features">1.3 Matriz de Correlação: analisando as relaçãoes entre features</h3>
+<p>Traçaremos a matriz de correlação das principais variáveis de ambos os <em>datasets</em>. Esta análise nos habilita a análise das correlações entre as variáveis. Considerando nosso objetivo de aplicar a técnica de clusterização k-means, manter features com alta tendência de colinearidade infla o peso das variáveis. Nossa principal, intenção é, portanto, encontrar variáveis redundantes e cercar um conjunto promissor de features.</p>
+<section id="correlações-em-matriculas_limpas" class="level4">
+<h4 class="anchored" data-anchor-id="correlações-em-matriculas_limpas">Correlações em <em>matriculas_limpas</em></h4>
+<p>Primeiro, observamos a correlação entre todos os</p>
+<div id="991b6ac8" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># excluindo colunas</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>colunas_remover <span class="op">=</span> [<span class="st">'ano'</span>, <span class="st">'semestre'</span>, <span class="st">'sem_idx'</span>, <span class="st">'ano_ingresso'</span>, <span class="st">'tempo_curso_anos'</span>]</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>cols_numericas_disponiveis <span class="op">=</span> matriculas_limpas.select_dtypes(include<span class="op">=</span>[np.number]).columns</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>cols_filtradas <span class="op">=</span> [col <span class="cf">for</span> col <span class="kw">in</span> cols_numericas_disponiveis <span class="cf">if</span> col <span class="kw">not</span> <span class="kw">in</span> colunas_remover]</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>matriz_correlacao_matriculas <span class="op">=</span> matriculas_limpas[cols_filtradas].corr()</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Plotar o heatmap com as variáveis selecionadas</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">8</span>))</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>sns.heatmap(</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    matriz_correlacao_matriculas,</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    annot<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">=</span><span class="st">".2f"</span>,</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">"coolwarm"</span>,</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    vmin<span class="op">=-</span><span class="dv">1</span>,</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    vmax<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    linewidths<span class="op">=</span><span class="fl">0.5</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Matriz de Correlação - Matriculas'</span>)</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02-eda_files/figure-html/cell-12-output-1.png" width="920" height="766" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Podemos tecer algumas análises com os resultados obtidos:</p>
+<ul>
+<li><strong>Correlação forte:</strong>
+<ul>
+<li><p><em>media_final</em> x <em>nota_u1</em> = 0.85: Alunos com boa média final tendem a ter ótimas notas na primeira unidade (U1). Para fins de agrupamento, manter as duas variáveis simultaneamente pode enviesar o algoritmo. Fortíssima Correlação entre Notas (media_final x nota_u1 = 0.85): Alunos com boa média final tendem a ter ótimas notas na primeira unidade (U1). Para fins de agrupamento (clustering), manter as duas variáveis simultaneamente pode enviesar o algoritmo devido à colinearidade (peso duplicado para desempenho).</p></li>
+<li><p><em>numero_total_faltas</em> x <em>media_final</em> = -0.52: Há uma correlação negativa moderada a forte. Faltas são um indicador direto de desengajamento e são essenciais para separar perfis de alunos, como desistentes vs.&nbsp;com dificuldades acadêmicas.</p></li>
+<li><p><em>media_hist_anterior</em> x <em>taxa_risco_anterior</em> = -0.86: Alta colinearidade negativa. O comportamento histórico do aluno é muito consistente, logo, selecionar apenas uma delas é o ideal.</p></li>
+</ul></li>
+</ul>
+</section>
+<section id="correlações-em-resumo_aluno_semestre" class="level4">
+<h4 class="anchored" data-anchor-id="correlações-em-resumo_aluno_semestre">Correlações em <em>resumo_aluno_semestre</em></h4>
+<div id="b66a2a27" class="cell" data-execution_count="12">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>colunas_remover_sem <span class="op">=</span> [<span class="st">'ano'</span>, <span class="st">'semestre'</span>, <span class="st">'sem_idx'</span>, <span class="st">'tempo_curso_anos'</span>]</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>cols_num_sem <span class="op">=</span> resumo_aluno_semestre.select_dtypes(include<span class="op">=</span>[np.number]).columns</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>cols_filtradas_sem <span class="op">=</span> [col <span class="cf">for</span> col <span class="kw">in</span> cols_num_sem <span class="cf">if</span> col <span class="kw">not</span> <span class="kw">in</span> colunas_remover_sem]</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Calcular a matriz de correlação</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>matriz_correlacao_alunos <span class="op">=</span> resumo_aluno_semestre[cols_filtradas_sem].corr()</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">8</span>))</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>sns.heatmap(</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    matriz_correlacao_alunos,</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    annot<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">=</span><span class="st">".2f"</span>,</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">"coolwarm"</span>,</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    vmin<span class="op">=-</span><span class="dv">1</span>,</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    vmax<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    linewidths<span class="op">=</span><span class="fl">0.5</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Matriz de Correlação - Aluno'</span>)</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02-eda_files/figure-html/cell-13-output-1.png" width="920" height="766" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Analisando o plot acima:</p>
+<ul>
+<li><em>media_semestral</em> x <em>nota_u1_mean</em> = 0.92: No nível agregado do semestre, a média da primeira unidade é quase perfeitamente linear com a média final do semestre. Isso aponta a possível inf</li>
+<li><em>taxa_risco_sem</em> x <em>media_semestral</em> = -0.87: Existe uma correlação linear extremamente forte. O risco semestral calculado é quase uma transformação direta das notas obtidas. Incluir ambos no mesmo algoritmo de clusterização pode dar peso excessivo e redundante ao fator “nota”.</li>
+<li><em>n_turmas</em>: Apresenta correlações fracas a moderadas com as outras variáveis (ex: ~0.30 com a média). Isso sugere que o volume de disciplinas que o aluno cursa traz uma dimensão de informação distinta (indica carga horária/esforço do semestre) e é excelente para compor os clusters.</li>
+</ul>
 
 
 </section>
