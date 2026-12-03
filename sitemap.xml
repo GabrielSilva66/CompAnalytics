@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/02-eda.html</loc>
-    <lastmod>2026-12-02T19:21:52.353Z</lastmod>
-  </url>
-  <url>
-    <loc>https://gabrielsilva66.github.io/CompAnalytics/index.html</loc>
-    <lastmod>2026-12-02T19:21:52.352Z</lastmod>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/03-clusterizacao.html</loc>
+    <lastmod>2026-12-03T01:26:29.897Z</lastmod>
   </url>
   <url>
     <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/01-limpeza.html</loc>
-    <lastmod>2026-12-02T19:21:52.352Z</lastmod>
+    <lastmod>2026-12-03T01:26:29.897Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/index.html</loc>
+    <lastmod>2026-12-03T01:26:29.896Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/02-eda.html</loc>
+    <lastmod>2026-12-03T01:26:29.897Z</lastmod>
   </url>
 </urlset>
