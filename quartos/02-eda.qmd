@@ -211,3 +211,119 @@ Analisando o plot acima:
 Isso aponta a possível inf
 * *taxa_risco_sem* x *media_semestral* = -0.87: Existe uma correlação linear extremamente forte. O risco semestral calculado é quase uma transformação direta das notas obtidas. Incluir ambos no mesmo algoritmo de clusterização pode dar peso excessivo e redundante ao fator "nota".
 * *n_turmas*: Apresenta correlações fracas a moderadas com as outras variáveis (ex: ~0.30 com a média). Isso sugere que o volume de disciplinas que o aluno cursa traz uma dimensão de informação distinta (indica carga horária/esforço do semestre) e é excelente para compor os clusters.
+
+
+### 1.4 Como o tempo de curso afeta as aprovações?
+
+O número de semestres já cursados por um aluno - *semestres_anteriores* - pode ser uma variável interessante a ser inserida na análise. É possível que alunos mais experientes apresentem
+performances diferentes nas reposições que fazem, variando a taxa de aprovação mediante o tempo de curso do discente.
+
+A matriz de correlação aponta uma correlação fraca entre esta variável de as demais de nosso interesse (como *media_semestral* ou *nota_u1_mean*), indicando a falta de redundância
+na sua inclusão como feature do agrupamento. Vamos fazer análises da distribuição para fundamentar sua relação com os resultados.
+
+Para uma análise mais granular, empregaremos o dataset *matriculas_limpas*, por permitir a visualização dos resultados por componente.
+
+#### 1.4.1 Taxa de reprovações e reposições por tempo de curso
+
+Usando a variável *semestres_anteriores*, fazemos uma análise da evolução da taxa de reprovações  dos alunos conforme avançam em seus cursos, estratificando-os
+de novatos à veteranos. Vemos também a proporção de discentes que necessitam fazer a reposição conforme seu percurso na graduação.
+
+```{python}
+# Segmentando resultados relevantes
+aprovados_status = ['APROVADO POR NOTA', 'APROVADO']
+matriculas_limpas['aprovado_oficial'] = matriculas_limpas['resultado_disciplina'].isin(aprovados_status)
+
+matriculas_limpas['reprovado_oficial'] = ~matriculas_limpas['aprovado_oficial']
+
+analise_temporal = matriculas_limpas.groupby('semestres_anteriores').agg(
+    taxa_reposicao=('usou_reposicao_semestre', 'mean'),
+    taxa_reprovacao=('reprovado_oficial', 'mean'),
+    total_matriculas=('id_discente', 'count')
+).reset_index()
+
+# Filtrar grupos com amostra estatisticamente relevante (mais de 100 matrículas)
+analise_temporal_filtrada = analise_temporal[analise_temporal['total_matriculas'] > 100]
+# Criar subplots para as duas análises
+fig, axes = plt.subplots(1, 2, figsize=(16, 6))
+sns.lineplot(
+    data=analise_temporal_filtrada,
+    x='semestres_anteriores',
+    y='taxa_reposicao',
+    marker='o',
+    color='orange',
+    linewidth=2.5,
+    ax=axes[0]
+)
+axes[0].set_title('Taxa de Execução da Avaliação Repositiva vs. Semestres Cursados')
+axes[0].set_xlabel('Semestres Anteriores Cursados')
+axes[0].set_ylabel('Proporção de Alunos que Fizeram Reposição')
+axes[0].grid(True, linestyle='--', alpha=0.6)
+sns.lineplot(
+    data=analise_temporal_filtrada,
+    x='semestres_anteriores',
+    y='taxa_reprovacao',
+    marker='s',
+    color='red',
+    linewidth=2.5,
+    ax=axes[1]
+)
+axes[1].set_title('Taxa de Reprovação Oficial vs. Semestres Cursados')
+axes[1].set_xlabel('Semestres Anteriores Cursados')
+axes[1].set_ylabel('Taxa de Reprovação Oficial')
+axes[1].grid(True, linestyle='--', alpha=0.6)
+
+plt.tight_layout()
+plt.show()
+
+display(analise_temporal_filtrada.head(15))
+```
+
+#### 1.4.1 Taxa de sucesso na reposição por tempo de curso
+
+
+```{python}
+mat_reposicao = matriculas_limpas[matriculas_limpas['usou_reposicao_semestre'] == True].copy()
+def categorizar_tempo_mat(semestres):
+    if pd.isna(semestres):
+        return np.nan
+    if semestres == 0:
+        return '0 (Calouro)'
+    elif semestres <= 2:
+        return '1-2 (Início)'
+    elif semestres <= 5:
+        return '3-5 (Intermediário)'
+    elif semestres <= 8:
+        return '6-8 (Veterano)'
+    else:
+        return '9+ (Veterano Tardio)'
+
+mat_reposicao['faixa_tempo'] = mat_reposicao['semestres_anteriores'].apply(categorizar_tempo_mat)
+taxa_aprov_rep_mat = mat_reposicao.groupby('faixa_tempo').agg(
+    taxa_aprovacao_oficial=('aprovado_oficial', 'mean'),
+    total_matriculas=('id_discente', 'count')
+).reset_index()
+
+ordem_categorias = ['0 (Calouro)', '1-2 (Início)', '3-5 (Intermediário)', '6-8 (Veterano)', '9+ (Veterano Tardio)']
+taxa_aprov_rep_mat['faixa_tempo'] = pd.Categorical(taxa_aprov_rep_mat['faixa_tempo'], categories=ordem_categorias, ordered=True)
+taxa_aprov_rep_mat = taxa_aprov_rep_mat.sort_values('faixa_tempo')
+
+plt.figure(figsize=(10, 6))
+sns.barplot(data=taxa_aprov_rep_mat, x='faixa_tempo', y='taxa_aprovacao_oficial', palette='viridis', hue='faixa_tempo', legend=False)
+plt.title('Taxa de Aprovação Oficial de Alunos que Fizeram Reposição (Estratificado por Tempo)')
+plt.xlabel('Fase do Aluno (Semestres Anteriores)')
+plt.ylabel('Taxa de Aprovação Oficial (Status Aprovado / Aprovado por Nota)')
+plt.ylim(0, 1.0)
+plt.grid(axis='y', linestyle='--', alpha=0.7)
+
+# anotacoes nas colunas
+for idx, row in taxa_aprov_rep_mat.reset_index(drop=True).iterrows():
+    if not pd.isna(row['taxa_aprovacao_oficial']):
+        plt.text(idx, row['taxa_aprovacao_oficial'] + 0.02, f"{row['taxa_aprovacao_oficial']:.1%} (N={row['total_matriculas']})",
+                 ha='center', fontsize=10, fontweight='bold')
+
+plt.tight_layout()
+plt.show()
+
+display(taxa_aprov_rep_mat)
+```
+
