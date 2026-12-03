@@ -362,6 +362,27 @@ display(tabela_status_med_zero.style.format({'Porcentagem': '{:.2f}%'}).hide(axi
 **Explicar o número de reprovações para alunos com 0 faltas. Falar do status CANCELADO**
 
 
+### 5. Analisando quedas de desempenho como fator de risco
+
+**Criando coluna em `matriculas_limpas`**
+
+```{python}
+df_delta = matriculas_limpas[matriculas_limpas['nota_u1'].notna() & matriculas_limpas['media_hist_anterior'].notna()].copy()
+df_delta['delta_u1_historico'] = df_delta['nota_u1'] - df_delta['media_hist_anterior']
+def faixa_delta(delta):
+    if delta <= -4.0:
+        return 'Muito Abaixo (<= -4)'
+    elif delta <= -1.5:
+        return 'Abaixo (-4 a -1.5)'
+    elif delta < 1.5:
+        return 'Dentro do Esperado (-1.5 a 1.5)'
+    elif delta < 4.0:
+        return 'Acima (1.5 a 4)'
+    else:
+        return 'Muito Acima (>= 4)'
+df_delta['faixa_delta'] = df_delta['delta_u1_historico'].apply(faixa_delta)
+```
+
 
 ### 1.3 Matriz de Correlação: analisando as relaçãoes entre features
 
