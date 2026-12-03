@@ -244,6 +244,14 @@ anova_2 = pd.DataFrame({
 print("\n=== ANOVA (f_classif) para K = 2 ===")
 display(anova_2)
 ```
+Com `K=2`, os resultados revelam uma divisão quase linear entre os alunos. O Cluster 0 (composto por cerca de $3.680$ alunos) representa o grupo de alto risco:
+**alunos com nota média na U1 muito baixa** ($2,69$), **histórico de alto risco** ($0,59$), **alto índice de faltas** ($13,59$) e que,
+possivelmente pelas dificuldades passadas, **matricularam-se em menos turmas** ($3,23$). Em contrapartida, o Cluster 1 (com $10.291$ alunos)
+representa o grupo de baixo risco/estável: alunos com boas notas na U1 ($7,26$), baixo histórico de risco ($0,19$), poucas faltas ($5,45$) e
+maior carga de disciplinas (5,14).
+
+A ANOVA para `K=2` mostra que a separação é dominada pela nota_u1_mean (F-Statistic de $20.070$), o que pode indicar que esta divisão binária basicamente
+replica o desempenho imediato na primeira prova, sem capturar nuances comportamentais mais profundas.
 
 ### 8. Com `K = 3`
 
