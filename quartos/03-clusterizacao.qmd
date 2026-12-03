@@ -254,13 +254,13 @@ Há a possibilidade de `K = 3` proporcionar um agrupamento mais valioso para o n
 ```{python}
 kmeans_3 = KMeans(n_clusters=3, n_init=10, random_state=42).fit(X_train_scaled)
 
-df_train["cluster"] = kmeans.labels_
-df_test["cluster"] = kmeans.predict(X_test_scaled)
-df_prod["cluster"] = kmeans.predict(X_prod_scaled)
+df_train["cluster"] = kmeans_3.labels_
+df_test["cluster"] = kmeans_3.predict(X_test_scaled)
+df_prod["cluster"] = kmeans_3.predict(X_prod_scaled)
 
 pca_2d = PCA(n_components=2).fit(X_train_scaled)
 X_2d = pca_2d.transform(X_train_scaled)
-cent_2d = pca_2d.transform(kmeans.cluster_centers_)
+cent_2d = pca_2d.transform(kmeans_3.cluster_centers_)
 
 fig, ax = plt.subplots(figsize=(7, 5))
 for c in sorted(df_train["cluster"].unique()):
