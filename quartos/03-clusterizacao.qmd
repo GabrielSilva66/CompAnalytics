@@ -10,6 +10,8 @@ Nesta etapa, buscamos agrupar os alunos de forma preventiva logo após a 1ª uni
 
 Selecionamos cinco variáveis do resumo por aluno e semestre:
 
+**TODO: ** Citar a [Etapa 2](02-eda.qmd) para dar mais coerência
+
 - `n_turmas`: quantidade de turmas cursadas no semestre.
 - `nota_u1_mean`: média das notas da 1ª unidade no semestre.
 - `delta_u1_vs_hist`: diferença entre a nota da U1 e a média acumulada dos semestres anteriores.
@@ -174,7 +176,12 @@ plt.tight_layout()
 plt.show()
 ```
 
-O valor `K = 2` atinge a maior Silhueta (cerca de 0,34, com `K = 3` próximo em 0,32 antes de uma queda clara a partir de `K = 4`) e separa os alunos diretamente em dois perfis. Ajustamos o K-Means com `K = 2` apenas no treino e aplicamos `.predict()` nos conjuntos de teste e de 2026.2.
+O valor `K = 2` atinge a maior Silhueta (cerca de 0,34, com `K = 3` próximo em 0,32 antes de uma queda clara a partir de `K = 4`)
+e separa os alunos diretamente em dois perfis. Ajustamos o K-Means com `K = 2` apenas no treino e aplicamos `.predict()` nos conjuntos de teste e de 2026.2.
+
+## 7. Com `K = 2`
+
+#### 7.1 Plot do grupo
 
 ```{python}
 kmeans = KMeans(n_clusters=2, n_init=10, random_state=42).fit(X_train_scaled)
@@ -204,4 +211,95 @@ df_train.groupby("cluster").agg(
     n=("n_turmas", "size"),
     **{c: (c, "mean") for c in FEATURES},
 ).round(2)
+```
+
+#### 7.2 Nomeando os clusters
+
+Temos dois clusters definidos na etapa anterior. ELes nos dão uma classificação binária dos alunos. Esperamos que os grupos consistam na divisão entre
+alunos com fator de risco baixo e aqueles que devem ser priorizados pelas iniciativas das coordenações acadêmicas e departamentos.
+
+Para avaliar como os perfis dos clusters diferem, podemos empregar: a análise de ANOVA, para elencar as features que mais indicam a separação entre os grupos;
+e a comparação dos *Z-scores* em cada grupo com as médias gerais da amostra, nos permitindo segmentar como cada variável difere da população em cada cluster.
+
+```{python}
+from sklearn.feature_selection import f_classif
+
+clusters_2 = kmeans.labels_
+
+df_z_2 = pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED)
+df_z_2["cluster"] = clusters_2  # NOTE: Usa o kmeans de 2 grupos
+
+z_profile_2 = df_z_2.groupby("cluster").mean().round(2)
+print("=== Z-Scores Médios por Cluster (K = 2) ===")
+display(z_profile_2)
+
+f_val_2, p_val_2 = f_classif(X_train_scaled, clusters_2)
+
+anova_2 = pd.DataFrame({
+    "Feature": FEATURES_SCALED,
+    "F-Statistic": f_val_2.round(2),
+    "p-value": p_val_2
+}).sort_values(by="F-Statistic", ascending=False)
+
+print("\n=== ANOVA (f_classif) para K = 2 ===")
+display(anova_2)
+```
+
+### 8. Com `K = 3`
+
+Apesar dos bons valores de silhueta e inércia com `K = 2`, devemos ponderar se a separação entre dois grupos
+
+Há a possibilidade de `K = 3` proporcionar um agrupamento mais valioso para o negócio. Veremos a estrutura dos grupos no plano das duas primeiras PCs.
+
+```{python}
+kmeans_3 = KMeans(n_clusters=3, n_init=10, random_state=42).fit(X_train_scaled)
+
+df_train["cluster"] = kmeans.labels_
+df_test["cluster"] = kmeans.predict(X_test_scaled)
+df_prod["cluster"] = kmeans.predict(X_prod_scaled)
+
+pca_2d = PCA(n_components=2).fit(X_train_scaled)
+X_2d = pca_2d.transform(X_train_scaled)
+cent_2d = pca_2d.transform(kmeans.cluster_centers_)
+
+fig, ax = plt.subplots(figsize=(7, 5))
+for c in sorted(df_train["cluster"].unique()):
+    mask = df_train["cluster"].values == c
+    ax.scatter(X_2d[mask, 0], X_2d[mask, 1], s=10, alpha=0.25, label=f"Cluster {c}")
+
+ax.scatter(cent_2d[:, 0], cent_2d[:, 1], marker="X", s=180, color="black", label="Centroides")
+ax.set_xlabel(f"PC1 ({pca_2d.explained_variance_ratio_[0] * 100:.1f}%)")
+ax.set_ylabel(f"PC2 ({pca_2d.explained_variance_ratio_[1] * 100:.1f}%)")
+ax.set_title("Clusters do K-Means (K = 3) projetados em PCA 2D")
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+df_train.groupby("cluster").agg(
+    n=("n_turmas", "size"),
+    **{c: (c, "mean") for c in FEATURES},
+).round(2)
+```
+```{python}
+clusters_3 = kmeans_3.labels_
+
+# 1. Z-scores médios por cluster (usando os dados padronizados de treino)
+df_z_3 = pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED)
+df_z_3["cluster"] = clusters_3
+
+z_profile_3 = df_z_3.groupby("cluster").mean().round(2)
+print("=== Z-Scores Médios por Cluster (K = 3) ===")
+display(z_profile_3)
+
+# 2. ANOVA (f_classif) para avaliar a importância de cada feature na separação
+f_val_3, p_val_3 = f_classif(X_train_scaled, clusters_3)
+
+anova_3 = pd.DataFrame({
+    "Feature": FEATURES_SCALED,
+    "F-Statistic": f_val_3.round(2),
+    "p-value": p_val_3
+}).sort_values(by="F-Statistic", ascending=False)
+
+print("\n=== ANOVA (f_classif) para K = 3 ===")
+display(anova_3)
 ```
