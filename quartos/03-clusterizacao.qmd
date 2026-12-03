@@ -291,7 +291,6 @@ df_train.groupby("cluster").agg(
 ```{python}
 clusters_3 = kmeans_3.labels_
 
-# 1. Z-scores médios por cluster (usando os dados padronizados de treino)
 df_z_3 = pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED)
 df_z_3["cluster"] = clusters_3
 
@@ -299,7 +298,6 @@ z_profile_3 = df_z_3.groupby("cluster").mean().round(2)
 print("=== Z-Scores Médios por Cluster (K = 3) ===")
 display(z_profile_3)
 
-# 2. ANOVA (f_classif) para avaliar a importância de cada feature na separação
 f_val_3, p_val_3 = f_classif(X_train_scaled, clusters_3)
 
 anova_3 = pd.DataFrame({
@@ -311,3 +309,12 @@ anova_3 = pd.DataFrame({
 print("\n=== ANOVA (f_classif) para K = 3 ===")
 display(anova_3)
 ```
+Quando avançamos para K=3, o algoritmo consegue extrair um perfil muito mais rico sob a ótica de uma coordenação acadêmica,
+dividindo o espectro de risco em duas subcategorias. O Cluster 2 mantém o perfil de alta performance e estabilidade. O Cluster 1 isola o risco crítico clássico,
+sendo o grupo com as piores notas na U1 e um histórico já ruim. No entanto, o grande diferencial do K=3 é o surgimento do Cluster 0 com um
+um perfil de risco com indicativos de recuperação Este grupo possui um histórico preocupante (risco e faltas anteriores acima da média),
+mas apresenta uma nota na U1 positiva e um `delta_u1_vs_hist` (melhora em relação ao próprio histórico) altíssimo (*Z-score* de $+1,30$).
+
+A ANOVA para K=3 mostra que, embora a nota da U1 ainda seja a principal separadora ($F=12.066$), a variável `delta_u1_vs_hist` salta para
+a segunda posição em importância ($F=5.467$). Portanto, enquanto o K=2 apenas separa "quem foi bem" de "quem foi mal na prova",
+o K=3 permite identificar quem está em perigo e quem está em perigo mas reagindo positivamente.
