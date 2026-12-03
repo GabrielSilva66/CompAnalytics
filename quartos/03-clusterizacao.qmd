@@ -1,0 +1,121 @@
+---
+title: "4. Clusterização Preventiva e Perfis de Risco"
+subtitle: "Preparação dos dados após a 1ª unidade e padronização"
+date: today
+---
+
+Nesta etapa, buscamos agrupar os alunos de forma preventiva logo após a 1ª unidade (pós-U1) para, em seguida, treinar um classificador simples que identifique quem está em risco. Por isso, usamos apenas informações disponíveis até a U1.
+
+## 1. Base e variáveis
+
+Selecionamos cinco variáveis do resumo por aluno e semestre:
+
+- `n_turmas`: quantidade de turmas cursadas no semestre.
+- `nota_u1_mean`: média das notas da 1ª unidade no semestre.
+- `delta_u1_vs_hist`: diferença entre a nota da U1 e a média acumulada dos semestres anteriores.
+- `taxa_risco_anterior`: proporção de reprovações, trancamentos, cancelamentos ou desistências até o semestre anterior.
+- `faltas_turma_anterior`: média de faltas por disciplina nos semestres anteriores.
+
+Colunas do fim do semestre (como `media_semestral`, `taxa_risco_sem` e `total_faltas_sem`) ficam de fora para evitar vazamento de dados futuros, e alunos sem nenhuma nota de U1 também saem do K-Means porque, em semestres já fechados, quase todos abandonaram todas as matérias.
+
+```{python}
+from pathlib import Path
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
+
+resumo = pd.read_parquet(Path("..") / "data" / "processed" / "resumo_aluno_semestre.parquet")
+
+FEATURES = [
+    "n_turmas",
+    "nota_u1_mean",
+    "delta_u1_vs_hist",
+    "taxa_risco_anterior",
+    "faltas_turma_anterior",
+]
+FEATURES_SCALED = [
+    "n_turmas",
+    "nota_u1_mean",
+    "delta_u1_vs_hist",
+    "taxa_risco_anterior",
+    "log1p_faltas_turma_ant",
+]
+
+elegiveis = resumo[resumo["nota_u1_mean"].notna()].copy()
+df_train = elegiveis[elegiveis["split_temporal"] == "treino_val"].copy()
+df_test = elegiveis[elegiveis["split_temporal"] == "teste"].copy()
+df_prod = elegiveis[elegiveis["split_temporal"] == "producao_2026_2"].copy()
+
+print("Treino:", df_train.shape, "| Teste (2026.1):", df_test.shape, "| 2026.2:", df_prod.shape)
+```
+
+## 2. Correlação
+
+Checamos a correlação entre as cinco variáveis no treino (já com `log1p` nas faltas anteriores) para garantir que não há redundância forte entre elas.
+
+```{python}
+corr_df = df_train[FEATURES].copy()
+corr_df["faltas_turma_anterior"] = np.log1p(corr_df["faltas_turma_anterior"])
+corr_df = corr_df.rename(columns={"faltas_turma_anterior": "log1p_faltas_turma_ant"})
+
+fig, ax = plt.subplots(figsize=(6.5, 5))
+sns.heatmap(corr_df.corr(), annot=True, fmt=".2f", cmap="coolwarm", vmin=-1, vmax=1, center=0, square=True, ax=ax)
+ax.set_title("Correlação entre as variáveis (treino)")
+plt.tight_layout()
+plt.show()
+```
+
+## 3. Pré-processamento e padronização
+
+A maioria dos alunos tem poucas faltas por turma, mas uma minoria acumula valores bem altos. Essa cauda longa puxaria os grupos do K-Means para os extremos, então aplicamos `log1p(x) = ln(1 + x)` em `faltas_turma_anterior`: isso comprime os valores muito altos e mantém o `0` igual a `0`.
+
+```{python}
+faltas = df_train["faltas_turma_anterior"].dropna()
+faltas_log = np.log1p(faltas)
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+sns.histplot(faltas, bins=30, ax=axes[0])
+axes[0].set_title(f"Original (assimetria = {faltas.skew():.2f})")
+axes[0].set_xlabel("faltas_turma_anterior")
+
+sns.histplot(faltas_log, bins=30, ax=axes[1])
+axes[1].set_title(f"Com log1p (assimetria = {faltas_log.skew():.2f})")
+axes[1].set_xlabel("log1p(faltas_turma_anterior)")
+
+plt.tight_layout()
+plt.show()
+```
+
+Calouros sem histórico recebem a mediana do treino em `taxa_risco_anterior` e `faltas_turma_anterior`, e `0` em `delta_u1_vs_hist` (sem variação observada). Depois da transformação `log1p`, padronizamos todas as variáveis com `StandardScaler`, ajustando os parâmetros apenas no conjunto de treino.
+
+```{python}
+X_train = df_train[FEATURES]
+X_test = df_test[FEATURES]
+X_prod = df_prod[FEATURES]
+
+col_prep = ColumnTransformer([
+    ("base", SimpleImputer(strategy="median"), ["n_turmas", "nota_u1_mean"]),
+    ("delta", SimpleImputer(strategy="constant", fill_value=0.0), ["delta_u1_vs_hist"]),
+    ("risco_ant", SimpleImputer(strategy="median"), ["taxa_risco_anterior"]),
+    ("faltas_log", Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        ("log1p", FunctionTransformer(np.log1p)),
+    ]), ["faltas_turma_anterior"]),
+])
+
+preprocess = Pipeline([
+    ("prep", col_prep),
+    ("scaler", StandardScaler()),
+])
+
+X_train_scaled = preprocess.fit_transform(X_train)
+X_test_scaled = preprocess.transform(X_test)
+X_prod_scaled = preprocess.transform(X_prod)
+
+pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED).agg(["mean", "std"]).round(2)
+```

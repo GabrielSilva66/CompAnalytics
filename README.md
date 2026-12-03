@@ -32,8 +32,7 @@ Todos os dados originais são públicos e estão disponíveis no [Portal de Dado
 ├── quartos/                              # Relatórios Quarto por etapa
 │   ├── 01-limpeza.qmd                    # Auditoria inicial e limpeza das 3 tabelas
 │   ├── 02-eda.qmd                        # Análise exploratória de dados
-│   ├── 03-modelos.qmd                    # Regressão e classificação
-│   └── 04-clusterizacao.qmd              # PCA, K-Means e árvore substituta
+│   └── 03-clusterizacao.qmd              # PCA, K-Means e árvore substituta
 ├── styles.css                            # Tema customizado
 ├── _freeze/                              # Cache de execução para build rápido no CI
 ├── scripts/
