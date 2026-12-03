@@ -212,6 +212,11 @@ def parse_nullable_int(series: pd.Series) -> pd.Series:
     return pd.to_numeric(cleaned, errors="raise").astype("Int64")
 ```
 
+```{python}
+sit = situacoes_raw.copy()
+sit.situacao.unique()
+```
+
 ### 1.1 Limpeza inicial e colapso de grão
 
 Primeiro removemos as duplicatas exatas, filtramos registros administrativos (indeferimentos e matrículas excluídas) e descartamos a coluna de faltas por unidade por ter variância zero: 100% dos valores preenchidos são zero, enquanto as faltas reais ficam registradas no total de faltas da disciplina.

@@ -1,19 +1,27 @@
 ---
 title: "2. Análise Exploratória"
-subtitle: "Testes de hipóteses, pressupostos e tamanhos de efeito sobre os dados limpos"
+subtitle: "Análise de distribuições e tendências sobre os dados limpos"
 date: today
 ---
 
-## Em desenvolvimento
-
-Esta página será preenchida a partir da base limpa gerada na etapa [1. Limpeza e Auditoria](01-limpeza.qmd).
-
 ## Roteiro planejado
 
-- **Checagem de pressupostos:** gráfico Q-Q, teste de Shapiro-Wilk e teste de Levene.
-- **Comparação entre grupos (retidos vs. risco, turnos e cursos):** teste *t* de Welch, Mann-Whitney *U* (com Cliff's $\delta$), ANOVA e Kruskal-Wallis (com Tukey HSD e correção de Bonferroni).
-- **Associações categóricas e correlações:** Qui-quadrado (com Cramér's *V*) e correlações de Spearman ($\rho$) e Pearson ($r$).
+- **Análise de distribuições nos datasets *matriculas_limpas* e *resumo_aluno_semestre*.**
+- **Analisar possíveis relações entre variáveis e como elas podem ser usadas nos processos de clustering e classificação**
+- **Perguntas de negócio:** Qual proporção de alunos em reposição que consegue aprovação? A proporção muda se a reposição subsitui a 1° nota? Quais correlações podemos apontar? Quão forte elas são?
 
+### 1. Uso dos *datasets*
+
+A análise performada neste documento utiliza os dois *datasets* limpos da etapa [1](01-limpeza.qmd). Os dois cojuntos de dados nos dão visões diferentes:
+
+- *resumo_aluno_semestre* possui granularidade menor, agrega as características e resultados do semestre do aluno (identificado por *id_discente*)
+de todas as suas turmas no semestre correspondente. As métricas de suas colunas (*media_semestral*, *nota_u1_mean* etc) resumem sua performance.
+
+- *matriculas_limpas* possui granularidade maior, já que cada linha representa uma matrícula em um componente (identificado por *id_turma*),
+agrega as características e resultados do semestre do aluno (identificado por *id_turma*). Suas colunas, portanto, descrevem os componentes específicos.
+
+Para os propósitos de agrupamento e classificação deste trabalho, a perspectiva holística do *dataset* *resumo_aluno_semestre* será adotada; mas o *dataset*
+*matriculas_limpas* será também empregado para análises concernindo o desenvolvimento individual dos discentes.
 
 ### 1.1 Importações, datasets e correção de tipos
 
@@ -32,9 +40,11 @@ display("Head matriculas")
 display(matriculas_limpas.head())
 ```
 
-Como fizemos a persistência das bases trabalhadas na etapa [1](01-limpeza.qmd) em arquivos .csv, precisamos aplicar as conversões de tipos novamente.
+Como fizemos a persistência das bases trabalhadas na etapa [1](01-limpeza.qmd) em arquivos .csv, precisamos aplicar as conversões de tipos novamente aos
+dataframes.
 **TODO: ** rever essa lógica de persistência;
 ```{python}
+display(" == Convertendo tipos de matriculas_limpas == ")
 # ints
 cols_int = [
     'ano', 'semestre', 'numero_total_faltas', 'ano_ingresso',
@@ -43,7 +53,6 @@ cols_int = [
 for col in cols_int:
     if col in matriculas_limpas.columns:
         matriculas_limpas[col] = pd.to_numeric(matriculas_limpas[col], errors='coerce').astype('Int64')
-
 # floats
 cols_float = [
     'media_final', 'nota_u1', 'tempo_curso_anos',
@@ -52,7 +61,6 @@ cols_float = [
 for col in cols_float:
     if col in matriculas_limpas.columns:
         matriculas_limpas[col] = pd.to_numeric(matriculas_limpas[col].str.replace(',', '.'), errors='coerce').astype(float)
-
 # bools
 cols_bool = [
     'usou_reposicao_semestre', 'usou_reposicao_u1',
@@ -62,7 +70,6 @@ for col in cols_bool:
     if col in matriculas_limpas.columns:
         matriculas_limpas[col] = matriculas_limpas[col].astype(str).str.strip().str.upper().map({'TRUE': True, 'FALSE': False, '1': True, '0': False, '1.0': True, '0.0': False})
         matriculas_limpas[col] = matriculas_limpas[col].astype('boolean')
-
 # Mantendo o resto como str
 cols_str = [
     'id_turma', 'id_discente', 'id_curso', 'resultado_disciplina',
@@ -71,12 +78,33 @@ cols_str = [
 for col in cols_str:
     if col in matriculas_limpas.columns:
         matriculas_limpas[col] = matriculas_limpas[col].astype('string')
-
-print("Tipos de dados convertidos")
+print("Tipos de matriculas_limpas convertidos")
 print(matriculas_limpas.dtypes)
 
+display(" == Convertendo tipos de resumo_aluno_semestre == ")
+cols_int_sem = ['ano', 'semestre', 'sem_idx', 'n_turmas', 'total_faltas_sem', 'semestres_anteriores']
+for col in cols_int_sem:
+    if col in resumo_aluno_semestre.columns:
+        resumo_aluno_semestre[col] = pd.to_numeric(resumo_aluno_semestre[col], errors='coerce').astype('Int64')
+# floats
+cols_float_sem = ['media_semestral', 'nota_u1_mean', 'taxa_risco_sem', 'tempo_curso_anos', 'media_hist_anterior', 'taxa_risco_anterior']
+for col in cols_float_sem:
+    if col in resumo_aluno_semestre.columns:
+        resumo_aluno_semestre[col] = pd.to_numeric(resumo_aluno_semestre[col].astype(str).str.replace(',', '.'), errors='coerce').astype(float)
+# bools
+cols_bool_sem = ['usou_reposicao_u1_sem', 'usou_reposicao_sem', 'sem_historico_anterior']
+for col in cols_bool_sem:
+    if col in resumo_aluno_semestre.columns:
+        resumo_aluno_semestre[col] = resumo_aluno_semestre[col].astype(str).str.strip().str.upper().map({'TRUE': True, 'FALSE': False, '1': True, '0': False, '1.0': True, '0.0': False})
+        resumo_aluno_semestre[col] = resumo_aluno_semestre[col].astype('boolean')
+# strs
+cols_str_sem = ['id_discente', 'sigla_curso', 'split_temporal']
+for col in cols_str_sem:
+    if col in resumo_aluno_semestre.columns:
+        resumo_aluno_semestre[col] = resumo_aluno_semestre[col].astype('string')
+print("Tipos de resumo_aluno_semestre convertidos")
+print(resumo_aluno_semestre.dtypes)
 ```
-
 
 ### 1.2 Analisando taxa de reprovação com reposição
 
@@ -160,3 +188,78 @@ conseguiu resultados melhores nas unidades posteriores e não desistiu ou tranco
 
 O resultado acima, portanto, estaria representando os alunos que, após um deslize inicial,
 tiveram uma tendência de melhoria com o decorrer do semestre.
+
+### 1.3 Matriz de Correlação: analisando as features
+
+Traçaremos a matriz de correlação das principais variáveis de ambos os *datasets*. Esta análise nos habilita a análise das correlações entre as variáveis.
+Considerando nosso objetivo de aplicar a técnica de clusterização k-means, manter features com alta tendência de colinearidade infla o peso das variáveis.
+Nossa principal, intenção é, portanto, encontrar variáveis redundantes e cercar um conjunto promissor de features.
+
+#### Correlações em *matriculas_limpas*
+
+Primeiro, observamos a correlação entre todos os
+
+```{python}
+# excluindo colunas
+colunas_remover = ['ano', 'semestre', 'sem_idx', 'ano_ingresso', 'tempo_curso_anos']
+cols_numericas_disponiveis = matriculas_limpas.select_dtypes(include=[np.number]).columns
+cols_filtradas = [col for col in cols_numericas_disponiveis if col not in colunas_remover]
+matriz_correlacao_matriculas = matriculas_limpas[cols_filtradas].corr()
+
+# Plotar o heatmap com as variáveis selecionadas
+plt.figure(figsize=(10, 8))
+sns.heatmap(
+    matriz_correlacao_matriculas,
+    annot=True,
+    fmt=".2f",
+    cmap="coolwarm",
+    vmin=-1,
+    vmax=1,
+    linewidths=0.5
+)
+plt.title('Matriz de Correlação - Matriculas')
+plt.tight_layout()
+plt.show()
+```
+Podemos tecer algumas análises com os resultados obtidos:
+
+- **Correlação forte:**
+    - *media_final* x *nota_u1* = 0.85: Alunos com boa média final tendem a ter ótimas notas na primeira unidade (U1).
+    Para fins de agrupamento, manter as duas variáveis simultaneamente pode enviesar o algoritmo.
+Fortíssima Correlação entre Notas (media_final x nota_u1 = 0.85): Alunos com boa média final tendem a ter ótimas notas na primeira unidade (U1). Para fins de agrupamento (clustering), manter as duas variáveis simultaneamente pode enviesar o algoritmo devido à colinearidade (peso duplicado para desempenho).
+
+    - *numero_total_faltas* x *media_final* = -0.52: Há uma correlação negativa moderada a forte. Faltas são um indicador direto de desengajamento e são essenciais para separar perfis de alunos, como desistentes vs. com dificuldades acadêmicas.
+
+    - *media_hist_anterior* x *taxa_risco_anterior* = -0.86: Alta colinearidade negativa. O comportamento histórico do aluno é muito consistente, logo, selecionar apenas uma delas é
+    o ideal.
+
+#### Correlações em *resumo_aluno_semestre*
+
+```{python}
+colunas_remover_sem = ['ano', 'semestre', 'sem_idx', 'tempo_curso_anos']
+cols_num_sem = resumo_aluno_semestre.select_dtypes(include=[np.number]).columns
+cols_filtradas_sem = [col for col in cols_num_sem if col not in colunas_remover_sem]
+# Calcular a matriz de correlação
+matriz_correlacao_alunos = resumo_aluno_semestre[cols_filtradas_sem].corr()
+plt.figure(figsize=(10, 8))
+sns.heatmap(
+    matriz_correlacao_alunos,
+    annot=True,
+    fmt=".2f",
+    cmap="coolwarm",
+    vmin=-1,
+    vmax=1,
+    linewidths=0.5
+)
+plt.title('Matriz de Correlação - Aluno')
+plt.tight_layout()
+plt.show()
+```
+
+Analisando o plot acima:
+- *media_semestral* x *nota_u1_mean* = 0.92: No nível agregado do semestre, a média da primeira unidade é quase perfeitamente linear com a média final do semestre. 
+Isso aponta a possível inf
+- *taxa_risco_sem* x *media_semestral* = -0.87: Existe uma correlação linear extremamente forte. O risco semestral calculado é quase uma transformação direta das notas obtidas. Incluir ambos no mesmo algoritmo de clusterização pode dar peso excessivo e redundante ao fator "nota".
+- *n_turmas*: Apresenta correlações fracas a moderadas com as outras variáveis (ex: ~0.30 com a média). Isso sugere que o volume de disciplinas que o aluno cursa traz uma dimensão de informação distinta (indica carga horária/esforço do semestre) e é excelente para compor os clusters.
+
+
