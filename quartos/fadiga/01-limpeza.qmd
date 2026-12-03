@@ -1,0 +1,127 @@
+---
+title: "Fadiga 1 — Limpeza e Preparação Semestral"
+subtitle: "Organização das matrículas e situações de vínculo para a análise longitudinal de fadiga"
+date: today
+---
+
+## Reaproveitamento da limpeza inicial
+
+Na etapa geral de [1. Limpeza e Auditoria](../01-limpeza.qmd), já tratamos os problemas brutos do SIGAA (duplicatas exatas, vírgulas decimais, matrículas indeferidas e colapso das três unidades avaliativas), gerando os arquivos `matriculas_limpas.parquet` e `resumo_aluno_semestre.parquet`.
+
+Para não repetir aquele processamento, partimos dessas tabelas limpas e fazemos aqui apenas o preparo específico da análise de fadiga:
+
+1. Limpar a tabela de **situações de vínculo** e padronizar suas datas para o índice sequencial de semestres (`sem_idx`);
+2. Separar, em cada semestre do aluno, as **aprovações**, os **abandonos de disciplina** (trancou, cancelou ou desistiu) e o **tipo de reprovação** (por nota ou por falta), sem transformar faltas ausentes em zero.
+
+---
+
+## 1. Leitura das bases
+
+```{python}
+from pathlib import Path
+import pandas as pd
+
+ROOT = Path(".") if Path("data/processed").exists() else Path("../..")
+PROCESSED_DIR = ROOT / "data" / "processed"
+RAW_DIR = ROOT / "data" / "computacao_raw"
+
+matriculas = pd.read_parquet(PROCESSED_DIR / "matriculas_limpas.parquet")
+resumo_semestre = pd.read_parquet(PROCESSED_DIR / "resumo_aluno_semestre.parquet")
+situacoes_brutas = pd.read_csv(RAW_DIR / "situacoes_computacao_raw.csv.gz", sep=";", dtype=str)
+
+print(f"Matrículas limpas: {len(matriculas):,} linhas")
+print(f"Resumo aluno-semestre: {len(resumo_semestre):,} linhas")
+print(f"Situações brutas: {len(situacoes_brutas):,} linhas")
+```
+
+---
+
+## 2. Limpeza da tabela de situações de vínculo
+
+Removemos linhas duplicadas e criamos dois índices numéricos (`ano * 2 + periodo - 1`): um para o semestre de ingresso do aluno e outro para o semestre em que o vínculo mudou (ex.: `ATIVO`, `TRANCADO`, `FORMADO`). Isso facilita comparar datas usando apenas subtração.
+
+```{python}
+situacoes = situacoes_brutas.drop_duplicates().copy()
+
+situacoes["sem_idx_ingresso"] = (
+    situacoes["ano_ingresso"].astype(int) * 2
+    + situacoes["periodo_ingresso"].astype(int)
+    - 1
+)
+
+situacoes["sem_idx_evento"] = (
+    situacoes["ano_alteracao_situacao"].astype(int) * 2
+    + situacoes["periodo_alteracao_situacao"].astype(int)
+    - 1
+)
+
+print(f"Situações sem duplicatas: {len(situacoes):,} linhas")
+situacoes[["id_discente", "situacao", "ano_ingresso", "ano_alteracao_situacao", "periodo_alteracao_situacao", "sem_idx_evento"]].head()
+```
+
+---
+
+## 3. Detalhamento dos resultados por disciplina
+
+Na base de matrículas, criamos indicadores simples para cada situação ao fim da disciplina. As faltas são convertidas para `float` mantendo `NaN` onde não houve lançamento (para que a média do semestre ignore esses casos em vez de assumir zero faltas).
+
+```{python}
+matriculas["aprovado"] = matriculas["grupo_descricao"] == "APROVADO"
+matriculas["abandonou_disciplina"] = matriculas["grupo_descricao"].isin(["TRANCADO", "CANCELADO", "DESISTENCIA"])
+matriculas["reprovou_por_falta"] = matriculas["resultado_disciplina"].str.contains("FALTA")
+matriculas["reprovou_por_nota"] = matriculas["resultado_disciplina"].isin(["REPROVADO", "REPROVADO POR NOTA"])
+matriculas["faltas"] = matriculas["numero_total_faltas"].astype(float)
+
+matriculas[["id_discente", "ano", "semestre", "resultado_disciplina", "aprovado", "abandonou_disciplina", "faltas"]].head()
+```
+
+---
+
+## 4. Consolidação no grão aluno–semestre
+
+Somamos as contagens de disciplinas por aluno em cada semestre e unimos com as colunas principais de `resumo_aluno_semestre`.
+
+```{python}
+contagens_semestre = matriculas.groupby(["id_discente", "sem_idx"], as_index=False).agg(
+    disciplinas=("id_turma", "size"),
+    aprovacoes=("aprovado", "sum"),
+    abandonos=("abandonou_disciplina", "sum"),
+    reprovacoes_falta=("reprovou_por_falta", "sum"),
+    reprovacoes_nota=("reprovou_por_nota", "sum"),
+    faltas_por_disciplina=("faltas", "mean"),
+)
+
+colunas_resumo = [
+    "id_discente", "sem_idx", "ano", "semestre",
+    "sigla_curso", "n_turmas", "media_semestral", "usou_reposicao_sem",
+]
+
+fadiga_semestral = (
+    resumo_semestre[colunas_resumo]
+    .merge(contagens_semestre, on=["id_discente", "sem_idx"], how="left")
+    .sort_values(["id_discente", "sem_idx"])
+    .reset_index(drop=True)
+)
+
+fadiga_semestral["usou_reposicao_sem"] = fadiga_semestral["usou_reposicao_sem"].astype(float)
+fadiga_semestral.head()
+```
+
+---
+
+## 5. Verificação de nulos e exportação
+
+Conferimos os valores ausentes antes de salvar: os únicos nulos esperados são `media_semestral` e `faltas_por_disciplina` (em semestres em andamento como `2026.2` ou quando o aluno trancou todas as matérias do semestre — ponto que investigaremos na próxima etapa).
+
+```{python}
+resumo_nulos = pd.DataFrame({
+    "nulos": fadiga_semestral.isna().sum(),
+    "pct_nulos": (fadiga_semestral.isna().mean() * 100).round(2),
+})
+
+situacoes.to_parquet(PROCESSED_DIR / "situacoes_limpas.parquet", index=False)
+fadiga_semestral.to_parquet(PROCESSED_DIR / "fadiga_semestral.parquet", index=False)
+
+print(f"Base salva: {len(fadiga_semestral):,} linhas | {fadiga_semestral['id_discente'].nunique():,} alunos únicos")
+resumo_nulos
+```
