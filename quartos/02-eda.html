@@ -73,8 +73,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-8ea72dc5fed832574809a9c94082fbbb.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-f64514720258df13c3d06e561f302f0f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-46ebb8e0b7352a860548b3baf97698af.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-9eec0117aa5e7dc3582ffbbf6ca30e1a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-1b489060301bc1d755bcbeba770e88d0.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -221,11 +221,12 @@ window.Quarto = {
     <h2 id="toc-title">Nesta página</h2>
    
   <ul>
-  <li><a href="#em-desenvolvimento" id="toc-em-desenvolvimento" class="nav-link active" data-scroll-target="#em-desenvolvimento">Em desenvolvimento</a></li>
-  <li><a href="#roteiro-planejado" id="toc-roteiro-planejado" class="nav-link" data-scroll-target="#roteiro-planejado">Roteiro planejado</a>
+  <li><a href="#roteiro-planejado" id="toc-roteiro-planejado" class="nav-link active" data-scroll-target="#roteiro-planejado">Roteiro planejado</a>
   <ul class="collapse">
+  <li><a href="#uso-dos-datasets" id="toc-uso-dos-datasets" class="nav-link" data-scroll-target="#uso-dos-datasets">1. Uso dos <em>datasets</em></a></li>
   <li><a href="#importações-e-leitura-das-bases" id="toc-importações-e-leitura-das-bases" class="nav-link" data-scroll-target="#importações-e-leitura-das-bases">1.1 Importações e leitura das bases</a></li>
   <li><a href="#analisando-taxa-de-reprovação-com-reposição" id="toc-analisando-taxa-de-reprovação-com-reposição" class="nav-link" data-scroll-target="#analisando-taxa-de-reprovação-com-reposição">1.2 Analisando taxa de reprovação com reposição</a></li>
+  <li><a href="#matriz-de-correlação-analisando-as-features" id="toc-matriz-de-correlação-analisando-as-features" class="nav-link" data-scroll-target="#matriz-de-correlação-analisando-as-features">1.3 Matriz de Correlação: analisando as features</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/GabrielSilva66/CompAnalytics/blob/main/quartos/02-eda.qmd" class="toc-action"><i class="bi bi-github"></i>Ver o código fonte</a></li><li><a href="https://github.com/GabrielSilva66/CompAnalytics/issues/new" class="toc-action"><i class="bi empty"></i>Criar uma issue</a></li></ul></div></nav>
@@ -236,7 +237,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../quartos/01-limpeza.html">Análises</a></li><li class="breadcrumb-item"><a href="../quartos/02-eda.html">2. Análise Exploratória</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">2. Análise Exploratória</h1>
-<p class="subtitle lead">Testes de hipóteses, pressupostos e tamanhos de efeito sobre os dados limpos</p>
+<p class="subtitle lead">Análise de distribuições e tendências sobre os dados limpos</p>
 </div>
 
 
@@ -259,21 +260,26 @@ window.Quarto = {
 </header>
 
 
-<section id="em-desenvolvimento" class="level2">
-<h2 class="anchored" data-anchor-id="em-desenvolvimento">Em desenvolvimento</h2>
-<p>Esta página será preenchida a partir da base limpa gerada na etapa <a href="../quartos/01-limpeza.html">1. Limpeza e Auditoria</a>.</p>
-</section>
 <section id="roteiro-planejado" class="level2">
 <h2 class="anchored" data-anchor-id="roteiro-planejado">Roteiro planejado</h2>
 <ul>
-<li><strong>Checagem de pressupostos:</strong> gráfico Q-Q, teste de Shapiro-Wilk e teste de Levene.</li>
-<li><strong>Comparação entre grupos (retidos vs.&nbsp;risco, turnos e cursos):</strong> teste <em>t</em> de Welch, Mann-Whitney <em>U</em> (com Cliff’s <span class="math inline">\(\delta\)</span>), ANOVA e Kruskal-Wallis (com Tukey HSD e correção de Bonferroni).</li>
-<li><strong>Associações categóricas e correlações:</strong> Qui-quadrado (com Cramér’s <em>V</em>) e correlações de Spearman (<span class="math inline">\(\rho\)</span>) e Pearson (<span class="math inline">\(r\)</span>).</li>
+<li><strong>Análise de distribuições nos datasets <em>matriculas_limpas</em> e <em>resumo_aluno_semestre</em>.</strong></li>
+<li><strong>Analisar possíveis relações entre variáveis e como elas podem ser usadas nos processos de clustering e classificação</strong></li>
+<li><strong>Perguntas de negócio:</strong> Qual proporção de alunos em reposição que consegue aprovação? A proporção muda se a reposição subsitui a 1° nota? Quais correlações podemos apontar? Quão forte elas são?</li>
 </ul>
+<section id="uso-dos-datasets" class="level3">
+<h3 class="anchored" data-anchor-id="uso-dos-datasets">1. Uso dos <em>datasets</em></h3>
+<p>A análise performada neste documento utiliza os dois <em>datasets</em> limpos da etapa <a href="../quartos/01-limpeza.html">1</a>. Os dois cojuntos de dados nos dão visões diferentes:</p>
+<ul>
+<li><p><em>resumo_aluno_semestre</em> possui granularidade menor, agrega as características e resultados do semestre do aluno (identificado por <em>id_discente</em>) de todas as suas turmas no semestre correspondente. As métricas de suas colunas (<em>media_semestral</em>, <em>nota_u1_mean</em> etc) resumem sua performance.</p></li>
+<li><p><em>matriculas_limpas</em> possui granularidade maior, já que cada linha representa uma matrícula em um componente (identificado por <em>id_turma</em>), agrega as características e resultados do semestre do aluno (identificado por <em>id_turma</em>). Suas colunas, portanto, descrevem os componentes específicos.</p></li>
+</ul>
+<p>Para os propósitos de agrupamento e classificação deste trabalho, a perspectiva holística do <em>dataset</em> <em>resumo_aluno_semestre</em> será adotada; mas o <em>dataset</em> <em>matriculas_limpas</em> será também empregado para análises concernindo o desenvolvimento individual dos discentes.</p>
+</section>
 <section id="importações-e-leitura-das-bases" class="level3">
 <h3 class="anchored" data-anchor-id="importações-e-leitura-das-bases">1.1 Importações e leitura das bases</h3>
 <p>Como as bases limpas da etapa <a href="../quartos/01-limpeza.html">1</a> foram persistidas em formato Parquet (<code>.parquet</code>), os tipos de dados nativos (<code>Int64</code>, <code>float64</code>, <code>bool</code> e texto) já são preservados diretamente na leitura:</p>
-<div id="4271591d" class="cell" data-execution_count="1">
+<div id="4c2980c8" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -287,10 +293,10 @@ window.Quarto = {
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>matriculas_limpas <span class="op">=</span> pd.read_parquet(PROCESSED_DIR <span class="op">/</span> <span class="st">"matriculas_limpas.parquet"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" aria-current="page">Head aluno semestre</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false">Head matrículas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false">Matriculas limpas (Tipos)</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" aria-current="page">Head aluno semestre</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false">Head matrículas</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<div id="d7a6390c" class="cell" data-execution_count="2">
+<div id="ddb2b094" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>display(resumo_aluno_semestre.head())</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -317,7 +323,9 @@ window.Quarto = {
 <th data-quarto-table-cell-role="th">semestres_anteriores</th>
 <th data-quarto-table-cell-role="th">media_hist_anterior</th>
 <th data-quarto-table-cell-role="th">taxa_risco_anterior</th>
+<th data-quarto-table-cell-role="th">faltas_turma_anterior</th>
 <th data-quarto-table-cell-role="th">sem_historico_anterior</th>
+<th data-quarto-table-cell-role="th">delta_u1_vs_hist</th>
 </tr>
 </thead>
 <tbody>
@@ -340,7 +348,9 @@ window.Quarto = {
 <td>0</td>
 <td>NaN</td>
 <td>NaN</td>
+<td>NaN</td>
 <td>True</td>
+<td>NaN</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">1</td>
@@ -361,7 +371,9 @@ window.Quarto = {
 <td>1</td>
 <td>7.52500</td>
 <td>0.200000</td>
+<td>1.000</td>
 <td>False</td>
+<td>0.641667</td>
 </tr>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">2</td>
@@ -382,7 +394,9 @@ window.Quarto = {
 <td>2</td>
 <td>7.25000</td>
 <td>0.090909</td>
+<td>2.600</td>
 <td>False</td>
+<td>0.066667</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">3</td>
@@ -403,7 +417,9 @@ window.Quarto = {
 <td>3</td>
 <td>7.51875</td>
 <td>0.058824</td>
+<td>3.875</td>
 <td>False</td>
+<td>-1.547321</td>
 </tr>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">4</td>
@@ -424,7 +440,9 @@ window.Quarto = {
 <td>0</td>
 <td>NaN</td>
 <td>NaN</td>
+<td>NaN</td>
 <td>True</td>
+<td>NaN</td>
 </tr>
 </tbody>
 </table>
@@ -434,7 +452,7 @@ window.Quarto = {
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div id="8dc9cdfd" class="cell" data-execution_count="3">
+<div id="a66e8c45" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>display(matriculas_limpas.head())</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -455,7 +473,6 @@ window.Quarto = {
 <th data-quarto-table-cell-role="th">usou_reposicao_semestre</th>
 <th data-quarto-table-cell-role="th">nota_u1</th>
 <th data-quarto-table-cell-role="th">...</th>
-<th data-quarto-table-cell-role="th">sem_idx</th>
 <th data-quarto-table-cell-role="th">split_temporal</th>
 <th data-quarto-table-cell-role="th">em_risco_amplo</th>
 <th data-quarto-table-cell-role="th">ano_ingresso</th>
@@ -464,6 +481,7 @@ window.Quarto = {
 <th data-quarto-table-cell-role="th">semestres_anteriores</th>
 <th data-quarto-table-cell-role="th">media_hist_anterior</th>
 <th data-quarto-table-cell-role="th">taxa_risco_anterior</th>
+<th data-quarto-table-cell-role="th">faltas_turma_anterior</th>
 <th data-quarto-table-cell-role="th">sem_historico_anterior</th>
 </tr>
 </thead>
@@ -481,13 +499,13 @@ window.Quarto = {
 <td>False</td>
 <td>7.5</td>
 <td>...</td>
-<td>4044</td>
 <td>treino_val</td>
 <td>0</td>
 <td>2020</td>
 <td>2.0</td>
 <td>5</td>
 <td>0</td>
+<td>NaN</td>
 <td>NaN</td>
 <td>NaN</td>
 <td>True</td>
@@ -505,13 +523,13 @@ window.Quarto = {
 <td>False</td>
 <td>9.0</td>
 <td>...</td>
-<td>4044</td>
 <td>treino_val</td>
 <td>0</td>
 <td>2018</td>
 <td>4.0</td>
 <td>7</td>
 <td>0</td>
+<td>NaN</td>
 <td>NaN</td>
 <td>NaN</td>
 <td>True</td>
@@ -529,13 +547,13 @@ window.Quarto = {
 <td>False</td>
 <td>8.0</td>
 <td>...</td>
-<td>4044</td>
 <td>treino_val</td>
 <td>0</td>
 <td>2018</td>
 <td>4.0</td>
 <td>5</td>
 <td>0</td>
+<td>NaN</td>
 <td>NaN</td>
 <td>NaN</td>
 <td>True</td>
@@ -553,13 +571,13 @@ window.Quarto = {
 <td>False</td>
 <td>0.0</td>
 <td>...</td>
-<td>4044</td>
 <td>treino_val</td>
 <td>1</td>
 <td>2018</td>
 <td>4.0</td>
 <td>3</td>
 <td>0</td>
+<td>NaN</td>
 <td>NaN</td>
 <td>NaN</td>
 <td>True</td>
@@ -577,7 +595,6 @@ window.Quarto = {
 <td>False</td>
 <td>10.0</td>
 <td>...</td>
-<td>4044</td>
 <td>treino_val</td>
 <td>0</td>
 <td>2020</td>
@@ -586,44 +603,14 @@ window.Quarto = {
 <td>0</td>
 <td>NaN</td>
 <td>NaN</td>
+<td>NaN</td>
 <td>True</td>
 </tr>
 </tbody>
 </table>
 
-<p>5 rows × 23 columns</p>
+<p>5 rows × 24 columns</p>
 </div>
-</div>
-</div>
-</div>
-<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
-<div id="5699e0c6" class="cell" data-execution_count="4">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(matriculas_limpas.dtypes)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>ano                          int64
-semestre                     int64
-id_turma                       str
-id_discente                    str
-id_curso                       str
-resultado_disciplina           str
-media_final                float64
-numero_total_faltas          Int64
-usou_reposicao_semestre       bool
-nota_u1                    float64
-usou_reposicao_u1             bool
-grupo_descricao                str
-sigla_curso                    str
-sem_idx                      int64
-split_temporal                 str
-em_risco_amplo               Int64
-ano_ingresso                 Int64
-tempo_curso_anos           float64
-n_turmas                     int64
-semestres_anteriores         int64
-media_hist_anterior        float64
-taxa_risco_anterior        float64
-sem_historico_anterior        bool
-dtype: object</code></pre>
 </div>
 </div>
 </div>
@@ -633,34 +620,34 @@ dtype: object</code></pre>
 <section id="analisando-taxa-de-reprovação-com-reposição" class="level3">
 <h3 class="anchored" data-anchor-id="analisando-taxa-de-reprovação-com-reposição">1.2 Analisando taxa de reprovação com reposição</h3>
 <p>As flags <em>usou_reposicao</em> e <em>usou_reposicao_u1</em> nos indicam se o aluno teve que fazer a prova repositiva. Vejamos as proporções dos status finais (<em>resultado_disciplina</em>) entre os alunos que usaram reposição:</p>
-<div id="f4a1b884" class="cell" data-execution_count="5">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>rep_alunos <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'usou_reposicao_semestre'</span>] <span class="op">==</span> <span class="va">True</span>]</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>prop_resultados <span class="op">=</span> rep_alunos[<span class="st">'resultado_disciplina'</span>].value_counts(normalize<span class="op">=</span><span class="va">True</span>).reset_index()</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>prop_resultados.columns <span class="op">=</span> [<span class="st">'resultado_disciplina'</span>, <span class="st">'proporcao'</span>]</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># tabela de status dos alunos que fizeram a reposição</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>display(prop_resultados)</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># filtrar apenas os status  para o gráfico</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>status_interesse <span class="op">=</span> [<span class="st">'APROVADO POR NOTA'</span>, <span class="st">'APROVADO'</span>, <span class="st">'REPROVADO'</span>, <span class="st">'REPROVADO POR NOTA'</span>]</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>prop_grafico <span class="op">=</span> prop_resultados[prop_resultados[<span class="st">'resultado_disciplina'</span>].isin(status_interesse)]</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">5</span>))</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>sns.barplot(data<span class="op">=</span>prop_grafico, x<span class="op">=</span><span class="st">'resultado_disciplina'</span>, y<span class="op">=</span><span class="st">'proporcao'</span>, hue<span class="op">=</span><span class="st">'resultado_disciplina'</span>, palette<span class="op">=</span><span class="st">'viridis'</span>, legend<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Proporção de Resultados Específicos para Alunos que usaram Reposição'</span>)</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">'Resultado da Disciplina'</span>)</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">'Proporção'</span>)</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>plt.grid(axis<span class="op">=</span><span class="st">'y'</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>)</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>display(</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Porcentagem de alunos na repositiva aprovados: "</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span>prop_resultados[</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>        prop_resultados[<span class="st">'resultado_disciplina'</span>].<span class="bu">str</span>.contains(</span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>            <span class="st">'APROVADO'</span>, na<span class="op">=</span><span class="va">False</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    ][<span class="st">'proporcao'</span>]<span class="sc">.</span><span class="bu">sum</span>() <span class="op">*</span> <span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%"</span></span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="740fb143" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>rep_alunos <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'usou_reposicao_semestre'</span>] <span class="op">==</span> <span class="va">True</span>]</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>prop_resultados <span class="op">=</span> rep_alunos[<span class="st">'resultado_disciplina'</span>].value_counts(normalize<span class="op">=</span><span class="va">True</span>).reset_index()</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>prop_resultados.columns <span class="op">=</span> [<span class="st">'resultado_disciplina'</span>, <span class="st">'proporcao'</span>]</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># tabela de status dos alunos que fizeram a reposição</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>display(prop_resultados)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># filtrar apenas os status  para o gráfico</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>status_interesse <span class="op">=</span> [<span class="st">'APROVADO POR NOTA'</span>, <span class="st">'APROVADO'</span>, <span class="st">'REPROVADO'</span>, <span class="st">'REPROVADO POR NOTA'</span>]</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>prop_grafico <span class="op">=</span> prop_resultados[prop_resultados[<span class="st">'resultado_disciplina'</span>].isin(status_interesse)]</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">5</span>))</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>sns.barplot(data<span class="op">=</span>prop_grafico, x<span class="op">=</span><span class="st">'resultado_disciplina'</span>, y<span class="op">=</span><span class="st">'proporcao'</span>, hue<span class="op">=</span><span class="st">'resultado_disciplina'</span>, palette<span class="op">=</span><span class="st">'viridis'</span>, legend<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Proporção de Resultados Específicos para Alunos que usaram Reposição'</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">'Resultado da Disciplina'</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">'Proporção'</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>plt.grid(axis<span class="op">=</span><span class="st">'y'</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>display(</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Porcentagem de alunos na repositiva aprovados: "</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span>prop_resultados[</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>        prop_resultados[<span class="st">'resultado_disciplina'</span>].<span class="bu">str</span>.contains(</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>            <span class="st">'APROVADO'</span>, na<span class="op">=</span><span class="va">False</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    ][<span class="st">'proporcao'</span>]<span class="sc">.</span><span class="bu">sum</span>() <span class="op">*</span> <span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%"</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 
@@ -722,7 +709,7 @@ dtype: object</code></pre>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="02-eda_files/figure-html/cell-6-output-2.png" width="669" height="452" class="figure-img"></p>
+<p><img src="02-eda_files/figure-html/cell-5-output-2.png" width="669" height="452" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -733,34 +720,34 @@ dtype: object</code></pre>
 <p>Para os estudantes que precisam fazer a reposição, cerca de <span class="math inline">\(70\%\)</span> consegue a aprovação (status <em>APROVADO POR NOTA</em> e <em>APROVADO</em>).</p>
 <p>Analisando a tabela com a proporção de resultados para os alunos em avaliação repositiva, podemos ver uma porcentagem não nula para a situação <em>TRANCADO</em>, o que pode indicar o problema que, no dataset original, o valor da flag é definido no momento que o aluno registra alguma nota abaixo do limiar de prova repositiva em alguma unidade do semestre (3.0 até 2023.2 e e 4.0 a partir de 2024.1).</p>
 <p>A presença da coluna <em>usou_reposicao_u1</em> nos permite observar os resultados dos alunos que fazem a repositiva substituindo a primeira avaliação - ou seja, alunos cuja menor nota no semestre foi da 1° unidade:</p>
-<div id="82fffbd1" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>rep_u1_alunos <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'usou_reposicao_u1'</span>] <span class="op">==</span> <span class="va">True</span>]</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>prop_resultados_u1 <span class="op">=</span> rep_u1_alunos[<span class="st">'resultado_disciplina'</span>].value_counts(normalize<span class="op">=</span><span class="va">True</span>).reset_index()</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>prop_resultados_u1.columns <span class="op">=</span> [<span class="st">'resultado_disciplina'</span>, <span class="st">'proporcao'</span>]</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"== Proporções Completas para Alunos que Usaram Reposição na U1 =="</span>)</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>display(prop_resultados_u1)</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>status_interesse <span class="op">=</span> [<span class="st">'APROVADO POR NOTA'</span>, <span class="st">'APROVADO'</span>, <span class="st">'REPROVADO'</span>, <span class="st">'REPROVADO POR NOTA'</span>]</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>prop_u1_grafico <span class="op">=</span> prop_resultados_u1[prop_resultados_u1[<span class="st">'resultado_disciplina'</span>].isin(status_interesse)]</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">5</span>))</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>sns.barplot(data<span class="op">=</span>prop_u1_grafico, x<span class="op">=</span><span class="st">'resultado_disciplina'</span>, y<span class="op">=</span><span class="st">'proporcao'</span>, hue<span class="op">=</span><span class="st">'resultado_disciplina'</span>, palette<span class="op">=</span><span class="st">'mako'</span>, legend<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Proporção de Resultados para Alunos que usaram Reposição na U1 (Primeira Nota)'</span>)</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">'Resultado da Disciplina'</span>)</span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">'Proporção'</span>)</span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>plt.grid(axis<span class="op">=</span><span class="st">'y'</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>)</span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>display(</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Porcentagem de alunos com repositiva na U1 aprovados: "</span></span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span>prop_resultados_u1[</span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>        prop_resultados_u1[<span class="st">'resultado_disciplina'</span>].<span class="bu">str</span>.contains(</span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>            <span class="st">'APROVADO'</span>, na<span class="op">=</span><span class="va">False</span></span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    ][<span class="st">'proporcao'</span>]<span class="sc">.</span><span class="bu">sum</span>() <span class="op">*</span> <span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%"</span></span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="41e20cc8" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>rep_u1_alunos <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'usou_reposicao_u1'</span>] <span class="op">==</span> <span class="va">True</span>]</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>prop_resultados_u1 <span class="op">=</span> rep_u1_alunos[<span class="st">'resultado_disciplina'</span>].value_counts(normalize<span class="op">=</span><span class="va">True</span>).reset_index()</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>prop_resultados_u1.columns <span class="op">=</span> [<span class="st">'resultado_disciplina'</span>, <span class="st">'proporcao'</span>]</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"== Proporções Completas para Alunos que Usaram Reposição na U1 =="</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>display(prop_resultados_u1)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>status_interesse <span class="op">=</span> [<span class="st">'APROVADO POR NOTA'</span>, <span class="st">'APROVADO'</span>, <span class="st">'REPROVADO'</span>, <span class="st">'REPROVADO POR NOTA'</span>]</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>prop_u1_grafico <span class="op">=</span> prop_resultados_u1[prop_resultados_u1[<span class="st">'resultado_disciplina'</span>].isin(status_interesse)]</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">5</span>))</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>sns.barplot(data<span class="op">=</span>prop_u1_grafico, x<span class="op">=</span><span class="st">'resultado_disciplina'</span>, y<span class="op">=</span><span class="st">'proporcao'</span>, hue<span class="op">=</span><span class="st">'resultado_disciplina'</span>, palette<span class="op">=</span><span class="st">'mako'</span>, legend<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Proporção de Resultados para Alunos que usaram Reposição na U1 (Primeira Nota)'</span>)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">'Resultado da Disciplina'</span>)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">'Proporção'</span>)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>plt.grid(axis<span class="op">=</span><span class="st">'y'</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>)</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>display(</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Porcentagem de alunos com repositiva na U1 aprovados: "</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="sc">{</span>prop_resultados_u1[</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>        prop_resultados_u1[<span class="st">'resultado_disciplina'</span>].<span class="bu">str</span>.contains(</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>            <span class="st">'APROVADO'</span>, na<span class="op">=</span><span class="va">False</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    ][<span class="st">'proporcao'</span>]<span class="sc">.</span><span class="bu">sum</span>() <span class="op">*</span> <span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%"</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>== Proporções Completas para Alunos que Usaram Reposição na U1 ==</code></pre>
 </div>
@@ -815,7 +802,7 @@ dtype: object</code></pre>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="02-eda_files/figure-html/cell-7-output-3.png" width="700" height="451" class="figure-img"></p>
+<p><img src="02-eda_files/figure-html/cell-6-output-3.png" width="700" height="451" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -826,8 +813,90 @@ dtype: object</code></pre>
 <p>Podemos ver que, para os alunos que tiveram notas insuficientes na primeira unidade, quase <span class="math inline">\(80\%\)</span> consegue a aprovação na avaliação repositiva. Isso é um indicativo forte que alunos com desempenho aquém no início do semestre possuem maior capacidade de se recuperarem. Esta flag, no entanto, não estará presente no nosso dataset de treino para o agrupamento - o <em>resumo_aluno_semestre</em> - pois configuraria um vazamento de dados.</p>
 <p>A afirmação de que o aluno substituiria - “usaria” - a reposição na primeira nota só pode ser feita posteriormente, pois: significa que o discente conseguiu resultados melhores nas unidades posteriores e não desistiu ou trancou o componente.</p>
 <p>O resultado acima, portanto, estaria representando os alunos que, após um deslize inicial, tiveram uma tendência de melhoria com o decorrer do semestre.</p>
+</section>
+<section id="matriz-de-correlação-analisando-as-features" class="level3">
+<h3 class="anchored" data-anchor-id="matriz-de-correlação-analisando-as-features">1.3 Matriz de Correlação: analisando as features</h3>
+<p>Traçaremos a matriz de correlação das principais variáveis de ambos os <em>datasets</em>. Esta análise nos habilita a análise das correlações entre as variáveis. Considerando nosso objetivo de aplicar a técnica de clusterização k-means, manter features com alta tendência de colinearidade infla o peso das variáveis. Nossa principal, intenção é, portanto, encontrar variáveis redundantes e cercar um conjunto promissor de features.</p>
+<section id="correlações-em-matriculas_limpas" class="level4">
+<h4 class="anchored" data-anchor-id="correlações-em-matriculas_limpas">Correlações em <em>matriculas_limpas</em></h4>
+<p>Primeiro, observamos a correlação entre todos os</p>
+<div id="35a05e47" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># excluindo colunas</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>colunas_remover <span class="op">=</span> [<span class="st">'ano'</span>, <span class="st">'semestre'</span>, <span class="st">'sem_idx'</span>, <span class="st">'ano_ingresso'</span>, <span class="st">'tempo_curso_anos'</span>]</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>cols_numericas_disponiveis <span class="op">=</span> matriculas_limpas.select_dtypes(include<span class="op">=</span>[np.number]).columns</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>cols_filtradas <span class="op">=</span> [col <span class="cf">for</span> col <span class="kw">in</span> cols_numericas_disponiveis <span class="cf">if</span> col <span class="kw">not</span> <span class="kw">in</span> colunas_remover]</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>matriz_correlacao_matriculas <span class="op">=</span> matriculas_limpas[cols_filtradas].corr()</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Plotar o heatmap com as variáveis selecionadas</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">8</span>))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>sns.heatmap(</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    matriz_correlacao_matriculas,</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    annot<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">=</span><span class="st">".2f"</span>,</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">"coolwarm"</span>,</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    vmin<span class="op">=-</span><span class="dv">1</span>,</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    vmax<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    linewidths<span class="op">=</span><span class="fl">0.5</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Matriz de Correlação - Matriculas'</span>)</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02-eda_files/figure-html/cell-7-output-1.png" width="920" height="766" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Podemos tecer algumas análises com os resultados obtidos:</p>
+<ul>
+<li><strong>Correlação forte:</strong>
+<ul>
+<li><p><em>media_final</em> x <em>nota_u1</em> = 0.85: Alunos com boa média final tendem a ter ótimas notas na primeira unidade (U1). Para fins de agrupamento, manter as duas variáveis simultaneamente pode enviesar o algoritmo. Fortíssima Correlação entre Notas (media_final x nota_u1 = 0.85): Alunos com boa média final tendem a ter ótimas notas na primeira unidade (U1). Para fins de agrupamento (clustering), manter as duas variáveis simultaneamente pode enviesar o algoritmo devido à colinearidade (peso duplicado para desempenho).</p></li>
+<li><p><em>numero_total_faltas</em> x <em>media_final</em> = -0.52: Há uma correlação negativa moderada a forte. Faltas são um indicador direto de desengajamento e são essenciais para separar perfis de alunos, como desistentes vs.&nbsp;com dificuldades acadêmicas.</p></li>
+<li><p><em>media_hist_anterior</em> x <em>taxa_risco_anterior</em> = -0.86: Alta colinearidade negativa. O comportamento histórico do aluno é muito consistente, logo, selecionar apenas uma delas é o ideal.</p></li>
+</ul></li>
+</ul>
+</section>
+<section id="correlações-em-resumo_aluno_semestre" class="level4">
+<h4 class="anchored" data-anchor-id="correlações-em-resumo_aluno_semestre">Correlações em <em>resumo_aluno_semestre</em></h4>
+<div id="a6751078" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>colunas_remover_sem <span class="op">=</span> [<span class="st">'ano'</span>, <span class="st">'semestre'</span>, <span class="st">'sem_idx'</span>, <span class="st">'tempo_curso_anos'</span>]</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>cols_num_sem <span class="op">=</span> resumo_aluno_semestre.select_dtypes(include<span class="op">=</span>[np.number]).columns</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>cols_filtradas_sem <span class="op">=</span> [col <span class="cf">for</span> col <span class="kw">in</span> cols_num_sem <span class="cf">if</span> col <span class="kw">not</span> <span class="kw">in</span> colunas_remover_sem]</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Calcular a matriz de correlação</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>matriz_correlacao_alunos <span class="op">=</span> resumo_aluno_semestre[cols_filtradas_sem].corr()</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">8</span>))</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>sns.heatmap(</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    matriz_correlacao_alunos,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    annot<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">=</span><span class="st">".2f"</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">"coolwarm"</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    vmin<span class="op">=-</span><span class="dv">1</span>,</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    vmax<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    linewidths<span class="op">=</span><span class="fl">0.5</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Matriz de Correlação - Aluno'</span>)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02-eda_files/figure-html/cell-8-output-1.png" width="920" height="766" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Analisando o plot acima:</p>
+<ul>
+<li><em>media_semestral</em> x <em>nota_u1_mean</em> = 0.92: No nível agregado do semestre, a média da primeira unidade é quase perfeitamente linear com a média final do semestre. Isso aponta a possível inf</li>
+<li><em>taxa_risco_sem</em> x <em>media_semestral</em> = -0.87: Existe uma correlação linear extremamente forte. O risco semestral calculado é quase uma transformação direta das notas obtidas. Incluir ambos no mesmo algoritmo de clusterização pode dar peso excessivo e redundante ao fator “nota”.</li>
+<li><em>n_turmas</em>: Apresenta correlações fracas a moderadas com as outras variáveis (ex: ~0.30 com a média). Isso sugere que o volume de disciplinas que o aluno cursa traz uma dimensão de informação distinta (indica carga horária/esforço do semestre) e é excelente para compor os clusters.</li>
+</ul>
 
 
+</section>
 </section>
 </section>
 
