@@ -347,11 +347,13 @@ aluno_sem = (
     .reset_index(drop=True)
 )
 
+aluno_sem["taxa_risco_sem"] = aluno_sem["taxa_risco_sem"].astype(float)
+aluno_sem["total_faltas_sem"] = aluno_sem["total_faltas_sem"].astype("Int64")
 aluno_sem["semestres_anteriores"] = aluno_sem.groupby("id_discente").cumcount()
 aluno_sem.head()
 ```
 
-Agora calculamos o histórico acumulado estritamente anterior ao semestre atual (*media_hist_anterior* e *taxa_risco_anterior*), ponderado pelo número de disciplinas avaliadas nos semestres anteriores.
+Agora calculamos o histórico acumulado estritamente anterior ao semestre atual (*media_hist_anterior*, *taxa_risco_anterior* e *faltas_turma_anterior*), ponderado pelo número de disciplinas nos semestres anteriores, além da variação da nota da 1ª unidade frente ao histórico (*delta_u1_vs_hist*).
 
 - **Limitações conhecidas:** *semestres_anteriores* sofre censura à esquerda na janela 2022–2026 (veteranos que ingressaram antes de 2022 iniciam a contagem em 0 no primeiro semestre observado), e alunos em seu primeiro semestre observado ficam com *NA* no histórico (*cold start*).
 
@@ -364,6 +366,8 @@ hist_base = (
         qtd_media=("media_final", "count"),
         soma_risco=("em_risco_amplo", soma_ou_na),
         qtd_risco=("em_risco_amplo", "count"),
+        soma_faltas=("numero_total_faltas", soma_ou_na),
+        qtd_faltas=("numero_total_faltas", "count"),
     )
     .sort_values(["id_discente", "sem_idx"])
 )
@@ -374,16 +378,21 @@ soma_media_prev = g["soma_media"].transform(lambda s: s.shift(1).expanding().sum
 qtd_media_prev = g["qtd_media"].transform(lambda s: s.shift(1).expanding().sum())
 soma_risco_prev = g["soma_risco"].transform(lambda s: s.shift(1).expanding().sum())
 qtd_risco_prev = g["qtd_risco"].transform(lambda s: s.shift(1).expanding().sum())
+soma_faltas_prev = g["soma_faltas"].transform(lambda s: s.shift(1).expanding().sum())
+qtd_faltas_prev = g["qtd_faltas"].transform(lambda s: s.shift(1).expanding().sum())
 
 hist_base["media_hist_anterior"] = soma_media_prev / qtd_media_prev.replace(0, np.nan)
 hist_base["taxa_risco_anterior"] = soma_risco_prev / qtd_risco_prev.replace(0, np.nan)
 hist_base["sem_historico_anterior"] = hist_base["media_hist_anterior"].isna()
 
-# Anexa o histórico anterior às duas tabelas finais
-cols_hist_aluno = ["id_discente", "sem_idx", "media_hist_anterior", "taxa_risco_anterior", "sem_historico_anterior"]
-aluno_sem = aluno_sem.merge(hist_base[cols_hist_aluno], on=["id_discente", "sem_idx"], how="left")
+hist_base["faltas_turma_anterior"] = soma_faltas_prev / qtd_faltas_prev.replace(0, np.nan)
 
-cols_hist_enroll = ["id_discente", "sem_idx", "n_turmas", "semestres_anteriores", "media_hist_anterior", "taxa_risco_anterior", "sem_historico_anterior"]
+# Anexa o histórico anterior às duas tabelas finais
+cols_hist_aluno = ["id_discente", "sem_idx", "media_hist_anterior", "taxa_risco_anterior", "faltas_turma_anterior", "sem_historico_anterior"]
+aluno_sem = aluno_sem.merge(hist_base[cols_hist_aluno], on=["id_discente", "sem_idx"], how="left")
+aluno_sem["delta_u1_vs_hist"] = aluno_sem["nota_u1_mean"] - aluno_sem["media_hist_anterior"]
+
+cols_hist_enroll = ["id_discente", "sem_idx", "n_turmas", "semestres_anteriores", "media_hist_anterior", "taxa_risco_anterior", "faltas_turma_anterior", "sem_historico_anterior"]
 df_enroll = df_enroll.merge(aluno_sem[cols_hist_enroll], on=["id_discente", "sem_idx"], how="left")
 
 df_enroll.head()
@@ -396,11 +405,11 @@ Por fim, exportamos duas bases separadas para preservar a independência de cada
 
 ```{python}
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-enroll_path = PROCESSED_DIR / "matriculas_limpas.csv.gz"
-aluno_path = PROCESSED_DIR / "resumo_aluno_semestre.csv.gz"
+enroll_path = PROCESSED_DIR / "matriculas_limpas.parquet"
+aluno_path = PROCESSED_DIR / "resumo_aluno_semestre.parquet"
 
-df_enroll.to_csv(enroll_path, sep=";", index=False, compression="gzip")
-aluno_sem.to_csv(aluno_path, sep=";", index=False, compression="gzip")
+df_enroll.to_parquet(enroll_path, index=False)
+aluno_sem.to_parquet(aluno_path, index=False)
 
 def taxa_risco_consolidada(serie: pd.Series) -> float:
     valid = serie.dropna()
@@ -423,7 +432,7 @@ Para facilitar o uso nas etapas seguintes (inferência, modelagem e clusterizaç
 
 ::: {.panel-tabset}
 
-#### Matrículas limpas (`matriculas_limpas`)
+#### Matrículas limpas 
 
 | Coluna | Momento | Descrição |
 | :--- | :--- | :--- |
@@ -436,6 +445,7 @@ Para facilitar o uso nas etapas seguintes (inferência, modelagem e clusterizaç
 | `semestres_anteriores` | Pré-semestre | Quantidade de semestres anteriores observados na janela 2022–2026. |
 | `media_hist_anterior` | Pré-semestre | Média final acumulada até o semestre anterior, ponderada por disciplina. |
 | `taxa_risco_anterior` | Pré-semestre | Proporção de insucessos (reprovação/trancamento/desistência) até o semestre anterior. |
+| `faltas_turma_anterior` | Pré-semestre | Média acumulada de faltas por disciplina até o semestre anterior. |
 | `sem_historico_anterior` | Pré-semestre | Indica se o aluno não possui histórico anterior na janela (*cold start*). |
 | `nota_u1` | Pós-U1 | Nota da 1ª unidade na disciplina. |
 | `usou_reposicao_u1` | Pós-semestre | Indica se houve prova de reposição na 1ª unidade (registrada ao fim do semestre; não usar no $X$ pós-U1). |
@@ -444,7 +454,7 @@ Para facilitar o uso nas etapas seguintes (inferência, modelagem e clusterizaç
 | `usou_reposicao_semestre` | Pós-semestre | Indica se houve reposição em qualquer unidade do semestre. |
 | `em_risco_amplo` | Alvo ($y$) | `1` para reprovação, trancamento, cancelamento ou desistência; `0` para aprovado; `NA` para em andamento. |
 
-#### Resumo aluno–semestre (`resumo_aluno_semestre`)
+#### Resumo aluno–semestre
 
 | Coluna | Momento | Descrição |
 | :--- | :--- | :--- |
@@ -453,7 +463,9 @@ Para facilitar o uso nas etapas seguintes (inferência, modelagem e clusterizaç
 | `n_turmas`, `tempo_curso_anos` | Pré-semestre | Carga de turmas no semestre e anos desde o ingresso. |
 | `semestres_anteriores`, `sem_historico_anterior` | Pré-semestre | Semestres anteriores observados e indicador de ausência de histórico. |
 | `media_hist_anterior`, `taxa_risco_anterior` | Pré-semestre | Média e taxa de risco acumuladas até o semestre anterior (ponderadas). |
+| `faltas_turma_anterior` | Pré-semestre | Média acumulada de faltas por disciplina até o semestre anterior. |
 | `nota_u1_mean` | Pós-U1 | Média das notas da 1ª unidade do aluno no semestre. |
+| `delta_u1_vs_hist` | Pós-U1 | Diferença entre `nota_u1_mean` e `media_hist_anterior` (queda ou ganho frente ao histórico). |
 | `usou_reposicao_u1_sem` | Pós-semestre | Indica se houve reposição na 1ª unidade no semestre (registrada ao fim do semestre; não usar no $X$ pós-U1). |
 | `media_semestral`, `taxa_risco_sem` | Pós-semestre | Média das médias finais e proporção de insucessos do aluno no semestre. |
 | `total_faltas_sem`, `usou_reposicao_sem` | Pós-semestre | Soma das faltas no semestre (preserva `NA` se ausentes) e reposição no semestre. |

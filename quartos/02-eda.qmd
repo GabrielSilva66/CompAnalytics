@@ -23,7 +23,9 @@ agrega as características e resultados do semestre do aluno (identificado por *
 Para os propósitos de agrupamento e classificação deste trabalho, a perspectiva holística do *dataset* *resumo_aluno_semestre* será adotada; mas o *dataset*
 *matriculas_limpas* será também empregado para análises concernindo o desenvolvimento individual dos discentes.
 
-### 1.1 Importações, datasets e correção de tipos
+### 1.1 Importações e leitura das bases
+
+Como as bases limpas da etapa [1](01-limpeza.qmd) foram persistidas em formato Parquet (`.parquet`), os tipos de dados nativos (`Int64`, `float64`, `bool` e texto) já são preservados diretamente na leitura:
 
 ```{python}
 from pathlib import Path
@@ -31,80 +33,27 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+
 ROOT = Path("..")
 PROCESSED_DIR = ROOT / "data" / "processed"
-resumo_aluno_semestre = pd.read_csv(PROCESSED_DIR / "resumo_aluno_semestre.csv.gz", sep=";", dtype=str)
-matriculas_limpas = pd.read_csv(PROCESSED_DIR / "matriculas_limpas.csv.gz", sep=";", dtype=str)
-display("Head alunos-semestre")
-display("Head matriculas")
+
+resumo_aluno_semestre = pd.read_parquet(PROCESSED_DIR / "resumo_aluno_semestre.parquet")
+matriculas_limpas = pd.read_parquet(PROCESSED_DIR / "matriculas_limpas.parquet")
+```
+::: {.panel-tabset}
+
+#### Head aluno semestre
+```{python}
+
+display(resumo_aluno_semestre.head())
+```
+
+#### Head matrículas
+```{python}
 display(matriculas_limpas.head())
 ```
 
-Como fizemos a persistência das bases trabalhadas na etapa [1](01-limpeza.qmd) em arquivos .csv, precisamos aplicar as conversões de tipos novamente aos
-dataframes.
-**TODO: ** rever essa lógica de persistência;
-```{python}
-display(" == Convertendo tipos de matriculas_limpas == ")
-# ints
-cols_int = [
-    'ano', 'semestre', 'numero_total_faltas', 'ano_ingresso',
-    'sem_idx', 'n_turmas', 'semestres_anteriores'
-]
-for col in cols_int:
-    if col in matriculas_limpas.columns:
-        matriculas_limpas[col] = pd.to_numeric(matriculas_limpas[col], errors='coerce').astype('Int64')
-# floats
-cols_float = [
-    'media_final', 'nota_u1', 'tempo_curso_anos',
-    'media_hist_anterior', 'taxa_risco_anterior'
-]
-for col in cols_float:
-    if col in matriculas_limpas.columns:
-        matriculas_limpas[col] = pd.to_numeric(matriculas_limpas[col].str.replace(',', '.'), errors='coerce').astype(float)
-# bools
-cols_bool = [
-    'usou_reposicao_semestre', 'usou_reposicao_u1',
-    'em_risco_amplo', 'sem_historico_anterior'
-]
-for col in cols_bool:
-    if col in matriculas_limpas.columns:
-        matriculas_limpas[col] = matriculas_limpas[col].astype(str).str.strip().str.upper().map({'TRUE': True, 'FALSE': False, '1': True, '0': False, '1.0': True, '0.0': False})
-        matriculas_limpas[col] = matriculas_limpas[col].astype('boolean')
-# Mantendo o resto como str
-cols_str = [
-    'id_turma', 'id_discente', 'id_curso', 'resultado_disciplina',
-    'grupo_descricao', 'sigla_curso', 'split_temporal'
-]
-for col in cols_str:
-    if col in matriculas_limpas.columns:
-        matriculas_limpas[col] = matriculas_limpas[col].astype('string')
-print("Tipos de matriculas_limpas convertidos")
-print(matriculas_limpas.dtypes)
-
-display(" == Convertendo tipos de resumo_aluno_semestre == ")
-cols_int_sem = ['ano', 'semestre', 'sem_idx', 'n_turmas', 'total_faltas_sem', 'semestres_anteriores']
-for col in cols_int_sem:
-    if col in resumo_aluno_semestre.columns:
-        resumo_aluno_semestre[col] = pd.to_numeric(resumo_aluno_semestre[col], errors='coerce').astype('Int64')
-# floats
-cols_float_sem = ['media_semestral', 'nota_u1_mean', 'taxa_risco_sem', 'tempo_curso_anos', 'media_hist_anterior', 'taxa_risco_anterior']
-for col in cols_float_sem:
-    if col in resumo_aluno_semestre.columns:
-        resumo_aluno_semestre[col] = pd.to_numeric(resumo_aluno_semestre[col].astype(str).str.replace(',', '.'), errors='coerce').astype(float)
-# bools
-cols_bool_sem = ['usou_reposicao_u1_sem', 'usou_reposicao_sem', 'sem_historico_anterior']
-for col in cols_bool_sem:
-    if col in resumo_aluno_semestre.columns:
-        resumo_aluno_semestre[col] = resumo_aluno_semestre[col].astype(str).str.strip().str.upper().map({'TRUE': True, 'FALSE': False, '1': True, '0': False, '1.0': True, '0.0': False})
-        resumo_aluno_semestre[col] = resumo_aluno_semestre[col].astype('boolean')
-# strs
-cols_str_sem = ['id_discente', 'sigla_curso', 'split_temporal']
-for col in cols_str_sem:
-    if col in resumo_aluno_semestre.columns:
-        resumo_aluno_semestre[col] = resumo_aluno_semestre[col].astype('string')
-print("Tipos de resumo_aluno_semestre convertidos")
-print(resumo_aluno_semestre.dtypes)
-```
+:::
 
 ### 1.2 Analisando taxa de reprovação com reposição
 
@@ -224,13 +173,13 @@ plt.show()
 Podemos tecer algumas análises com os resultados obtidos:
 
 - **Correlação forte:**
-    - *media_final* x *nota_u1* = 0.85: Alunos com boa média final tendem a ter ótimas notas na primeira unidade (U1).
+    * *media_final* x *nota_u1* = 0.85: Alunos com boa média final tendem a ter ótimas notas na primeira unidade (U1).
     Para fins de agrupamento, manter as duas variáveis simultaneamente pode enviesar o algoritmo.
 Fortíssima Correlação entre Notas (media_final x nota_u1 = 0.85): Alunos com boa média final tendem a ter ótimas notas na primeira unidade (U1). Para fins de agrupamento (clustering), manter as duas variáveis simultaneamente pode enviesar o algoritmo devido à colinearidade (peso duplicado para desempenho).
 
-    - *numero_total_faltas* x *media_final* = -0.52: Há uma correlação negativa moderada a forte. Faltas são um indicador direto de desengajamento e são essenciais para separar perfis de alunos, como desistentes vs. com dificuldades acadêmicas.
+    * *numero_total_faltas* x *media_final* = -0.52: Há uma correlação negativa moderada a forte. Faltas são um indicador direto de desengajamento e são essenciais para separar perfis de alunos, como desistentes vs. com dificuldades acadêmicas.
 
-    - *media_hist_anterior* x *taxa_risco_anterior* = -0.86: Alta colinearidade negativa. O comportamento histórico do aluno é muito consistente, logo, selecionar apenas uma delas é
+    * *media_hist_anterior* x *taxa_risco_anterior* = -0.86: Alta colinearidade negativa. O comportamento histórico do aluno é muito consistente, logo, selecionar apenas uma delas é
     o ideal.
 
 #### Correlações em *resumo_aluno_semestre*
@@ -257,9 +206,8 @@ plt.show()
 ```
 
 Analisando o plot acima:
-- *media_semestral* x *nota_u1_mean* = 0.92: No nível agregado do semestre, a média da primeira unidade é quase perfeitamente linear com a média final do semestre. 
+
+* *media_semestral* x *nota_u1_mean* = 0.92: No nível agregado do semestre, a média da primeira unidade é quase perfeitamente linear com a média final do semestre.
 Isso aponta a possível inf
-- *taxa_risco_sem* x *media_semestral* = -0.87: Existe uma correlação linear extremamente forte. O risco semestral calculado é quase uma transformação direta das notas obtidas. Incluir ambos no mesmo algoritmo de clusterização pode dar peso excessivo e redundante ao fator "nota".
-- *n_turmas*: Apresenta correlações fracas a moderadas com as outras variáveis (ex: ~0.30 com a média). Isso sugere que o volume de disciplinas que o aluno cursa traz uma dimensão de informação distinta (indica carga horária/esforço do semestre) e é excelente para compor os clusters.
-
-
+* *taxa_risco_sem* x *media_semestral* = -0.87: Existe uma correlação linear extremamente forte. O risco semestral calculado é quase uma transformação direta das notas obtidas. Incluir ambos no mesmo algoritmo de clusterização pode dar peso excessivo e redundante ao fator "nota".
+* *n_turmas*: Apresenta correlações fracas a moderadas com as outras variáveis (ex: ~0.30 com a média). Isso sugere que o volume de disciplinas que o aluno cursa traz uma dimensão de informação distinta (indica carga horária/esforço do semestre) e é excelente para compor os clusters.

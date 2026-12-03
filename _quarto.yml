@@ -23,6 +23,8 @@ website:
             href: quartos/01-limpeza.qmd
           - text: "2. Análise Exploratória"
             href: quartos/02-eda.qmd
+          - text: "3. Clusterização e Perfis"
+            href: quartos/03-clusterizacao.qmd
 
 language:
   title-block-author-single: "Autor"
