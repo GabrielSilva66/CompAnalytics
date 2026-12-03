@@ -342,6 +342,8 @@ aluno_sem = (
     .reset_index(drop=True)
 )
 
+aluno_sem["taxa_risco_sem"] = aluno_sem["taxa_risco_sem"].astype(float)
+aluno_sem["total_faltas_sem"] = aluno_sem["total_faltas_sem"].astype("Int64")
 aluno_sem["semestres_anteriores"] = aluno_sem.groupby("id_discente").cumcount()
 aluno_sem.head()
 ```
@@ -398,11 +400,11 @@ Por fim, exportamos duas bases separadas para preservar a independência de cada
 
 ```{python}
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-enroll_path = PROCESSED_DIR / "matriculas_limpas.csv.gz"
-aluno_path = PROCESSED_DIR / "resumo_aluno_semestre.csv.gz"
+enroll_path = PROCESSED_DIR / "matriculas_limpas.parquet"
+aluno_path = PROCESSED_DIR / "resumo_aluno_semestre.parquet"
 
-df_enroll.to_csv(enroll_path, sep=";", index=False, compression="gzip")
-aluno_sem.to_csv(aluno_path, sep=";", index=False, compression="gzip")
+df_enroll.to_parquet(enroll_path, index=False)
+aluno_sem.to_parquet(aluno_path, index=False)
 
 def taxa_risco_consolidada(serie: pd.Series) -> float:
     valid = serie.dropna()
@@ -425,7 +427,7 @@ Para facilitar o uso nas etapas seguintes (inferência, modelagem e clusterizaç
 
 ::: {.panel-tabset}
 
-#### Matrículas limpas (`matriculas_limpas`)
+#### Matrículas limpas 
 
 | Coluna | Momento | Descrição |
 | :--- | :--- | :--- |
@@ -447,7 +449,7 @@ Para facilitar o uso nas etapas seguintes (inferência, modelagem e clusterizaç
 | `usou_reposicao_semestre` | Pós-semestre | Indica se houve reposição em qualquer unidade do semestre. |
 | `em_risco_amplo` | Alvo ($y$) | `1` para reprovação, trancamento, cancelamento ou desistência; `0` para aprovado; `NA` para em andamento. |
 
-#### Resumo aluno–semestre (`resumo_aluno_semestre`)
+#### Resumo aluno–semestre
 
 | Coluna | Momento | Descrição |
 | :--- | :--- | :--- |
