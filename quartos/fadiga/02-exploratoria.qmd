@@ -66,9 +66,8 @@ pct_sem_nota = (
 pct_sem_nota
 ```
 
-Quase **`100%`** das disciplinas trancadas, desistidas ou canceladas não têm média final Se um aluno se matricula em 5 matérias, desiste de 4 e tira `8,0` na única que sobrou, a média semestral dele aparece como `8,0`, parecendo ter ótimo desempenho.
+Quase **`100%`** das disciplinas trancadas, desistidas ou canceladas não têm média final Se um aluno se matricula em 5 matérias, desiste de 4 e tira `8,0` na única que sobrou, a média semestral dele aparece como `8,0`, parecendo ter ótimo desempenho. Desta forma é interessante criar variáveis explícitas de abandono de disciplinas e aprovações por semestre, revelando sinais de sobrecarga, sinal inicialmente explícito para trancar o curso.
 
-Desta forma é interessante criar variáveis explícitas de abandono de disciplinas e aprovações por semestre, revelando sinais de sobrecarga, sinal inicialmente explícito para trancar o curso.
 ---
 
 ## 2. Criação das variáveis históricas até o semestre *t*
@@ -106,8 +105,7 @@ base["aprovacoes_por_semestre"] = base["aprovacoes_acumuladas"] / semestres_corr
 
 ### 2.3 Tempo no curso e trancamentos (olhando apenas eventos $\le t$)
 
-Como a tabela `situacoes` só grava uma linha quando o vínculo do aluno muda, muitos semestres regulares ficam sem registro próprio nela. Por isso, cruzamos cada semestre do aluno com os registros de      
-`situacoes` que **já tinham ocorrido até aquele período** (`sem_idx_evento <= sem_idx`): isso preenche a data de ingresso nos semestres sem alteração e, ao mesmo tempo, impede que eventos futuros vazem   
+Como a tabela `situacoes` só grava uma linha quando o vínculo do aluno muda, muitos semestres regulares ficam sem registro próprio nela. Por isso, cruzamos cada semestre do aluno com os registros de `situacoes` que **já tinham ocorrido até aquele período** (`sem_idx_evento <= sem_idx`): isso preenche a data de ingresso nos semestres sem alteração e, ao mesmo tempo, impede que eventos futuros vazem   
 para trás. Com o ingresso preenchido, calculamos `semestres_no_curso`.
 
 ```{python}
@@ -192,3 +190,88 @@ dados.groupby("conjunto").agg(
 ---
 
 ## 3. Exploração visual e Seleção de Features
+
+Analisamos os gráficos **apenas no conjunto de treino**, para não usar o conjunto de teste na escolha de variáveis.
+
+### 3.1 Comparação entre quem continua e quem vai trancar
+
+```{python}
+treino = dados[dados["conjunto"] == "treino"].copy()
+treino["desfecho"] = treino["vai_trancar"].map({0: "Continuou", 1: "Trancou em até 2 sem."})
+
+pares_grafico = [
+   ("media_semestral", "Média no semestre atual"),
+   ("aprovacoes_por_semestre", "Aprovações por semestre"),
+   ("taxa_abandono", "Taxa histórica de abandono"),
+   ("faltas_historica", "Média histórica de faltas"),
+]
+
+fig, axes = plt.subplots(2, 2, figsize=(8, 6))
+for ax, (coluna, titulo) in zip(axes.flat, pares_grafico):
+   sns.boxplot(
+      data=treino, x="desfecho", y=coluna, hue="desfecho",
+      palette={"Continuou": "#3b82f6", "Trancou em até 2 sem.": "#ef4444"},
+      showfliers=False, legend=False, ax=ax,
+   )
+   ax.set_title(titulo, fontweight="bold", fontsize=10)
+   ax.set_xlabel("")
+   ax.set_ylabel("")
+
+plt.tight_layout()
+plt.show()
+```
+
+### 3.2 Matriz de correlação e remoção de redundâncias
+
+Calculamos a correlação de Pearson entre todas as variáveis candidatas e o alvo `vai_trancar`:
+
+```{python}
+candidatas = [
+    "media_semestral", "media_historica", "variacao_media",
+    "n_turmas", "variacao_turmas", "aprovacoes_por_semestre",
+    "taxa_aprovacao", "taxa_abandono", "taxa_reprov_falta",
+    "faltas_historica", "taxa_reposicao", "semestres_no_curso",
+    "trancamentos_anteriores", "vai_trancar",
+]
+
+fig, ax = plt.subplots(figsize=(10.5, 8.0))
+sns.heatmap(
+    treino[candidatas].corr(),
+    annot=True, fmt=".2f", cmap="RdBu_r", center=0, vmin=-1, vmax=1, linewidths=0.5, ax=ax,
+)
+ax.set_title("Correlação de Pearson — Variáveis Candidatas (Treino)", fontweight="bold")
+plt.xticks(rotation=35, ha="right")
+plt.tight_layout()
+plt.show()
+```
+
+Observando o mapa de calor, fazemos a **seleção de features** descartando variáveis redundantes ou quase nulas (que distorceriam a variância do PCA):
+
+- Entre `media_semestral` e `media_historica` ($r = 0{,}88$), mantemos **`media_semestral`** (estado recente tem correlação mais forte com `vai_trancar`) junto com **`variacao_media`**;
+- Entre `aprovacoes_por_semestre` e `taxa_aprovacao` ($r = 0{,}84$), mantemos **`aprovacoes_por_semestre`** (mede ritmo real de avanço) e **`taxa_abandono`** (mede desistência de matérias);
+- Descartamos `variacao_turmas` e `taxa_reposicao`, que têm correlação próxima de zero com o desfecho e com o restante da estrutura.
+
+### 3.3 Exportação da base final para modelagem
+
+Ficamos com **9 variáveis numéricas complementares**, além da sigla do curso e do alvo `vai_trancar`:
+
+```{python}
+features_selecionadas = [
+    "media_semestral",
+    "variacao_media",
+    "n_turmas",
+    "aprovacoes_por_semestre",
+    "taxa_abandono",
+    "taxa_reprov_falta",
+    "faltas_historica",
+    "semestres_no_curso",
+    "trancamentos_anteriores",
+]
+
+colunas_finais = ["id_discente", "sem_idx", "conjunto", "sigla_curso"] + features_selecionadas + ["vai_trancar"]
+dados_modelagem = dados[colunas_finais].copy()
+dados_modelagem.to_parquet(PROCESSED_DIR / "fadiga_modelagem.parquet", index=False)
+
+print(f"Base exportada com {len(features_selecionadas)} features selecionadas: {dados_modelagem.shape}")
+dados_modelagem.head()
+```
