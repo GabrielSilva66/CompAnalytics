@@ -321,9 +321,12 @@ a segunda posição em importância ($F=5.467$). Portanto, enquanto o K=2 apenas
 o K=3 permite identificar quem está em perigo e quem está em perigo mas reagindo positivamente.
 
 
-#### 9. Validação com resultados finais
+### 9. Validação com resultados finais do semestre
 
-Fazemos uma tabela comparando
+Agora, observamos o comportamento das observações de cada cluster com relação às métricas finais do semestre - excluídas do treinamento.
+
+A forma na qual avaliaremos será tomando observando as distribuições e estatísticas descritivas das colunas `taxa_risco_sem` - a consolidação da proporção
+de sucessos e fracassos nos componentes do semestre - e `media_semestral` - nota média considerando todos os componentes.
 
 ```{python}
 print("=== Validação Real: Taxa de Risco do Semestre por Cluster (K = 2) ===")
@@ -347,4 +350,76 @@ val_k3 = df_train.groupby("cluster_k3").agg(
 ).round(3)
 
 display(val_k3)
+```
+
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+sns.kdeplot(data=df_train, x="taxa_risco_sem", hue="cluster_k2", fill=True, common_norm=False, palette="tab10", alpha=0.4, ax=axes[0])
+axes[0].set_title("Distribuição da Taxa de Risco do Semestre (K = 2)")
+axes[0].set_xlabel("Taxa de Risco Semestral")
+axes[0].set_ylabel("Densidade")
+
+sns.kdeplot(data=df_train, x="media_semestral", hue="cluster_k2", fill=True, common_norm=False, palette="tab10", alpha=0.4, ax=axes[1])
+axes[1].set_title("Distribuição da Média Semestral (K = 2)")
+axes[1].set_xlabel("Média Semestral")
+axes[1].set_ylabel("Densidade")
+
+colors = sns.color_palette("tab10", 2)
+for cluster_id in sorted(df_train["cluster_k2"].unique()):
+    subset = df_train[df_train["cluster_k2"] == cluster_id]
+    color = colors[cluster_id]
+
+    mean_risco = subset["taxa_risco_sem"].mean()
+    med_risco = subset["taxa_risco_sem"].median()
+    axes[0].axvline(mean_risco, color=color, linestyle="--", linewidth=1.5, label=f"Média C{cluster_id}: {mean_risco:.2f}")
+    axes[0].axvline(med_risco, color=color, linestyle=":", linewidth=2, label=f"Mediana C{cluster_id}: {med_risco:.2f}")
+
+    mean_nota = subset["media_semestral"].mean()
+    med_nota = subset["media_semestral"].median()
+    axes[1].axvline(mean_nota, color=color, linestyle="--", linewidth=1.5, label=f"Média C{cluster_id}: {mean_nota:.2f}")
+    axes[1].axvline(med_nota, color=color, linestyle=":", linewidth=2, label=f"Mediana C{cluster_id}: {med_nota:.2f}")
+
+axes[0].legend(title="Legenda", bbox_to_anchor=(1.05, 1), loc='upper left')
+axes[1].legend(title="Legenda", bbox_to_anchor=(1.05, 1), loc='upper left')
+
+plt.tight_layout()
+plt.show()
+```
+
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+sns.kdeplot(data=df_train, x="taxa_risco_sem", hue="cluster_k3", fill=True, common_norm=False, palette="Set1", alpha=0.3, ax=axes[0])
+axes[0].set_title("Distribuição da Taxa de Risco do Semestre (K = 3)")
+axes[0].set_xlabel("Taxa de Risco Semestral")
+axes[0].set_ylabel("Densidade")
+
+sns.kdeplot(data=df_train, x="media_semestral", hue="cluster_k3", fill=True, common_norm=False, palette="Set1", alpha=0.3, ax=axes[1])
+axes[1].set_title("Distribuição da Média Semestral (K = 3)")
+axes[1].set_xlabel("Média Semestral")
+axes[1].set_ylabel("Densidade")
+
+colors_k3 = sns.color_palette("Set1", 3)
+for cluster_id in sorted(df_train["cluster_k3"].unique()):
+    subset = df_train[df_train["cluster_k3"] == cluster_id]
+    color = colors_k3[cluster_id]
+
+    mean_risco = subset["taxa_risco_sem"].mean()
+    med_risco = subset["taxa_risco_sem"].median()
+    axes[0].axvline(mean_risco, color=color, linestyle="--", linewidth=1.5, label=f"Média C{cluster_id}: {mean_risco:.2f}")
+    axes[0].axvline(med_risco, color=color, linestyle=":", linewidth=2, label=f"Mediana C{cluster_id}: {med_risco:.2f}")
+
+    mean_nota = subset["media_semestral"].mean()
+    med_nota = subset["media_semestral"].median()
+    axes[1].axvline(mean_nota, color=color, linestyle="--", linewidth=1.5, label=f"Média C{cluster_id}: {mean_nota:.2f}")
+    axes[1].axvline(med_nota, color=color, linestyle=":", linewidth=2, label=f"Mediana C{cluster_id}: {med_nota:.2f}")
+
+axes[0].legend(title="Legenda", bbox_to_anchor=(1.05, 1), loc='upper left')
+axes[1].legend(title="Legenda", bbox_to_anchor=(1.05, 1), loc='upper left')
+
+plt.tight_layout()
+plt.show()
 ```
