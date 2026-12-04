@@ -4,6 +4,7 @@ project:
   render:
     - index.qmd
     - quartos/*.qmd
+    - quartos/fadiga/*.qmd
 
 website:
   title: "CompAnalytics — UFRN"
@@ -23,6 +24,14 @@ website:
             href: quartos/01-limpeza.qmd
           - text: "2. Análise Exploratória"
             href: quartos/02-eda.qmd
+      - section: "Fadiga e Interrupção"
+        contents:
+          - text: "1. Limpeza Semestral"
+            href: quartos/fadiga/01-limpeza.qmd
+          - text: "2. Exploratória e Features"
+            href: quartos/fadiga/02-exploratoria.qmd
+          - text: "3. PCA, K-Means e Classificador"
+            href: quartos/fadiga/03-modelagem.qmd
 
 language:
   title-block-author-single: "Autor"

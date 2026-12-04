@@ -1,0 +1,194 @@
+---
+title: "Fadiga 2 — Análise Exploratória e Seleção de Features"
+subtitle: "Investigação, criação das variáveis históricas e seleção para modelagem"
+date: today
+---
+
+## Objetivo desta etapa
+
+Antes de aplicar PCA, K-Means ou classificadores, usamos a análise exploratória para investigar como o vínculo e as notas realmente se comportam no SIGAA. É aqui que descobrimos três armadilhas nos dados e escolhemos as variáveis (*features*) que entram na modelagem.
+
+```{python}
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+sns.set_theme(style="whitegrid", context="notebook")
+
+ROOT = Path(".") if Path("data/processed").exists() else Path("../..")
+PROCESSED_DIR = ROOT / "data" / "processed"
+
+base = pd.read_parquet(PROCESSED_DIR / "fadiga_semestral.parquet")
+situacoes = pd.read_parquet(PROCESSED_DIR / "situacoes_limpas.parquet")
+matriculas = pd.read_parquet(PROCESSED_DIR / "matriculas_limpas.parquet")
+```
+
+---
+
+## 1. Duas descobertas exploratórias nos dados
+
+### 1.1 Descoberta 1: "Já trancou alguma vez" não significa evasão
+
+Uma ideia inicial comum seria marcar como `1` todo aluno que teve `TRANCADO` ou `CANCELADO` em algum momento da base. Vamos checar qual é o **último status real** desses alunos:
+
+```{python}
+situacoes_ordenadas = situacoes.sort_values(["id_discente", "data_alteracao_situacao"])
+
+ja_trancou_alguma_vez = situacoes_ordenadas.groupby("id_discente")["situacao"].apply(
+   lambda s: s.isin(["TRANCADO", "CANCELADO"]).any()
+)
+ultimo_status = situacoes_ordenadas.groupby("id_discente")["situacao"].last()
+
+resumo_status = ultimo_status[ja_trancou_alguma_vez].value_counts().to_frame("alunos")
+resumo_status["pct"] = (resumo_status["alunos"] / resumo_status["alunos"].sum() * 100).round(2)
+resumo_status
+```
+
+Mais de **`60%`** dos alunos que trancaram em algum semestre voltaram a ficar **`ATIVO`**, e quase **`7%` já se formaram**. Desta forma verificar o risco de um aluno desistir do curso não é pratico, pois tem poucos casos.
+
+Desta forma conduzir a análise sobre o alvo `vai_trancar`, se ele tranca ou cancela o curso nos **próximos 2 semestres** ($t+1$ ou $t+2$), sobre variáveis que usam apenas o histórico até *t*.
+
+### 1.2 Descoberta 2: A média semestral esconde o abandono de disciplinas
+
+Ao verificar a porcentagem de notas finais ausentes (`NaN`) para cada resultado de disciplina entre `2022` e `2025`:
+
+```{python}
+matriculas_concluidas = matriculas[matriculas["ano"] <= 2025]
+
+pct_sem_nota = (
+   matriculas_concluidas.groupby("grupo_descricao")["media_final"]
+   .apply(lambda serie: serie.isna().mean() * 100)
+   .round(1)
+   .to_frame("pct_media_nula")
+)
+pct_sem_nota
+```
+
+Quase **`100%`** das disciplinas trancadas, desistidas ou canceladas não têm média final Se um aluno se matricula em 5 matérias, desiste de 4 e tira `8,0` na única que sobrou, a média semestral dele aparece como `8,0`, parecendo ter ótimo desempenho.
+
+Desta forma é interessante criar variáveis explícitas de abandono de disciplinas e aprovações por semestre, revelando sinais de sobrecarga, sinal inicialmente explícito para trancar o curso.
+---
+
+## 2. Criação das variáveis históricas até o semestre *t*
+
+Usamos funções acumuladas para garantir que nenhuma informação futura entre nas variáveis.
+
+### 2.1 Taxas acumuladas e médias históricas
+
+```{python}
+por_aluno = base.groupby("id_discente")
+
+for coluna in ["disciplinas", "aprovacoes", "abandonos", "reprovacoes_falta"]:
+   base[f"{coluna}_acumuladas"] = por_aluno[coluna].cumsum()
+
+base["taxa_aprovacao"] = base["aprovacoes_acumuladas"] / base["disciplinas_acumuladas"]
+base["taxa_abandono"] = base["abandonos_acumuladas"] / base["disciplinas_acumuladas"]
+base["taxa_reprov_falta"] = base["reprovacoes_falta_acumuladas"] / base["disciplinas_acumuladas"]
+
+# Média acumulada
+base["media_historica"] = por_aluno["media_semestral"].transform(lambda s: s.expanding().mean())
+base["faltas_historica"] = por_aluno["faltas_por_disciplina"].transform(lambda s: s.expanding().mean())
+base["taxa_reposicao"] = por_aluno["usou_reposicao_sem"].transform(lambda s: s.expanding().mean())
+```
+
+### 2.2 Variação recente e ritmo de progressão
+
+```{python}
+base["variacao_media"] = por_aluno["media_semestral"].diff()
+base["variacao_turmas"] = por_aluno["n_turmas"].diff()
+
+#Quantas matérias são aprovadas pelo aluno por semestre corrido (averigua atraso no calendário quanto mais tempo)
+semestres_corridos = base["sem_idx"] - por_aluno["sem_idx"].transform("min") + 1
+base["aprovacoes_por_semestre"] = base["aprovacoes_acumuladas"] / semestres_corridos
+```
+
+### 2.3 Tempo no curso e trancamentos (olhando apenas eventos $\le t$)
+
+Como a tabela `situacoes` só grava uma linha quando o vínculo do aluno muda, muitos semestres regulares ficam sem registro próprio nela. Por isso, cruzamos cada semestre do aluno com os registros de      
+`situacoes` que **já tinham ocorrido até aquele período** (`sem_idx_evento <= sem_idx`): isso preenche a data de ingresso nos semestres sem alteração e, ao mesmo tempo, impede que eventos futuros vazem   
+para trás. Com o ingresso preenchido, calculamos `semestres_no_curso`.
+
+```{python}
+# Evento -> ativo, cancelado, trancado (situações ao longo do curso)
+eventos_ingresso = base[["id_discente", "sem_idx"]].merge(
+   situacoes[["id_discente", "sem_idx_evento", "sem_idx_ingresso"]], on="id_discente"
+)
+ingresso_ate_t = (
+   eventos_ingresso[eventos_ingresso["sem_idx_evento"] <= eventos_ingresso["sem_idx"]]
+   .groupby(["id_discente", "sem_idx"], as_index=False)["sem_idx_ingresso"]
+   .min()
+)
+
+base = base.merge(ingresso_ate_t, on=["id_discente", "sem_idx"], how="left")
+base["semestres_no_curso"] = base["sem_idx"] - base["sem_idx_ingresso"] + 1
+```
+
+Em seguida, filtramos apenas os eventos de `TRANCADO` e `CANCELADO` e comparamos a data do evento com o semestre atual do aluno, dividindo em duas colunas:
+
+- **No passado ou no semestre atual (`<= sem_idx`):** somamos a quantidade em `trancamentos_anteriores` (entra como *feature* do modelo);
+- **Nos próximos 2 semestres (`sem_idx + 1` ou `sem_idx + 2`):** marcamos `vai_trancar = 1` se houve trancamento ou cancelamento nesse horizonte, e `0` caso contrário (nosso alvo $y$).
+
+
+```{python}
+trancamentos = situacoes.loc[
+   situacoes["situacao"].isin(["TRANCADO", "CANCELADO"]), ["id_discente", "sem_idx_evento"]
+].drop_duplicates()
+
+pares = base[["id_discente", "sem_idx"]].merge(trancamentos, on="id_discente")
+
+passado = (
+   pares[pares["sem_idx_evento"] <= pares["sem_idx"]]
+   .groupby(["id_discente", "sem_idx"], as_index=False)
+   .size()
+   .rename(columns={"size": "trancamentos_anteriores"})
+)
+
+eh_futuro = (pares["sem_idx_evento"] > pares["sem_idx"]) & (pares["sem_idx_evento"] <= pares["sem_idx"] + 2)
+futuro = (
+   pares[eh_futuro]
+   .groupby(["id_discente", "sem_idx"], as_index=False)
+   .size()
+   .rename(columns={"size": "eventos_futuros"})
+)
+
+base = base.merge(passado, on=["id_discente", "sem_idx"], how="left")
+base = base.merge(futuro, on=["id_discente", "sem_idx"], how="left")
+
+base["trancamentos_anteriores"] = base["trancamentos_anteriores"].fillna(0)
+base["vai_trancar"] = (base["eventos_futuros"].fillna(0) > 0).astype(int)
+```
+
+### 2.4 Corte temporal: Treino (`2022.1–2024.2`) e Teste (`2025.2`)
+
+Removemos quem já tinha se formado até *t* e separamos o conjunto de treino do teste fora do tempo (`2025.2`, cujo futuro cai em `2026.1–2026.2`). O semestre `2025.1` fica de fora para que seu horizonte futuro não se sobreponha ao do teste.
+
+```{python}
+semestre_formatura = (
+   situacoes[situacoes["situacao"].isin(["FORMADO", "CONCLUÍDO", "ATIVO - FORMANDO"])]
+   .groupby("id_discente")["sem_idx_evento"]
+   .min()
+)
+ja_formou = base["id_discente"].map(semestre_formatura) <= base["sem_idx"]
+
+SEM_2024_2 = 2024 * 2 + 1
+SEM_2025_2 = 2025 * 2 + 1
+
+dados = base[~ja_formou & (base["sem_idx"] <= SEM_2025_2)].copy()
+dados["conjunto"] = np.where(
+   dados["sem_idx"] <= SEM_2024_2, "treino",
+   np.where(dados["sem_idx"] == SEM_2025_2, "teste", None),
+)
+dados = dados.dropna(subset=["conjunto"]).reset_index(drop=True)
+
+dados.groupby("conjunto").agg(
+   linhas=("id_discente", "size"),
+   alunos=("id_discente", "nunique"),
+   taxa_trancamento_pct=("vai_trancar", lambda s: round(s.mean() * 100, 1)),
+)
+```
+
+---
+
+## 3. Exploração visual e Seleção de Features

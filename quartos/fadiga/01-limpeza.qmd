@@ -29,9 +29,9 @@ matriculas = pd.read_parquet(PROCESSED_DIR / "matriculas_limpas.parquet")
 resumo_semestre = pd.read_parquet(PROCESSED_DIR / "resumo_aluno_semestre.parquet")
 situacoes_brutas = pd.read_csv(RAW_DIR / "situacoes_computacao_raw.csv.gz", sep=";", dtype=str)
 
-print(f"Matrículas limpas: {len(matriculas):,} linhas")
-print(f"Resumo aluno-semestre: {len(resumo_semestre):,} linhas")
-print(f"Situações brutas: {len(situacoes_brutas):,} linhas")
+print(f"Matrículas limpas: {len(matriculas)} linhas")
+print(f"Resumo aluno-semestre: {len(resumo_semestre)} linhas")
+print(f"Situações brutas: {len(situacoes_brutas)} linhas")
 ```
 
 ---
@@ -44,19 +44,18 @@ Removemos linhas duplicadas e criamos dois índices numéricos (`ano * 2 + perio
 situacoes = situacoes_brutas.drop_duplicates().copy()
 
 situacoes["sem_idx_ingresso"] = (
-    situacoes["ano_ingresso"].astype(int) * 2
-    + situacoes["periodo_ingresso"].astype(int)
-    - 1
+   situacoes["ano_ingresso"].astype(int) * 2
+   + situacoes["periodo_ingresso"].astype(int)
+   - 1
 )
 
 situacoes["sem_idx_evento"] = (
-    situacoes["ano_alteracao_situacao"].astype(int) * 2
-    + situacoes["periodo_alteracao_situacao"].astype(int)
-    - 1
+   situacoes["ano_alteracao_situacao"].astype(int) * 2
+   + situacoes["periodo_alteracao_situacao"].astype(int)
+   - 1
 )
 
-print(f"Situações sem duplicatas: {len(situacoes):,} linhas")
-situacoes[["id_discente", "situacao", "ano_ingresso", "ano_alteracao_situacao", "periodo_alteracao_situacao", "sem_idx_evento"]].head()
+situacoes.head()
 ```
 
 ---
@@ -77,30 +76,30 @@ matriculas[["id_discente", "ano", "semestre", "resultado_disciplina", "aprovado"
 
 ---
 
-## 4. Consolidação no grão aluno–semestre
+## 4. Consolidação aluno–semestre
 
 Somamos as contagens de disciplinas por aluno em cada semestre e unimos com as colunas principais de `resumo_aluno_semestre`.
 
 ```{python}
 contagens_semestre = matriculas.groupby(["id_discente", "sem_idx"], as_index=False).agg(
-    disciplinas=("id_turma", "size"),
-    aprovacoes=("aprovado", "sum"),
-    abandonos=("abandonou_disciplina", "sum"),
-    reprovacoes_falta=("reprovou_por_falta", "sum"),
-    reprovacoes_nota=("reprovou_por_nota", "sum"),
-    faltas_por_disciplina=("faltas", "mean"),
+   disciplinas=("id_turma", "size"),
+   aprovacoes=("aprovado", "sum"),
+   abandonos=("abandonou_disciplina", "sum"),
+   reprovacoes_falta=("reprovou_por_falta", "sum"),
+   reprovacoes_nota=("reprovou_por_nota", "sum"),
+   faltas_por_disciplina=("faltas", "mean"),
 )
 
 colunas_resumo = [
-    "id_discente", "sem_idx", "ano", "semestre",
-    "sigla_curso", "n_turmas", "media_semestral", "usou_reposicao_sem",
+   "id_discente", "sem_idx", "ano", "semestre",
+   "sigla_curso", "n_turmas", "media_semestral", "usou_reposicao_sem",
 ]
 
 fadiga_semestral = (
-    resumo_semestre[colunas_resumo]
-    .merge(contagens_semestre, on=["id_discente", "sem_idx"], how="left")
-    .sort_values(["id_discente", "sem_idx"])
-    .reset_index(drop=True)
+   resumo_semestre[colunas_resumo]
+   .merge(contagens_semestre, on=["id_discente", "sem_idx"], how="left")
+   .sort_values(["id_discente", "sem_idx"])
+   .reset_index(drop=True)
 )
 
 fadiga_semestral["usou_reposicao_sem"] = fadiga_semestral["usou_reposicao_sem"].astype(float)
@@ -111,17 +110,17 @@ fadiga_semestral.head()
 
 ## 5. Verificação de nulos e exportação
 
-Conferimos os valores ausentes antes de salvar: os únicos nulos esperados são `media_semestral` e `faltas_por_disciplina` (em semestres em andamento como `2026.2` ou quando o aluno trancou todas as matérias do semestre — ponto que investigaremos na próxima etapa).
+Conferimos os valores ausentes antes de salvar: os únicos nulos esperados são `media_semestral` e `faltas_por_disciplina` do mesmo fato que foi analisado anteriormente.
 
 ```{python}
 resumo_nulos = pd.DataFrame({
-    "nulos": fadiga_semestral.isna().sum(),
-    "pct_nulos": (fadiga_semestral.isna().mean() * 100).round(2),
+   "nulos": fadiga_semestral.isna().sum(),
+   "pct_nulos": (fadiga_semestral.isna().mean() * 100).round(2),
 })
 
 situacoes.to_parquet(PROCESSED_DIR / "situacoes_limpas.parquet", index=False)
 fadiga_semestral.to_parquet(PROCESSED_DIR / "fadiga_semestral.parquet", index=False)
 
-print(f"Base salva: {len(fadiga_semestral):,} linhas | {fadiga_semestral['id_discente'].nunique():,} alunos únicos")
+print(f"Base salva: {len(fadiga_semestral)} linhas | {fadiga_semestral['id_discente'].nunique()} alunos únicos")
 resumo_nulos
 ```
