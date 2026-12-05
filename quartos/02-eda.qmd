@@ -1,25 +1,25 @@
 ---
 title: "2. Análise Exploratória"
-subtitle: "Análise de distribuições e tendências sobre os dados limpos"
+subtitle: "Exploração no conjunto de treino, prevenção de vazamento e seleção das variáveis para clusterização"
 date: today
 ---
 
 ## Estratégia e Objetivos
 
-Esta análise tem como objetivo preparar o terreno para as duas etapas principais de Machine Learning:
+Com as bases consolidadas na [Etapa 1 — Limpeza e Auditoria](01-limpeza.qmd), esta análise exploratória tem três objetivos práticos:
 
-* 1. **Clusterização:** Agrupar alunos com perfis de risco semelhantes.
-* 2. **Classificação:** Prever o risco de reprovação/evasão com base no perfil do cluster.
+1. **Investigar o comportamento acadêmico apenas no conjunto de treino (`2022.1–2025.2`):** evitando qualquer contaminação por `2026.2` (semestre ainda em andamento) e sem olhar o conjunto de teste (`2026.1`) na escolha de variáveis;
+2. **Validar quais sinais precoces e históricos explicam o desempenho e o risco no semestre** (reposição, tempo de curso, faltas acumuladas e queda frente ao próprio histórico);
+3. **Justificar a seleção das 5 features** que alimentam o pré-processamento, a redução de dimensionalidade e o K-Means na [Etapa 3 — Clusterização e Perfis](03-clusterizacao.qmd).
 
-Para isso, utilizaremos duas granularidades de dados obtidas na [Etapa 1](01-limpeza.qmd):
+---
 
-* **`matriculas_limpas`:** Nível matrícula (aluno x disciplina). Útil para entender o comportamento micro (ex: em quais disciplinas as faltas ocorrem).
+### 1. Importações, leitura e recorte estrito de treino
 
-* **`resumo_aluno_semestre`:** Nível aluno x semestre. **Este será o dataset principal para o modelo**, pois fornece uma visão holística do esforço e desempenho do aluno no semestre.
+Utilizamos as duas granularidades geradas em formato Parquet:
 
-### 1. Importações e leitura das bases
-
-Como as bases limpas da etapa [1](01-limpeza.qmd) foram persistidas em formato Parquet (`.parquet`), os tipos de dados nativos (`Int64`, `float64`, `bool` e texto) já são preservados diretamente na leitura:
+- **`matriculas_limpas`:** nível aluno $\times$ disciplina, útil para auditar desfechos detalhados (como `APROVADO POR NOTA`, `CANCELADO` e `TRANCADO`);
+- **`resumo_aluno_semestre`:** nível aluno $\times$ semestre (**base principal da clusterização**), garantindo peso igual para cada estudante no semestre.
 
 ```{python}
 from pathlib import Path
@@ -28,26 +28,47 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-ROOT = Path("..")
+sns.set_theme(style="whitegrid", context="notebook")
+
+ROOT = Path(".") if Path("data/processed").exists() else Path("../")
 PROCESSED_DIR = ROOT / "data" / "processed"
 
 resumo_aluno_semestre = pd.read_parquet(PROCESSED_DIR / "resumo_aluno_semestre.parquet")
 matriculas_limpas = pd.read_parquet(PROCESSED_DIR / "matriculas_limpas.parquet")
+
+# Recorte estrito de treino (2022.1–2025.2): remove 2026.1 (teste) e 2026.2 (em andamento)
+mat_treino = matriculas_limpas[matriculas_limpas["split_temporal"] == "treino_val"].copy()
+mat_treino["aprovado_oficial"] = mat_treino["grupo_descricao"] == "APROVADO"
+mat_treino["em_risco"] = mat_treino["em_risco_amplo"].astype(float)
+
+resumo_treino = resumo_aluno_semestre[
+    (resumo_aluno_semestre["split_temporal"] == "treino_val")
+    & (resumo_aluno_semestre["nota_u1_mean"].notna())
+].copy()
+
+print(
+    f"Matrículas (treino): {len(mat_treino):,} linhas | "
+    f"Aluno-semestre elegível pós-U1 (treino): {len(resumo_treino):,} linhas"
+)
 ```
+
 ::: {.panel-tabset}
 
-#### Head aluno semestre
-```{python}
+#### Resumo aluno–semestre (treino)
 
-display(resumo_aluno_semestre.head())
+```{python}
+resumo_treino.head()
 ```
 
-#### Head matrículas
+#### Matrículas limpas (treino)
+
 ```{python}
-display(matriculas_limpas.head())
+mat_treino.head()
 ```
 
 :::
+
+---
 
 ### 2. Analisando dos fenômenos de reposição e reprovação
 
