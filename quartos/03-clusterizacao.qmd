@@ -304,112 +304,100 @@ perfil_k2
 
 Apesar de possuir a maior Silhueta, a divisão com `K = 2` fica basicamente binária e dominada pela `nota_u1_mean`. Ela separa o grupo de alto risco (`nota_u1_mean = 2,69`, risco real de `72,5%`) do grupo estável (`nota_u1_mean = 7,26`, risco real de `19,7%`), sem distinguir quem tem histórico ruim mas está reagindo positivamente na U1. Sendo assim, optamos por `K = 3`, que revela um perfil adicional de `Histórico Crítico em Recuperação` com risco real intermediário (`27,2%`) e média final de `7,1`.
 
+## 7. Segmentação final com `K = 3`: criação e interpretação dos perfis
+
+Ajustamos `KMeans(n_clusters=3, n_init=20)` no treino, projetamos `df_test` (`2026.1`) e `df_prod` (`2026.2`) nos mesmos centróides e ordenamos os rótulos em ordem crescente de risco no treino:
+
+- **`1. Desempenho Estável`**
+- **`2. Histórico Crítico em Recuperação`**
+- **`3. Risco Crítico`**
+
 ```{python}
-from sklearn.feature_selection import f_classif
+kmeans_3 = KMeans(n_clusters=3, n_init=20, random_state=42).fit(X_train_scaled)
 
-clusters_2 = kmeans.labels_
+df_train["cluster_id"] = kmeans_3.labels_
+df_test["cluster_id"] = kmeans_3.predict(X_test_scaled)
+df_prod["cluster_id"] = kmeans_3.predict(X_prod_scaled)
 
-df_z_2 = pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED)
-df_z_2["cluster"] = clusters_2  # NOTE: Usa o kmeans de 2 grupos
+ordem_risco = df_train.groupby("cluster_id")["taxa_risco_sem"].mean().sort_values().index
+nomes_perfis = {
+    ordem_risco[0]: "1. Desempenho Estável",
+    ordem_risco[1]: "2. Histórico Crítico em Recuperação",
+    ordem_risco[2]: "3. Risco Crítico",
+}
+ordem_perfis = [
+    "1. Desempenho Estável",
+    "2. Histórico Crítico em Recuperação",
+    "3. Risco Crítico",
+]
+cores_perfis = ["#2563eb", "#f59e0b", "#dc2626"]
 
-z_profile_2 = df_z_2.groupby("cluster").mean().round(2)
-print("=== Z-Scores Médios por Cluster (K = 2) ===")
-display(z_profile_2)
-
-f_val_2, p_val_2 = f_classif(X_train_scaled, clusters_2)
-
-anova_2 = pd.DataFrame({
-    "Feature": FEATURES_SCALED,
-    "F-Statistic": f_val_2.round(2),
-    "p-value": p_val_2
-}).sort_values(by="F-Statistic", ascending=False)
-
-print("\n=== ANOVA (f_classif) para K = 2 ===")
-display(anova_2)
+for df_parte in (df_train, df_test, df_prod):
+    df_parte["perfil_cluster"] = pd.Categorical(
+        df_parte["cluster_id"].map(nomes_perfis),
+        categories=ordem_perfis,
+        ordered=True,
+    )
 ```
-Com `K=2`, os resultados revelam uma divisão quase linear entre os alunos. O Cluster 0 (composto por cerca de $3.680$ alunos) representa o grupo de alto risco:
-**alunos com nota média na U1 muito baixa** ($2,69$), **histórico de alto risco** ($0,59$), **alto índice de faltas** ($13,59$) e que,
-possivelmente pelas dificuldades passadas, **matricularam-se em menos turmas** ($3,23$). Em contrapartida, o Cluster 1 (com $10.291$ alunos)
-representa o grupo de baixo risco/estável: alunos com boas notas na U1 ($7,26$), baixo histórico de risco ($0,19$), poucas faltas ($5,45$) e
-maior carga de disciplinas (5,14).
 
-A ANOVA para `K=2` mostra que a separação é dominada pela nota_u1_mean (F-Statistic de $20.070$), o que pode indicar que esta divisão binária basicamente
-replica o desempenho imediato na primeira prova, sem capturar nuances comportamentais mais profundas.
-
-### 8. Com `K = 3`
-
-Apesar dos bons valores de silhueta e inércia com `K = 2`, devemos ponderar se a separação entre dois grupos
-
-Há a possibilidade de `K = 3` proporcionar um agrupamento mais valioso para o negócio. Veremos a estrutura dos grupos no plano das duas primeiras PCs.
+### 7.1 Visualização dos 3 perfis no PCA e no UMAP
 
 ```{python}
-kmeans_3 = KMeans(n_clusters=3, n_init=10, random_state=42).fit(X_train_scaled)
+grafico_clusters = pd.DataFrame({
+    "PC1": X_train_pca[:, 0],
+    "PC2": X_train_pca[:, 1],
+    "UMAP1": X_train_umap[:, 0],
+    "UMAP2": X_train_umap[:, 1],
+    "Perfil": df_train["perfil_cluster"],
+})
 
-df_train["cluster"] = kmeans_3.labels_
-df_test["cluster"] = kmeans_3.predict(X_test_scaled)
-df_prod["cluster"] = kmeans_3.predict(X_prod_scaled)
+fig, axes = plt.subplots(1, 2, figsize=(12.5, 5.0))
+sns.scatterplot(
+    data=grafico_clusters, x="PC1", y="PC2", hue="Perfil",
+    hue_order=ordem_perfis, palette=cores_perfis, alpha=0.42, s=16, ax=axes[0],
+)
+cent_pca = pca.transform(kmeans_3.cluster_centers_)
+axes[0].scatter(cent_pca[:, 0], cent_pca[:, 1], marker="X", s=160, color="black", label="Centróides")
+axes[0].set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0] * 100:.1f}%)")
+axes[0].set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1] * 100:.1f}%)")
+axes[0].set_title("Clusters K = 3 no Espaço Linear PCA", fontweight="bold")
 
-pca_2d = PCA(n_components=2).fit(X_train_scaled)
-X_2d = pca_2d.transform(X_train_scaled)
-cent_2d = pca_2d.transform(kmeans_3.cluster_centers_)
+sns.scatterplot(
+    data=grafico_clusters, x="UMAP1", y="UMAP2", hue="Perfil",
+    hue_order=ordem_perfis, palette=cores_perfis, alpha=0.42, s=16, ax=axes[1],
+)
+axes[1].set_title("Clusters K = 3 Projetados no UMAP", fontweight="bold")
 
-fig, ax = plt.subplots(figsize=(7, 5))
-for c in sorted(df_train["cluster"].unique()):
-    mask = df_train["cluster"].values == c
-    ax.scatter(X_2d[mask, 0], X_2d[mask, 1], s=10, alpha=0.25, label=f"Cluster {c}")
-
-ax.scatter(cent_2d[:, 0], cent_2d[:, 1], marker="X", s=180, color="black", label="Centroides")
-ax.set_xlabel(f"PC1 ({pca_2d.explained_variance_ratio_[0] * 100:.1f}%)")
-ax.set_ylabel(f"PC2 ({pca_2d.explained_variance_ratio_[1] * 100:.1f}%)")
-ax.set_title("Clusters do K-Means (K = 3) projetados em PCA 2D")
-ax.legend()
 plt.tight_layout()
 plt.show()
+```
 
-df_train.groupby("cluster").agg(
-    n=("n_turmas", "size"),
+### 7.2 Perfil estatístico (escalas originais, Z-scores e contribuição das variáveis)
+
+A estatística $F$ (`f_classif`) abaixo é usada de forma descritiva para ranquear quais variáveis mais distinguem os centróides do K-Means.
+
+```{python}
+df_z_3 = pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED)
+df_z_3["perfil_cluster"] = df_train["perfil_cluster"]
+
+f_val_3, _ = f_classif(X_train_scaled, df_train["cluster_id"])
+anova_3 = pd.DataFrame({
+    "Feature": FEATURES_SCALED,
+    "F_descritivo": f_val_3.round(1),
+}).sort_values("F_descritivo", ascending=False)
+
+print("=== Z-Scores Médios por Perfil (K = 3, Treino) ===")
+print(df_z_3.groupby("perfil_cluster", observed=False).mean().round(2).to_string())
+print("\n=== Ranking Descritivo de Separação (F-Statistic) ===")
+print(anova_3.to_string(index=False))
+
+df_train.groupby("perfil_cluster", observed=False).agg(
+    n_treino=("n_turmas", "size"),
     **{c: (c, "mean") for c in FEATURES},
 ).round(2)
 ```
 
-```{python}
-clusters_3 = kmeans_3.labels_
 
-df_z_3 = pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED)
-df_z_3["cluster"] = clusters_3
-
-z_profile_3 = df_z_3.groupby("cluster").mean().round(2)
-print("=== Z-Scores Médios por Cluster (K = 3) ===")
-display(z_profile_3)
-
-f_val_3, p_val_3 = f_classif(X_train_scaled, clusters_3)
-
-anova_3 = pd.DataFrame({
-    "Feature": FEATURES_SCALED,
-    "F-Statistic": f_val_3.round(2),
-    "p-value": p_val_3
-}).sort_values(by="F-Statistic", ascending=False)
-
-print("\n=== ANOVA (f_classif) para K = 3 ===")
-display(anova_3)
-```
-Quando avançamos para K=3, o algoritmo consegue extrair um perfil muito mais rico sob a ótica de uma coordenação acadêmica,
-dividindo o espectro de risco em duas subcategorias. O Cluster 2 mantém o perfil de alta performance e estabilidade. O Cluster 1 isola o risco crítico clássico,
-sendo o grupo com as piores notas na U1 e um histórico já ruim. No entanto, o grande diferencial do K=3 é o surgimento do Cluster 0 com um
-um perfil de risco com indicativos de recuperação Este grupo possui um histórico preocupante (risco e faltas anteriores acima da média),
-mas apresenta uma nota na U1 positiva e um `delta_u1_vs_hist` (melhora em relação ao próprio histórico) altíssimo (*Z-score* de $+1,30$).
-
-A ANOVA para K=3 mostra que, embora a nota da U1 ainda seja a principal separadora ($F=12.066$), a variável `delta_u1_vs_hist` salta para
-a segunda posição em importância ($F=5.467$). Portanto, enquanto o K=2 apenas separa "quem foi bem" de "quem foi mal na prova",
-o K=3 permite identificar quem está em perigo e quem está em perigo mas reagindo positivamente.
-
-
-### 9. Validação com resultados finais do semestre
-
-Agora, observamos o comportamento das observações de cada cluster com relação às métricas finais do semestre - excluídas do treinamento.
-
-A forma na qual avaliaremos será tomando observando as distribuições e estatísticas descritivas das colunas `taxa_risco_sem` - a consolidação da proporção
-de sucessos e fracassos nos componentes do semestre - e `media_semestral` - nota média considerando todos os componentes.
 
 ```{python}
 print("=== Validação Real: Taxa de Risco do Semestre por Cluster (K = 2) ===")
