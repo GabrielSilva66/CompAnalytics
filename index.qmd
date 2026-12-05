@@ -7,8 +7,23 @@ subtitle: "Análise longitudinal com dados abertos do SIGAA (2022–2026)"
 
 Este site reúne as análises do projeto final de Ciência de Dados sobre os cursos de graduação em Computação da UFRN: Bacharelado em Tecnologia da Informação (BTI), Ciência da Computação, Engenharia de Computação, Engenharia de Software, Inteligência Artificial e Ciência de Dados.
 
-## Etapas do trabalho
+O trabalho está estruturado em **duas frentes complementares** de prevenção acadêmica:
 
-1. **[1. Limpeza e Auditoria Inicial](quartos/01-limpeza.qmd):** diagnóstico de volume, duplicatas exatas, ausência estrutural e geração da base limpa.
-2. **[2. Análise Exploratória](quartos/02-eda.qmd):** Visualização das distribuições.
-3. **[3. Clusterização e Perfis](quartos/03-clusterizacao.qmd):** preparação da base preventiva pós-U1, `StandardScaler`, PCA, K-Means e classificador simples.
+- **Análise Micro — Risco de Reprovação em Disciplinas:** acompanha o desempenho imediato do estudante logo após a 1ª unidade (U1) para identificar perfis de risco e estimar a probabilidade de reprovação ou insucesso nas disciplinas do semestre atual.
+- **Análise Macro — Risco de Trancamento do Curso:** observa a trajetória semestral acumulada e sinais de fadiga acadêmica para prever a probabilidade de o aluno trancar ou cancelar o vínculo com o curso nos **próximos dois semestres** a partir do período avaliado.
+
+---
+
+## Frente 1 — Análise Micro (Risco nas Disciplinas)
+
+1. **[1. Limpeza e Auditoria Inicial](quartos/risco/01-limpeza.qmd):** diagnóstico de volume, tratamento de duplicatas, ausência estrutural e geração da base limpa.
+2. **[2. Análise Exploratória](quartos/risco/02-eda.qmd):** visualização das distribuições de notas, faltas e taxas de risco por curso e semestre.
+3. **[3. Clusterização e Perfis](quartos/risco/03-clusterizacao.qmd):** preparação da base preventiva pós-U1, `StandardScaler`, PCA, K-Means, classificador supervisionado e matriz de confusão.
+
+---
+
+## Frente 2 — Análise Macro (Fadiga e Trancamento do Curso)
+
+1. **[1. Limpeza Semestral](quartos/fadiga/01-limpeza.qmd):** consolidação das situações discentes e construção do alvo futuro (trancamento ou cancelamento nos próximos 2 semestres).
+2. **[2. Exploratória e Features](quartos/fadiga/02-exploratoria.qmd):** criação e análise das variáveis longitudinais de carga, desempenho acumulado e fadiga.
+3. **[3. PCA, K-Means e Classificador](quartos/fadiga/03-modelagem.qmd):** agrupamento de perfis de trajetória, treinamento do classificador de risco de trancamento e avaliação por matriz de confusão.
