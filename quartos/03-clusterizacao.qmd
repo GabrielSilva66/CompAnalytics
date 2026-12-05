@@ -1,6 +1,6 @@
 ---
-title: "4. Clusterização Preventiva e Perfis de Risco"
-subtitle: "Preparação dos dados após a 1ª unidade e padronização"
+title: "3. Clusterização Preventiva e Classificação de Risco"
+subtitle: "Pré-processamento pós-U1, PCA, UMAP, K-Means, validação temporal e classificador de risco real"
 date: today
 ---
 
@@ -8,9 +8,7 @@ Nesta etapa, buscamos agrupar os alunos de forma preventiva logo após a 1ª uni
 
 ## 1. Base e variáveis
 
-Selecionamos cinco variáveis do resumo por aluno e semestre:
-
-**TODO: ** Citar a [Etapa 2](02-eda.qmd) para dar mais coerência
+A partir da seleção fundamentada na [Etapa 2 — Análise Exploratória](02-eda.qmd), utilizamos as 5 variáveis preventivas de `resumo_aluno_semestre`:
 
 - `n_turmas`: quantidade de turmas cursadas no semestre.
 - `nota_u1_mean`: média das notas da 1ª unidade no semestre.
@@ -30,8 +28,10 @@ from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
+sns.set_theme(style="whitegrid", context="notebook")
 
-resumo = pd.read_parquet(Path("..") / "data" / "processed" / "resumo_aluno_semestre.parquet")
+ROOT = Path(".") if Path("data/processed").exists() else Path("../..")
+resumo = pd.read_parquet(ROOT / "data" / "processed" / "resumo_aluno_semestre.parquet")
 
 FEATURES = [
     "n_turmas",
@@ -74,7 +74,7 @@ plt.show()
 
 ## 3. Pré-processamento e padronização
 
-A maioria dos alunos tem poucas faltas por turma, mas uma minoria acumula valores bem altos. Essa cauda longa puxaria os grupos do K-Means para os extremos, então aplicamos `log1p(x) = ln(1 + x)` em `faltas_turma_anterior`: isso comprime os valores muito altos e mantém o `0` igual a `0`.
+A distribuição de `faltas_turma_anterior` possui cauda longa à direita, o que puxaria os centróides do K-Means para os extremos. Então aplicamos `log1p(x) = ln(1 + x)` para comprimir a assimetria preservando o `0` em `0`:
 
 ```{python}
 faltas = df_train["faltas_turma_anterior"].dropna()
@@ -93,7 +93,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-Calouros sem histórico recebem a mediana do treino em `taxa_risco_anterior` e `faltas_turma_anterior`, e `0` em `delta_u1_vs_hist` (sem variação observada). Depois da transformação `log1p`, padronizamos todas as variáveis com `StandardScaler`, ajustando os parâmetros apenas no conjunto de treino.
+Para calouros sem histórico anterior (`sem_historico_anterior == True`), imputamos `0,0` em `delta_u1_vs_hist` (sem variação observada) e a mediana calculada apenas no treino para `taxa_risco_anterior` e `faltas_turma_anterior`, seguida de `StandardScaler` ajustado somente no treino:
 
 ```{python}
 X_train = df_train[FEATURES]
