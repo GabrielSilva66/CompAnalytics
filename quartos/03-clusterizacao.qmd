@@ -241,43 +241,68 @@ As duas projeções revelam por que um modelo puramente linear ou um único cort
 - **Visão Global Linear (PCA, à esquerda):** os estudantes formam uma nuvem contínua com um gradiente claro de risco ao longo de `PC1` (baixo risco à direita e alto risco à esquerda), mas com zona intermediária sobreposta.
 - **Estrutura Local Não Linear (UMAP, à direita):** ao preservar vizinhanças locais, o UMAP evidencia que os alunos de alto risco não formam um bloco homogêneo, na medida em que aparecem concentrações distintas que reforçam a separação em múltiplos perfis pelo K-Means.
 
+## 5. Escolha do algoritmo: por que K-Means
+
+Entre os métodos DBSCAN, Hierárquico (Ward) e K-Means, este último é o mais adequado para o atual cenário, pois escala linearmente no treino (ward tem custo quadrático de armazenamento), produz centróides diretamente interpretáveis nas escalas originais e oferece `.predict()` determinístico para classificar novos alunos (`2026.1` e `2026.2`).
+
+## 6. Escolha de $K$ (`K = 3`)
+
+Testamos valores de $K$ entre `2` e `6` com `n_init = 20` sobre `X_train_scaled`, observando Inércia (Cotovelo), Silhueta e Índice de Davies-Bouldin (quanto menor, melhor a razão dispersão interna / separação entre grupos):
+
 ```{python}
-kmeans = KMeans(n_clusters=2, n_init=10, random_state=42).fit(X_train_scaled)
+metricas_k = []
+for k in range(2, 7):
+    km = KMeans(n_clusters=k, n_init=20, random_state=42).fit(X_train_scaled)
+    sil = silhouette_score(X_train_scaled, km.labels_, sample_size=4000, random_state=42)
+    db = davies_bouldin_score(X_train_scaled, km.labels_)
+    metricas_k.append({
+        "k": k,
+        "inercia": round(km.inertia_, 0),
+        "silhueta": round(sil, 3),
+        "davies_bouldin": round(db, 3),
+    })
 
-df_train["cluster"] = kmeans.labels_
-df_test["cluster"] = kmeans.predict(X_test_scaled)
-df_prod["cluster"] = kmeans.predict(X_prod_scaled)
+tabela_k = pd.DataFrame(metricas_k)
 
-pca_2d = PCA(n_components=2).fit(X_train_scaled)
-X_2d = pca_2d.transform(X_train_scaled)
-cent_2d = pca_2d.transform(kmeans.cluster_centers_)
+fig, axes = plt.subplots(1, 3, figsize=(13.5, 3.8))
+sns.lineplot(data=tabela_k, x="k", y="inercia", marker="o", linewidth=2.2, color="#2563eb", ax=axes[0])
+axes[0].set_title("Cotovelo (menor = mais compacto)", fontweight="bold")
 
-fig, ax = plt.subplots(figsize=(7, 5))
-for c in sorted(df_train["cluster"].unique()):
-    mask = df_train["cluster"].values == c
-    ax.scatter(X_2d[mask, 0], X_2d[mask, 1], s=10, alpha=0.25, label=f"Cluster {c}")
+sns.lineplot(data=tabela_k, x="k", y="silhueta", marker="o", linewidth=2.2, color="#16a34a", ax=axes[1])
+axes[1].set_title("Silhueta (maior = mais separado)", fontweight="bold")
 
-ax.scatter(cent_2d[:, 0], cent_2d[:, 1], marker="X", s=180, color="black", label="Centroides")
-ax.set_xlabel(f"PC1 ({pca_2d.explained_variance_ratio_[0] * 100:.1f}%)")
-ax.set_ylabel(f"PC2 ({pca_2d.explained_variance_ratio_[1] * 100:.1f}%)")
-ax.set_title("Clusters do K-Means (K = 2) projetados em PCA 2D")
-ax.legend()
+sns.lineplot(data=tabela_k, x="k", y="davies_bouldin", marker="o", linewidth=2.2, color="#f59e0b", ax=axes[2])
+axes[2].set_title("Davies-Bouldin (menor = melhor)", fontweight="bold")
+
 plt.tight_layout()
 plt.show()
 
-df_train.groupby("cluster").agg(
-    n=("n_turmas", "size"),
-    **{c: (c, "mean") for c in FEATURES},
-).round(2)
+tabela_k
 ```
 
-#### 7.2 Nomeando os clusters
+`K = 2` obtém a maior Silhueta (`0,339`), seguido de perto por `K = 3` (`0,315`), que atinge o menor Davies-Bouldin de toda a faixa (`1,293`) antes de uma queda acentuada da Silhueta em `K = 4` (`0,198`).
 
-Temos dois clusters definidos na etapa anterior. ELes nos dão uma classificação binária dos alunos. Esperamos que os grupos consistam na divisão entre
-alunos com fator de risco baixo e aqueles que devem ser priorizados pelas iniciativas das coordenações acadêmicas e departamentos.
+```{python}
+kmeans_2 = KMeans(n_clusters=2, n_init=20, random_state=42).fit(X_train_scaled)
+df_train["cluster_k2"] = kmeans_2.labels_
 
-Para avaliar como os perfis dos clusters diferem, podemos empregar: a análise de ANOVA, para elencar as features que mais indicam a separação entre os grupos;
-e a comparação dos *Z-scores* em cada grupo com as médias gerais da amostra, nos permitindo segmentar como cada variável difere da população em cada cluster.
+f_val_2, _ = f_classif(X_train_scaled, kmeans_2.labels_)
+perfil_k2 = df_train.groupby("cluster_k2").agg(
+    n=("n_turmas", "size"),
+    **{c: (c, "mean") for c in FEATURES},
+    risco_real_pct=("taxa_risco_sem", lambda s: s.mean() * 100),
+    media_final=("media_semestral", "mean"),
+).round(2)
+
+anova_k2 = pd.DataFrame({"Feature": FEATURES_SCALED, "F_descritivo": f_val_2.round(1)}).sort_values(
+    "F_descritivo", ascending=False
+)
+print("=== Importância relativa na separação (K = 2) ===")
+print(anova_k2.to_string(index=False))
+perfil_k2
+```
+
+Apesar de possuir a maior Silhueta, a divisão com `K = 2` fica basicamente binária e dominada pela `nota_u1_mean`. Ela separa o grupo de alto risco (`nota_u1_mean = 2,69`, risco real de `72,5%`) do grupo estável (`nota_u1_mean = 7,26`, risco real de `19,7%`), sem distinguir quem tem histórico ruim mas está reagindo positivamente na U1. Sendo assim, optamos por `K = 3`, que revela um perfil adicional de `Histórico Crítico em Recuperação` com risco real intermediário (`27,2%`) e média final de `7,1`.
 
 ```{python}
 from sklearn.feature_selection import f_classif
