@@ -10,6 +10,8 @@ Nesta etapa, buscamos agrupar os alunos de forma preventiva logo após a 1ª uni
 
 Selecionamos cinco variáveis do resumo por aluno e semestre:
 
+**TODO: ** Citar a [Etapa 2](02-eda.qmd) para dar mais coerência
+
 - `n_turmas`: quantidade de turmas cursadas no semestre.
 - `nota_u1_mean`: média das notas da 1ª unidade no semestre.
 - `delta_u1_vs_hist`: diferença entre a nota da U1 e a média acumulada dos semestres anteriores.
@@ -118,4 +120,306 @@ X_test_scaled = preprocess.transform(X_test)
 X_prod_scaled = preprocess.transform(X_prod)
 
 pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED).agg(["mean", "std"]).round(2)
+```
+
+
+## 4. Redução de dimensionalidade
+
+Como temos apenas cinco variáveis e baixa redundância entre elas, não é necessário reduzir a dimensionalidade antes do K-Means. Os dois primeiros componentes do PCA concentram apenas 69% da variância, então reduzir para 2D antes de agrupar descartaria 31% da informação (e manter 4 de 5 componentes quase não simplifica nada, além de dificultar a interpretação).
+
+```{python}
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+from sklearn.metrics import silhouette_score
+
+pca = PCA().fit(X_train_scaled)
+pd.DataFrame({
+    "componente": [f"PC{i}" for i in range(1, 6)],
+    "variancia": pca.explained_variance_ratio_.round(3),
+    "acumulada": np.cumsum(pca.explained_variance_ratio_).round(3),
+})
+```
+
+## 5. Escolha do algoritmo: por que K-Means
+
+Entre os métodos clássicos de agrupamento, o K-Means é o mais adequado para este cenário em comparação com DBSCAN e clusterização hierárquica (Ward):
+
+- **DBSCAN:** procura ilhas densas separadas por vazios, mas notas, faltas e histórico formam uma nuvem contínua. Na prática, ele tenderia a juntar quase todos os pontos em um único grupo ou separar os dados em vários subgrupos com muito ruído descartado.
+- **Hierárquica (Ward):** exigiria calcular uma matriz de distâncias que escala mal em memória para cerca de 14 mil registros ($O(n^2)$).
+- **K-Means:** roda rápido em toda a base de treino, gera centroides fáceis de interpretar nas variáveis originais e permite usar `.predict()` diretamente para classificar alunos de semestres novos sem precisar reajustar o modelo.
+
+## 6. Escolha de K e ajuste do K-Means
+
+Testamos valores de K entre 2 e 6 sobre `X_train_scaled`, observando a inércia (método do cotovelo) e o coeficiente de Silhueta.
+
+```{python}
+ks = range(2, 7)
+inercias, silhuetas = [], []
+
+for k in ks:
+    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X_train_scaled)
+    inercias.append(km.inertia_)
+    silhuetas.append(silhouette_score(X_train_scaled, km.labels_, sample_size=3000, random_state=42))
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+axes[0].plot(ks, inercias, marker="o")
+axes[0].set_title("Inércia por número de grupos (Cotovelo)")
+axes[0].set_xlabel("K")
+axes[0].set_ylabel("Inércia")
+
+axes[1].plot(ks, silhuetas, marker="o")
+axes[1].set_title("Silhueta por número de grupos")
+axes[1].set_xlabel("K")
+axes[1].set_ylabel("Silhueta")
+
+plt.tight_layout()
+plt.show()
+```
+
+O valor `K = 2` atinge a maior Silhueta (cerca de 0,34, com `K = 3` próximo em 0,32 antes de uma queda clara a partir de `K = 4`)
+e separa os alunos diretamente em dois perfis. Ajustamos o K-Means com `K = 2` apenas no treino e aplicamos `.predict()` nos conjuntos de teste e de 2026.2.
+
+## 7. Com `K = 2`
+
+#### 7.1 Plot do grupo
+
+```{python}
+kmeans = KMeans(n_clusters=2, n_init=10, random_state=42).fit(X_train_scaled)
+
+df_train["cluster"] = kmeans.labels_
+df_test["cluster"] = kmeans.predict(X_test_scaled)
+df_prod["cluster"] = kmeans.predict(X_prod_scaled)
+
+pca_2d = PCA(n_components=2).fit(X_train_scaled)
+X_2d = pca_2d.transform(X_train_scaled)
+cent_2d = pca_2d.transform(kmeans.cluster_centers_)
+
+fig, ax = plt.subplots(figsize=(7, 5))
+for c in sorted(df_train["cluster"].unique()):
+    mask = df_train["cluster"].values == c
+    ax.scatter(X_2d[mask, 0], X_2d[mask, 1], s=10, alpha=0.25, label=f"Cluster {c}")
+
+ax.scatter(cent_2d[:, 0], cent_2d[:, 1], marker="X", s=180, color="black", label="Centroides")
+ax.set_xlabel(f"PC1 ({pca_2d.explained_variance_ratio_[0] * 100:.1f}%)")
+ax.set_ylabel(f"PC2 ({pca_2d.explained_variance_ratio_[1] * 100:.1f}%)")
+ax.set_title("Clusters do K-Means (K = 2) projetados em PCA 2D")
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+df_train.groupby("cluster").agg(
+    n=("n_turmas", "size"),
+    **{c: (c, "mean") for c in FEATURES},
+).round(2)
+```
+
+#### 7.2 Nomeando os clusters
+
+Temos dois clusters definidos na etapa anterior. ELes nos dão uma classificação binária dos alunos. Esperamos que os grupos consistam na divisão entre
+alunos com fator de risco baixo e aqueles que devem ser priorizados pelas iniciativas das coordenações acadêmicas e departamentos.
+
+Para avaliar como os perfis dos clusters diferem, podemos empregar: a análise de ANOVA, para elencar as features que mais indicam a separação entre os grupos;
+e a comparação dos *Z-scores* em cada grupo com as médias gerais da amostra, nos permitindo segmentar como cada variável difere da população em cada cluster.
+
+```{python}
+from sklearn.feature_selection import f_classif
+
+clusters_2 = kmeans.labels_
+
+df_z_2 = pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED)
+df_z_2["cluster"] = clusters_2  # NOTE: Usa o kmeans de 2 grupos
+
+z_profile_2 = df_z_2.groupby("cluster").mean().round(2)
+print("=== Z-Scores Médios por Cluster (K = 2) ===")
+display(z_profile_2)
+
+f_val_2, p_val_2 = f_classif(X_train_scaled, clusters_2)
+
+anova_2 = pd.DataFrame({
+    "Feature": FEATURES_SCALED,
+    "F-Statistic": f_val_2.round(2),
+    "p-value": p_val_2
+}).sort_values(by="F-Statistic", ascending=False)
+
+print("\n=== ANOVA (f_classif) para K = 2 ===")
+display(anova_2)
+```
+Com `K=2`, os resultados revelam uma divisão quase linear entre os alunos. O Cluster 0 (composto por cerca de $3.680$ alunos) representa o grupo de alto risco:
+**alunos com nota média na U1 muito baixa** ($2,69$), **histórico de alto risco** ($0,59$), **alto índice de faltas** ($13,59$) e que,
+possivelmente pelas dificuldades passadas, **matricularam-se em menos turmas** ($3,23$). Em contrapartida, o Cluster 1 (com $10.291$ alunos)
+representa o grupo de baixo risco/estável: alunos com boas notas na U1 ($7,26$), baixo histórico de risco ($0,19$), poucas faltas ($5,45$) e
+maior carga de disciplinas (5,14).
+
+A ANOVA para `K=2` mostra que a separação é dominada pela nota_u1_mean (F-Statistic de $20.070$), o que pode indicar que esta divisão binária basicamente
+replica o desempenho imediato na primeira prova, sem capturar nuances comportamentais mais profundas.
+
+### 8. Com `K = 3`
+
+Apesar dos bons valores de silhueta e inércia com `K = 2`, devemos ponderar se a separação entre dois grupos
+
+Há a possibilidade de `K = 3` proporcionar um agrupamento mais valioso para o negócio. Veremos a estrutura dos grupos no plano das duas primeiras PCs.
+
+```{python}
+kmeans_3 = KMeans(n_clusters=3, n_init=10, random_state=42).fit(X_train_scaled)
+
+df_train["cluster"] = kmeans_3.labels_
+df_test["cluster"] = kmeans_3.predict(X_test_scaled)
+df_prod["cluster"] = kmeans_3.predict(X_prod_scaled)
+
+pca_2d = PCA(n_components=2).fit(X_train_scaled)
+X_2d = pca_2d.transform(X_train_scaled)
+cent_2d = pca_2d.transform(kmeans_3.cluster_centers_)
+
+fig, ax = plt.subplots(figsize=(7, 5))
+for c in sorted(df_train["cluster"].unique()):
+    mask = df_train["cluster"].values == c
+    ax.scatter(X_2d[mask, 0], X_2d[mask, 1], s=10, alpha=0.25, label=f"Cluster {c}")
+
+ax.scatter(cent_2d[:, 0], cent_2d[:, 1], marker="X", s=180, color="black", label="Centroides")
+ax.set_xlabel(f"PC1 ({pca_2d.explained_variance_ratio_[0] * 100:.1f}%)")
+ax.set_ylabel(f"PC2 ({pca_2d.explained_variance_ratio_[1] * 100:.1f}%)")
+ax.set_title("Clusters do K-Means (K = 3) projetados em PCA 2D")
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+df_train.groupby("cluster").agg(
+    n=("n_turmas", "size"),
+    **{c: (c, "mean") for c in FEATURES},
+).round(2)
+```
+
+```{python}
+clusters_3 = kmeans_3.labels_
+
+df_z_3 = pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED)
+df_z_3["cluster"] = clusters_3
+
+z_profile_3 = df_z_3.groupby("cluster").mean().round(2)
+print("=== Z-Scores Médios por Cluster (K = 3) ===")
+display(z_profile_3)
+
+f_val_3, p_val_3 = f_classif(X_train_scaled, clusters_3)
+
+anova_3 = pd.DataFrame({
+    "Feature": FEATURES_SCALED,
+    "F-Statistic": f_val_3.round(2),
+    "p-value": p_val_3
+}).sort_values(by="F-Statistic", ascending=False)
+
+print("\n=== ANOVA (f_classif) para K = 3 ===")
+display(anova_3)
+```
+Quando avançamos para K=3, o algoritmo consegue extrair um perfil muito mais rico sob a ótica de uma coordenação acadêmica,
+dividindo o espectro de risco em duas subcategorias. O Cluster 2 mantém o perfil de alta performance e estabilidade. O Cluster 1 isola o risco crítico clássico,
+sendo o grupo com as piores notas na U1 e um histórico já ruim. No entanto, o grande diferencial do K=3 é o surgimento do Cluster 0 com um
+um perfil de risco com indicativos de recuperação Este grupo possui um histórico preocupante (risco e faltas anteriores acima da média),
+mas apresenta uma nota na U1 positiva e um `delta_u1_vs_hist` (melhora em relação ao próprio histórico) altíssimo (*Z-score* de $+1,30$).
+
+A ANOVA para K=3 mostra que, embora a nota da U1 ainda seja a principal separadora ($F=12.066$), a variável `delta_u1_vs_hist` salta para
+a segunda posição em importância ($F=5.467$). Portanto, enquanto o K=2 apenas separa "quem foi bem" de "quem foi mal na prova",
+o K=3 permite identificar quem está em perigo e quem está em perigo mas reagindo positivamente.
+
+
+### 9. Validação com resultados finais do semestre
+
+Agora, observamos o comportamento das observações de cada cluster com relação às métricas finais do semestre - excluídas do treinamento.
+
+A forma na qual avaliaremos será tomando observando as distribuições e estatísticas descritivas das colunas `taxa_risco_sem` - a consolidação da proporção
+de sucessos e fracassos nos componentes do semestre - e `media_semestral` - nota média considerando todos os componentes.
+
+```{python}
+print("=== Validação Real: Taxa de Risco do Semestre por Cluster (K = 2) ===")
+df_train["cluster_k2"] = clusters_2
+
+val_k2 = df_train.groupby("cluster_k2").agg(
+    qtd_alunos=("id_discente", "count"),
+    taxa_risco_real_media=("taxa_risco_sem", "mean"),
+    nota_final_media=("media_semestral", "mean")
+).round(3)
+
+display(val_k2)
+
+print("\n=== Validação Real: Taxa de Risco do Semestre por Cluster (K = 3) ===")
+df_train["cluster_k3"] = clusters_3
+
+val_k3 = df_train.groupby("cluster_k3").agg(
+    qtd_alunos=("id_discente", "count"),
+    taxa_risco_real_media=("taxa_risco_sem", "mean"),
+    nota_final_media=("media_semestral", "mean")
+).round(3)
+
+display(val_k3)
+```
+
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+sns.kdeplot(data=df_train, x="taxa_risco_sem", hue="cluster_k2", fill=True, common_norm=False, palette="tab10", alpha=0.4, ax=axes[0])
+axes[0].set_title("Distribuição da Taxa de Risco do Semestre (K = 2)")
+axes[0].set_xlabel("Taxa de Risco Semestral")
+axes[0].set_ylabel("Densidade")
+
+sns.kdeplot(data=df_train, x="media_semestral", hue="cluster_k2", fill=True, common_norm=False, palette="tab10", alpha=0.4, ax=axes[1])
+axes[1].set_title("Distribuição da Média Semestral (K = 2)")
+axes[1].set_xlabel("Média Semestral")
+axes[1].set_ylabel("Densidade")
+
+colors = sns.color_palette("tab10", 2)
+for cluster_id in sorted(df_train["cluster_k2"].unique()):
+    subset = df_train[df_train["cluster_k2"] == cluster_id]
+    color = colors[cluster_id]
+
+    mean_risco = subset["taxa_risco_sem"].mean()
+    med_risco = subset["taxa_risco_sem"].median()
+    axes[0].axvline(mean_risco, color=color, linestyle="--", linewidth=1.5, label=f"Média C{cluster_id}: {mean_risco:.2f}")
+    axes[0].axvline(med_risco, color=color, linestyle=":", linewidth=2, label=f"Mediana C{cluster_id}: {med_risco:.2f}")
+
+    mean_nota = subset["media_semestral"].mean()
+    med_nota = subset["media_semestral"].median()
+    axes[1].axvline(mean_nota, color=color, linestyle="--", linewidth=1.5, label=f"Média C{cluster_id}: {mean_nota:.2f}")
+    axes[1].axvline(med_nota, color=color, linestyle=":", linewidth=2, label=f"Mediana C{cluster_id}: {med_nota:.2f}")
+
+axes[0].legend(title="Legenda", bbox_to_anchor=(1.05, 1), loc='upper left')
+axes[1].legend(title="Legenda", bbox_to_anchor=(1.05, 1), loc='upper left')
+
+plt.tight_layout()
+plt.show()
+```
+
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+sns.kdeplot(data=df_train, x="taxa_risco_sem", hue="cluster_k3", fill=True, common_norm=False, palette="Set1", alpha=0.3, ax=axes[0])
+axes[0].set_title("Distribuição da Taxa de Risco do Semestre (K = 3)")
+axes[0].set_xlabel("Taxa de Risco Semestral")
+axes[0].set_ylabel("Densidade")
+
+sns.kdeplot(data=df_train, x="media_semestral", hue="cluster_k3", fill=True, common_norm=False, palette="Set1", alpha=0.3, ax=axes[1])
+axes[1].set_title("Distribuição da Média Semestral (K = 3)")
+axes[1].set_xlabel("Média Semestral")
+axes[1].set_ylabel("Densidade")
+
+colors_k3 = sns.color_palette("Set1", 3)
+for cluster_id in sorted(df_train["cluster_k3"].unique()):
+    subset = df_train[df_train["cluster_k3"] == cluster_id]
+    color = colors_k3[cluster_id]
+
+    mean_risco = subset["taxa_risco_sem"].mean()
+    med_risco = subset["taxa_risco_sem"].median()
+    axes[0].axvline(mean_risco, color=color, linestyle="--", linewidth=1.5, label=f"Média C{cluster_id}: {mean_risco:.2f}")
+    axes[0].axvline(med_risco, color=color, linestyle=":", linewidth=2, label=f"Mediana C{cluster_id}: {med_risco:.2f}")
+
+    mean_nota = subset["media_semestral"].mean()
+    med_nota = subset["media_semestral"].median()
+    axes[1].axvline(mean_nota, color=color, linestyle="--", linewidth=1.5, label=f"Média C{cluster_id}: {mean_nota:.2f}")
+    axes[1].axvline(med_nota, color=color, linestyle=":", linewidth=2, label=f"Mediana C{cluster_id}: {med_nota:.2f}")
+
+axes[0].legend(title="Legenda", bbox_to_anchor=(1.05, 1), loc='upper left')
+axes[1].legend(title="Legenda", bbox_to_anchor=(1.05, 1), loc='upper left')
+
+plt.tight_layout()
+plt.show()
 ```
