@@ -73,8 +73,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-8ea72dc5fed832574809a9c94082fbbb.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-f64514720258df13c3d06e561f302f0f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-46ebb8e0b7352a860548b3baf97698af.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0ab32d5e51ba5e52c851a835cdbff84c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-cab39df463d9ad4e273c70ffb2220280.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -106,6 +106,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles.css">
 </head>
@@ -224,6 +253,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#base-e-variáveis" id="toc-base-e-variáveis" class="nav-link active" data-scroll-target="#base-e-variáveis">1. Base e variáveis</a></li>
   <li><a href="#correlação" id="toc-correlação" class="nav-link" data-scroll-target="#correlação">2. Correlação</a></li>
   <li><a href="#pré-processamento-e-padronização" id="toc-pré-processamento-e-padronização" class="nav-link" data-scroll-target="#pré-processamento-e-padronização">3. Pré-processamento e padronização</a></li>
+  <li><a href="#redução-de-dimensionalidade" id="toc-redução-de-dimensionalidade" class="nav-link" data-scroll-target="#redução-de-dimensionalidade">4. Redução de dimensionalidade</a></li>
+  <li><a href="#escolha-do-algoritmo-por-que-k-means" id="toc-escolha-do-algoritmo-por-que-k-means" class="nav-link" data-scroll-target="#escolha-do-algoritmo-por-que-k-means">5. Escolha do algoritmo: por que K-Means</a></li>
+  <li><a href="#escolha-de-k-e-ajuste-do-k-means" id="toc-escolha-de-k-e-ajuste-do-k-means" class="nav-link" data-scroll-target="#escolha-de-k-e-ajuste-do-k-means">6. Escolha de K e ajuste do K-Means</a></li>
+  <li><a href="#com-k-2" id="toc-com-k-2" class="nav-link" data-scroll-target="#com-k-2">7. Com <code>K = 2</code></a>
+  <ul class="collapse">
+  <li><a href="#com-k-3" id="toc-com-k-3" class="nav-link" data-scroll-target="#com-k-3">8. Com <code>K = 3</code></a></li>
+  <li><a href="#validação-com-resultados-finais-do-semestre" id="toc-validação-com-resultados-finais-do-semestre" class="nav-link" data-scroll-target="#validação-com-resultados-finais-do-semestre">9. Validação com resultados finais do semestre</a></li>
+  </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/GabrielSilva66/CompAnalytics/blob/main/quartos/03-clusterizacao.qmd" class="toc-action"><i class="bi bi-github"></i>Ver o código fonte</a></li><li><a href="https://github.com/GabrielSilva66/CompAnalytics/issues/new" class="toc-action"><i class="bi empty"></i>Criar uma issue</a></li></ul></div></nav>
     </div>
@@ -260,6 +297,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="base-e-variáveis" class="level2">
 <h2 class="anchored" data-anchor-id="base-e-variáveis">1. Base e variáveis</h2>
 <p>Selecionamos cinco variáveis do resumo por aluno e semestre:</p>
+<p><strong>TODO: </strong> Citar a <a href="../quartos/02-eda.html">Etapa 2</a> para dar mais coerência</p>
 <ul>
 <li><code>n_turmas</code>: quantidade de turmas cursadas no semestre.</li>
 <li><code>nota_u1_mean</code>: média das notas da 1ª unidade no semestre.</li>
@@ -268,7 +306,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>faltas_turma_anterior</code>: média de faltas por disciplina nos semestres anteriores.</li>
 </ul>
 <p>Colunas do fim do semestre (como <code>media_semestral</code>, <code>taxa_risco_sem</code> e <code>total_faltas_sem</code>) ficam de fora para evitar vazamento de dados futuros, e alunos sem nenhuma nota de U1 também saem do K-Means porque, em semestres já fechados, quase todos abandonaram todas as matérias.</p>
-<div id="ccf05736" class="cell" data-execution_count="1">
+<div id="545b4251" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -310,7 +348,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="correlação" class="level2">
 <h2 class="anchored" data-anchor-id="correlação">2. Correlação</h2>
 <p>Checamos a correlação entre as cinco variáveis no treino (já com <code>log1p</code> nas faltas anteriores) para garantir que não há redundância forte entre elas.</p>
-<div id="7a3b010b" class="cell" data-execution_count="2">
+<div id="da6dfdd8" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>corr_df <span class="op">=</span> df_train[FEATURES].copy()</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>corr_df[<span class="st">"faltas_turma_anterior"</span>] <span class="op">=</span> np.log1p(corr_df[<span class="st">"faltas_turma_anterior"</span>])</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>corr_df <span class="op">=</span> corr_df.rename(columns<span class="op">=</span>{<span class="st">"faltas_turma_anterior"</span>: <span class="st">"log1p_faltas_turma_ant"</span>})</span>
@@ -332,7 +370,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="pré-processamento-e-padronização" class="level2">
 <h2 class="anchored" data-anchor-id="pré-processamento-e-padronização">3. Pré-processamento e padronização</h2>
 <p>A maioria dos alunos tem poucas faltas por turma, mas uma minoria acumula valores bem altos. Essa cauda longa puxaria os grupos do K-Means para os extremos, então aplicamos <code>log1p(x) = ln(1 + x)</code> em <code>faltas_turma_anterior</code>: isso comprime os valores muito altos e mantém o <code>0</code> igual a <code>0</code>.</p>
-<div id="1bb831ce" class="cell" data-execution_count="3">
+<div id="af0d5b44" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>faltas <span class="op">=</span> df_train[<span class="st">"faltas_turma_anterior"</span>].dropna()</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>faltas_log <span class="op">=</span> np.log1p(faltas)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -356,7 +394,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Calouros sem histórico recebem a mediana do treino em <code>taxa_risco_anterior</code> e <code>faltas_turma_anterior</code>, e <code>0</code> em <code>delta_u1_vs_hist</code> (sem variação observada). Depois da transformação <code>log1p</code>, padronizamos todas as variáveis com <code>StandardScaler</code>, ajustando os parâmetros apenas no conjunto de treino.</p>
-<div id="412817b0" class="cell" data-execution_count="4">
+<div id="1c2e9b6b" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>X_train <span class="op">=</span> df_train[FEATURES]</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>X_test <span class="op">=</span> df_test[FEATURES]</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>X_prod <span class="op">=</span> df_prod[FEATURES]</span>
@@ -419,8 +457,767 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
+</section>
+<section id="redução-de-dimensionalidade" class="level2">
+<h2 class="anchored" data-anchor-id="redução-de-dimensionalidade">4. Redução de dimensionalidade</h2>
+<p>Como temos apenas cinco variáveis e baixa redundância entre elas, não é necessário reduzir a dimensionalidade antes do K-Means. Os dois primeiros componentes do PCA concentram apenas 69% da variância, então reduzir para 2D antes de agrupar descartaria 31% da informação (e manter 4 de 5 componentes quase não simplifica nada, além de dificultar a interpretação).</p>
+<div id="cbd4a31e" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> silhouette_score</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>pca <span class="op">=</span> PCA().fit(X_train_scaled)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"componente"</span>: [<span class="ss">f"PC</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">6</span>)],</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"variancia"</span>: pca.explained_variance_ratio_.<span class="bu">round</span>(<span class="dv">3</span>),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"acumulada"</span>: np.cumsum(pca.explained_variance_ratio_).<span class="bu">round</span>(<span class="dv">3</span>),</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>})</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div>
 
 
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">componente</th>
+<th data-quarto-table-cell-role="th">variancia</th>
+<th data-quarto-table-cell-role="th">acumulada</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>PC1</td>
+<td>0.414</td>
+<td>0.414</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>PC2</td>
+<td>0.276</td>
+<td>0.690</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2</td>
+<td>PC3</td>
+<td>0.162</td>
+<td>0.853</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">3</td>
+<td>PC4</td>
+<td>0.107</td>
+<td>0.960</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">4</td>
+<td>PC5</td>
+<td>0.040</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="escolha-do-algoritmo-por-que-k-means" class="level2">
+<h2 class="anchored" data-anchor-id="escolha-do-algoritmo-por-que-k-means">5. Escolha do algoritmo: por que K-Means</h2>
+<p>Entre os métodos clássicos de agrupamento, o K-Means é o mais adequado para este cenário em comparação com DBSCAN e clusterização hierárquica (Ward):</p>
+<ul>
+<li><strong>DBSCAN:</strong> procura ilhas densas separadas por vazios, mas notas, faltas e histórico formam uma nuvem contínua. Na prática, ele tenderia a juntar quase todos os pontos em um único grupo ou separar os dados em vários subgrupos com muito ruído descartado.</li>
+<li><strong>Hierárquica (Ward):</strong> exigiria calcular uma matriz de distâncias que escala mal em memória para cerca de 14 mil registros (<span class="math inline">\(O(n^2)\)</span>).</li>
+<li><strong>K-Means:</strong> roda rápido em toda a base de treino, gera centroides fáceis de interpretar nas variáveis originais e permite usar <code>.predict()</code> diretamente para classificar alunos de semestres novos sem precisar reajustar o modelo.</li>
+</ul>
+</section>
+<section id="escolha-de-k-e-ajuste-do-k-means" class="level2">
+<h2 class="anchored" data-anchor-id="escolha-de-k-e-ajuste-do-k-means">6. Escolha de K e ajuste do K-Means</h2>
+<p>Testamos valores de K entre 2 e 6 sobre <code>X_train_scaled</code>, observando a inércia (método do cotovelo) e o coeficiente de Silhueta.</p>
+<div id="a4f24c04" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>ks <span class="op">=</span> <span class="bu">range</span>(<span class="dv">2</span>, <span class="dv">7</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>inercias, silhuetas <span class="op">=</span> [], []</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> ks:</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    km <span class="op">=</span> KMeans(n_clusters<span class="op">=</span>k, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">42</span>).fit(X_train_scaled)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    inercias.append(km.inertia_)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    silhuetas.append(silhouette_score(X_train_scaled, km.labels_, sample_size<span class="op">=</span><span class="dv">3000</span>, random_state<span class="op">=</span><span class="dv">42</span>))</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">3.8</span>))</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(ks, inercias, marker<span class="op">=</span><span class="st">"o"</span>)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">"Inércia por número de grupos (Cotovelo)"</span>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_xlabel(<span class="st">"K"</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"Inércia"</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].plot(ks, silhuetas, marker<span class="op">=</span><span class="st">"o"</span>)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_title(<span class="st">"Silhueta por número de grupos"</span>)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_xlabel(<span class="st">"K"</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_ylabel(<span class="st">"Silhueta"</span>)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-clusterizacao_files/figure-html/cell-7-output-1.png" width="954" height="355" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>O valor <code>K = 2</code> atinge a maior Silhueta (cerca de 0,34, com <code>K = 3</code> próximo em 0,32 antes de uma queda clara a partir de <code>K = 4</code>) e separa os alunos diretamente em dois perfis. Ajustamos o K-Means com <code>K = 2</code> apenas no treino e aplicamos <code>.predict()</code> nos conjuntos de teste e de 2026.2.</p>
+</section>
+<section id="com-k-2" class="level2">
+<h2 class="anchored" data-anchor-id="com-k-2">7. Com <code>K = 2</code></h2>
+<section id="plot-do-grupo" class="level4">
+<h4 class="anchored" data-anchor-id="plot-do-grupo">7.1 Plot do grupo</h4>
+<div id="f327b150" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>kmeans <span class="op">=</span> KMeans(n_clusters<span class="op">=</span><span class="dv">2</span>, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">42</span>).fit(X_train_scaled)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>df_train[<span class="st">"cluster"</span>] <span class="op">=</span> kmeans.labels_</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>df_test[<span class="st">"cluster"</span>] <span class="op">=</span> kmeans.predict(X_test_scaled)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>df_prod[<span class="st">"cluster"</span>] <span class="op">=</span> kmeans.predict(X_prod_scaled)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>pca_2d <span class="op">=</span> PCA(n_components<span class="op">=</span><span class="dv">2</span>).fit(X_train_scaled)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>X_2d <span class="op">=</span> pca_2d.transform(X_train_scaled)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>cent_2d <span class="op">=</span> pca_2d.transform(kmeans.cluster_centers_)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">5</span>))</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> <span class="bu">sorted</span>(df_train[<span class="st">"cluster"</span>].unique()):</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    mask <span class="op">=</span> df_train[<span class="st">"cluster"</span>].values <span class="op">==</span> c</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    ax.scatter(X_2d[mask, <span class="dv">0</span>], X_2d[mask, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">10</span>, alpha<span class="op">=</span><span class="fl">0.25</span>, label<span class="op">=</span><span class="ss">f"Cluster </span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>ax.scatter(cent_2d[:, <span class="dv">0</span>], cent_2d[:, <span class="dv">1</span>], marker<span class="op">=</span><span class="st">"X"</span>, s<span class="op">=</span><span class="dv">180</span>, color<span class="op">=</span><span class="st">"black"</span>, label<span class="op">=</span><span class="st">"Centroides"</span>)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="ss">f"PC1 (</span><span class="sc">{</span>pca_2d<span class="sc">.</span>explained_variance_ratio_[<span class="dv">0</span>] <span class="op">*</span> <span class="dv">100</span><span class="sc">:.1f}</span><span class="ss">%)"</span>)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="ss">f"PC2 (</span><span class="sc">{</span>pca_2d<span class="sc">.</span>explained_variance_ratio_[<span class="dv">1</span>] <span class="op">*</span> <span class="dv">100</span><span class="sc">:.1f}</span><span class="ss">%)"</span>)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Clusters do K-Means (K = 2) projetados em PCA 2D"</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>df_train.groupby(<span class="st">"cluster"</span>).agg(</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    n<span class="op">=</span>(<span class="st">"n_turmas"</span>, <span class="st">"size"</span>),</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">**</span>{c: (c, <span class="st">"mean"</span>) <span class="cf">for</span> c <span class="kw">in</span> FEATURES},</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>).<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-clusterizacao_files/figure-html/cell-8-output-1.png" width="663" height="470" class="figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n</th>
+<th data-quarto-table-cell-role="th">n_turmas</th>
+<th data-quarto-table-cell-role="th">nota_u1_mean</th>
+<th data-quarto-table-cell-role="th">delta_u1_vs_hist</th>
+<th data-quarto-table-cell-role="th">taxa_risco_anterior</th>
+<th data-quarto-table-cell-role="th">faltas_turma_anterior</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">cluster</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>3680</td>
+<td>3.23</td>
+<td>2.69</td>
+<td>-1.32</td>
+<td>0.59</td>
+<td>13.59</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>10291</td>
+<td>5.14</td>
+<td>7.26</td>
+<td>0.45</td>
+<td>0.19</td>
+<td>5.45</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="nomeando-os-clusters" class="level4">
+<h4 class="anchored" data-anchor-id="nomeando-os-clusters">7.2 Nomeando os clusters</h4>
+<p>Temos dois clusters definidos na etapa anterior. ELes nos dão uma classificação binária dos alunos. Esperamos que os grupos consistam na divisão entre alunos com fator de risco baixo e aqueles que devem ser priorizados pelas iniciativas das coordenações acadêmicas e departamentos.</p>
+<p>Para avaliar como os perfis dos clusters diferem, podemos empregar: a análise de ANOVA, para elencar as features que mais indicam a separação entre os grupos; e a comparação dos <em>Z-scores</em> em cada grupo com as médias gerais da amostra, nos permitindo segmentar como cada variável difere da população em cada cluster.</p>
+<div id="ac2523a0" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.feature_selection <span class="im">import</span> f_classif</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>clusters_2 <span class="op">=</span> kmeans.labels_</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>df_z_2 <span class="op">=</span> pd.DataFrame(X_train_scaled, columns<span class="op">=</span>FEATURES_SCALED)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>df_z_2[<span class="st">"cluster"</span>] <span class="op">=</span> clusters_2  <span class="co"># </span><span class="al">NOTE</span><span class="co">: Usa o kmeans de 2 grupos</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>z_profile_2 <span class="op">=</span> df_z_2.groupby(<span class="st">"cluster"</span>).mean().<span class="bu">round</span>(<span class="dv">2</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"=== Z-Scores Médios por Cluster (K = 2) ==="</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>display(z_profile_2)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>f_val_2, p_val_2 <span class="op">=</span> f_classif(X_train_scaled, clusters_2)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>anova_2 <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Feature"</span>: FEATURES_SCALED,</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"F-Statistic"</span>: f_val_2.<span class="bu">round</span>(<span class="dv">2</span>),</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"p-value"</span>: p_val_2</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>}).sort_values(by<span class="op">=</span><span class="st">"F-Statistic"</span>, ascending<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">=== ANOVA (f_classif) para K = 2 ==="</span>)</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>display(anova_2)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>=== Z-Scores Médios por Cluster (K = 2) ===</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n_turmas</th>
+<th data-quarto-table-cell-role="th">nota_u1_mean</th>
+<th data-quarto-table-cell-role="th">delta_u1_vs_hist</th>
+<th data-quarto-table-cell-role="th">taxa_risco_anterior</th>
+<th data-quarto-table-cell-role="th">log1p_faltas_turma_ant</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">cluster</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>-0.74</td>
+<td>-1.28</td>
+<td>-0.54</td>
+<td>0.96</td>
+<td>0.62</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>0.27</td>
+<td>0.46</td>
+<td>0.19</td>
+<td>-0.34</td>
+<td>-0.22</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+=== ANOVA (f_classif) para K = 2 ===</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Feature</th>
+<th data-quarto-table-cell-role="th">F-Statistic</th>
+<th data-quarto-table-cell-role="th">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">1</td>
+<td>nota_u1_mean</td>
+<td>20070.84</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">3</td>
+<td>taxa_risco_anterior</td>
+<td>6766.34</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>n_turmas</td>
+<td>3456.22</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">4</td>
+<td>log1p_faltas_turma_ant</td>
+<td>2212.13</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2</td>
+<td>delta_u1_vs_hist</td>
+<td>1640.49</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Com <code>K=2</code>, os resultados revelam uma divisão quase linear entre os alunos. O Cluster 0 (composto por cerca de <span class="math inline">\(3.680\)</span> alunos) representa o grupo de alto risco: <strong>alunos com nota média na U1 muito baixa</strong> (<span class="math inline">\(2,69\)</span>), <strong>histórico de alto risco</strong> (<span class="math inline">\(0,59\)</span>), <strong>alto índice de faltas</strong> (<span class="math inline">\(13,59\)</span>) e que, possivelmente pelas dificuldades passadas, <strong>matricularam-se em menos turmas</strong> (<span class="math inline">\(3,23\)</span>). Em contrapartida, o Cluster 1 (com <span class="math inline">\(10.291\)</span> alunos) representa o grupo de baixo risco/estável: alunos com boas notas na U1 (<span class="math inline">\(7,26\)</span>), baixo histórico de risco (<span class="math inline">\(0,19\)</span>), poucas faltas (<span class="math inline">\(5,45\)</span>) e maior carga de disciplinas (5,14).</p>
+<p>A ANOVA para <code>K=2</code> mostra que a separação é dominada pela nota_u1_mean (F-Statistic de <span class="math inline">\(20.070\)</span>), o que pode indicar que esta divisão binária basicamente replica o desempenho imediato na primeira prova, sem capturar nuances comportamentais mais profundas.</p>
+</section>
+<section id="com-k-3" class="level3">
+<h3 class="anchored" data-anchor-id="com-k-3">8. Com <code>K = 3</code></h3>
+<p>Apesar dos bons valores de silhueta e inércia com <code>K = 2</code>, devemos ponderar se a separação entre dois grupos</p>
+<p>Há a possibilidade de <code>K = 3</code> proporcionar um agrupamento mais valioso para o negócio. Veremos a estrutura dos grupos no plano das duas primeiras PCs.</p>
+<div id="a95d9c99" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>kmeans_3 <span class="op">=</span> KMeans(n_clusters<span class="op">=</span><span class="dv">3</span>, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">42</span>).fit(X_train_scaled)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>df_train[<span class="st">"cluster"</span>] <span class="op">=</span> kmeans_3.labels_</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>df_test[<span class="st">"cluster"</span>] <span class="op">=</span> kmeans_3.predict(X_test_scaled)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>df_prod[<span class="st">"cluster"</span>] <span class="op">=</span> kmeans_3.predict(X_prod_scaled)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>pca_2d <span class="op">=</span> PCA(n_components<span class="op">=</span><span class="dv">2</span>).fit(X_train_scaled)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>X_2d <span class="op">=</span> pca_2d.transform(X_train_scaled)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>cent_2d <span class="op">=</span> pca_2d.transform(kmeans_3.cluster_centers_)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">5</span>))</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> <span class="bu">sorted</span>(df_train[<span class="st">"cluster"</span>].unique()):</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    mask <span class="op">=</span> df_train[<span class="st">"cluster"</span>].values <span class="op">==</span> c</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    ax.scatter(X_2d[mask, <span class="dv">0</span>], X_2d[mask, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">10</span>, alpha<span class="op">=</span><span class="fl">0.25</span>, label<span class="op">=</span><span class="ss">f"Cluster </span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>ax.scatter(cent_2d[:, <span class="dv">0</span>], cent_2d[:, <span class="dv">1</span>], marker<span class="op">=</span><span class="st">"X"</span>, s<span class="op">=</span><span class="dv">180</span>, color<span class="op">=</span><span class="st">"black"</span>, label<span class="op">=</span><span class="st">"Centroides"</span>)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="ss">f"PC1 (</span><span class="sc">{</span>pca_2d<span class="sc">.</span>explained_variance_ratio_[<span class="dv">0</span>] <span class="op">*</span> <span class="dv">100</span><span class="sc">:.1f}</span><span class="ss">%)"</span>)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="ss">f"PC2 (</span><span class="sc">{</span>pca_2d<span class="sc">.</span>explained_variance_ratio_[<span class="dv">1</span>] <span class="op">*</span> <span class="dv">100</span><span class="sc">:.1f}</span><span class="ss">%)"</span>)</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Clusters do K-Means (K = 3) projetados em PCA 2D"</span>)</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>df_train.groupby(<span class="st">"cluster"</span>).agg(</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    n<span class="op">=</span>(<span class="st">"n_turmas"</span>, <span class="st">"size"</span>),</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">**</span>{c: (c, <span class="st">"mean"</span>) <span class="cf">for</span> c <span class="kw">in</span> FEATURES},</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>).<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-clusterizacao_files/figure-html/cell-10-output-1.png" width="663" height="470" class="figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n</th>
+<th data-quarto-table-cell-role="th">n_turmas</th>
+<th data-quarto-table-cell-role="th">nota_u1_mean</th>
+<th data-quarto-table-cell-role="th">delta_u1_vs_hist</th>
+<th data-quarto-table-cell-role="th">taxa_risco_anterior</th>
+<th data-quarto-table-cell-role="th">faltas_turma_anterior</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">cluster</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>1905</td>
+<td>3.65</td>
+<td>6.74</td>
+<td>2.37</td>
+<td>0.57</td>
+<td>13.81</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>2926</td>
+<td>3.24</td>
+<td>2.01</td>
+<td>-2.52</td>
+<td>0.53</td>
+<td>11.86</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2</td>
+<td>9140</td>
+<td>5.29</td>
+<td>7.21</td>
+<td>0.08</td>
+<td>0.15</td>
+<td>4.44</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="e0d68e89" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>clusters_3 <span class="op">=</span> kmeans_3.labels_</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>df_z_3 <span class="op">=</span> pd.DataFrame(X_train_scaled, columns<span class="op">=</span>FEATURES_SCALED)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>df_z_3[<span class="st">"cluster"</span>] <span class="op">=</span> clusters_3</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>z_profile_3 <span class="op">=</span> df_z_3.groupby(<span class="st">"cluster"</span>).mean().<span class="bu">round</span>(<span class="dv">2</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"=== Z-Scores Médios por Cluster (K = 3) ==="</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>display(z_profile_3)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>f_val_3, p_val_3 <span class="op">=</span> f_classif(X_train_scaled, clusters_3)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>anova_3 <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Feature"</span>: FEATURES_SCALED,</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"F-Statistic"</span>: f_val_3.<span class="bu">round</span>(<span class="dv">2</span>),</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"p-value"</span>: p_val_3</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>}).sort_values(by<span class="op">=</span><span class="st">"F-Statistic"</span>, ascending<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">=== ANOVA (f_classif) para K = 3 ==="</span>)</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>display(anova_3)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>=== Z-Scores Médios por Cluster (K = 3) ===</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n_turmas</th>
+<th data-quarto-table-cell-role="th">nota_u1_mean</th>
+<th data-quarto-table-cell-role="th">delta_u1_vs_hist</th>
+<th data-quarto-table-cell-role="th">taxa_risco_anterior</th>
+<th data-quarto-table-cell-role="th">log1p_faltas_turma_ant</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">cluster</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>-0.52</td>
+<td>0.26</td>
+<td>1.30</td>
+<td>1.13</td>
+<td>0.95</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>-0.74</td>
+<td>-1.54</td>
+<td>-0.99</td>
+<td>0.71</td>
+<td>0.42</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2</td>
+<td>0.35</td>
+<td>0.44</td>
+<td>0.05</td>
+<td>-0.46</td>
+<td>-0.33</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+=== ANOVA (f_classif) para K = 3 ===</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Feature</th>
+<th data-quarto-table-cell-role="th">F-Statistic</th>
+<th data-quarto-table-cell-role="th">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">1</td>
+<td>nota_u1_mean</td>
+<td>12066.00</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">2</td>
+<td>delta_u1_vs_hist</td>
+<td>5467.99</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">3</td>
+<td>taxa_risco_anterior</td>
+<td>5037.58</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">4</td>
+<td>log1p_faltas_turma_ant</td>
+<td>2121.34</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>n_turmas</td>
+<td>2093.54</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Quando avançamos para K=3, o algoritmo consegue extrair um perfil muito mais rico sob a ótica de uma coordenação acadêmica, dividindo o espectro de risco em duas subcategorias. O Cluster 2 mantém o perfil de alta performance e estabilidade. O Cluster 1 isola o risco crítico clássico, sendo o grupo com as piores notas na U1 e um histórico já ruim. No entanto, o grande diferencial do K=3 é o surgimento do Cluster 0 com um um perfil de risco com indicativos de recuperação Este grupo possui um histórico preocupante (risco e faltas anteriores acima da média), mas apresenta uma nota na U1 positiva e um <code>delta_u1_vs_hist</code> (melhora em relação ao próprio histórico) altíssimo (<em>Z-score</em> de <span class="math inline">\(+1,30\)</span>).</p>
+<p>A ANOVA para K=3 mostra que, embora a nota da U1 ainda seja a principal separadora (<span class="math inline">\(F=12.066\)</span>), a variável <code>delta_u1_vs_hist</code> salta para a segunda posição em importância (<span class="math inline">\(F=5.467\)</span>). Portanto, enquanto o K=2 apenas separa “quem foi bem” de “quem foi mal na prova”, o K=3 permite identificar quem está em perigo e quem está em perigo mas reagindo positivamente.</p>
+</section>
+<section id="validação-com-resultados-finais-do-semestre" class="level3">
+<h3 class="anchored" data-anchor-id="validação-com-resultados-finais-do-semestre">9. Validação com resultados finais do semestre</h3>
+<p>Agora, observamos o comportamento das observações de cada cluster com relação às métricas finais do semestre - excluídas do treinamento.</p>
+<p>A forma na qual avaliaremos será tomando observando as distribuições e estatísticas descritivas das colunas <code>taxa_risco_sem</code> - a consolidação da proporção de sucessos e fracassos nos componentes do semestre - e <code>media_semestral</code> - nota média considerando todos os componentes.</p>
+<div id="9541272d" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"=== Validação Real: Taxa de Risco do Semestre por Cluster (K = 2) ==="</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>df_train[<span class="st">"cluster_k2"</span>] <span class="op">=</span> clusters_2</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>val_k2 <span class="op">=</span> df_train.groupby(<span class="st">"cluster_k2"</span>).agg(</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    qtd_alunos<span class="op">=</span>(<span class="st">"id_discente"</span>, <span class="st">"count"</span>),</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    taxa_risco_real_media<span class="op">=</span>(<span class="st">"taxa_risco_sem"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    nota_final_media<span class="op">=</span>(<span class="st">"media_semestral"</span>, <span class="st">"mean"</span>)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>).<span class="bu">round</span>(<span class="dv">3</span>)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>display(val_k2)</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">=== Validação Real: Taxa de Risco do Semestre por Cluster (K = 3) ==="</span>)</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>df_train[<span class="st">"cluster_k3"</span>] <span class="op">=</span> clusters_3</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>val_k3 <span class="op">=</span> df_train.groupby(<span class="st">"cluster_k3"</span>).agg(</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    qtd_alunos<span class="op">=</span>(<span class="st">"id_discente"</span>, <span class="st">"count"</span>),</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    taxa_risco_real_media<span class="op">=</span>(<span class="st">"taxa_risco_sem"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    nota_final_media<span class="op">=</span>(<span class="st">"media_semestral"</span>, <span class="st">"mean"</span>)</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>).<span class="bu">round</span>(<span class="dv">3</span>)</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>display(val_k3)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>=== Validação Real: Taxa de Risco do Semestre por Cluster (K = 2) ===</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">qtd_alunos</th>
+<th data-quarto-table-cell-role="th">taxa_risco_real_media</th>
+<th data-quarto-table-cell-role="th">nota_final_media</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">cluster_k2</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>3680</td>
+<td>0.725</td>
+<td>2.886</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>10291</td>
+<td>0.197</td>
+<td>7.266</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+=== Validação Real: Taxa de Risco do Semestre por Cluster (K = 3) ===</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">qtd_alunos</th>
+<th data-quarto-table-cell-role="th">taxa_risco_real_media</th>
+<th data-quarto-table-cell-role="th">nota_final_media</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">cluster_k3</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>1905</td>
+<td>0.312</td>
+<td>6.337</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>2926</td>
+<td>0.788</td>
+<td>2.345</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2</td>
+<td>9140</td>
+<td>0.197</td>
+<td>7.256</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="f28e0a02" class="cell" data-execution_count="12">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">5</span>))</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>sns.kdeplot(data<span class="op">=</span>df_train, x<span class="op">=</span><span class="st">"taxa_risco_sem"</span>, hue<span class="op">=</span><span class="st">"cluster_k2"</span>, fill<span class="op">=</span><span class="va">True</span>, common_norm<span class="op">=</span><span class="va">False</span>, palette<span class="op">=</span><span class="st">"tab10"</span>, alpha<span class="op">=</span><span class="fl">0.4</span>, ax<span class="op">=</span>axes[<span class="dv">0</span>])</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">"Distribuição da Taxa de Risco do Semestre (K = 2)"</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_xlabel(<span class="st">"Taxa de Risco Semestral"</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"Densidade"</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>sns.kdeplot(data<span class="op">=</span>df_train, x<span class="op">=</span><span class="st">"media_semestral"</span>, hue<span class="op">=</span><span class="st">"cluster_k2"</span>, fill<span class="op">=</span><span class="va">True</span>, common_norm<span class="op">=</span><span class="va">False</span>, palette<span class="op">=</span><span class="st">"tab10"</span>, alpha<span class="op">=</span><span class="fl">0.4</span>, ax<span class="op">=</span>axes[<span class="dv">1</span>])</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_title(<span class="st">"Distribuição da Média Semestral (K = 2)"</span>)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_xlabel(<span class="st">"Média Semestral"</span>)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_ylabel(<span class="st">"Densidade"</span>)</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> sns.color_palette(<span class="st">"tab10"</span>, <span class="dv">2</span>)</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> cluster_id <span class="kw">in</span> <span class="bu">sorted</span>(df_train[<span class="st">"cluster_k2"</span>].unique()):</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    subset <span class="op">=</span> df_train[df_train[<span class="st">"cluster_k2"</span>] <span class="op">==</span> cluster_id]</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    color <span class="op">=</span> colors[cluster_id]</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>    mean_risco <span class="op">=</span> subset[<span class="st">"taxa_risco_sem"</span>].mean()</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>    med_risco <span class="op">=</span> subset[<span class="st">"taxa_risco_sem"</span>].median()</span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>].axvline(mean_risco, color<span class="op">=</span>color, linestyle<span class="op">=</span><span class="st">"--"</span>, linewidth<span class="op">=</span><span class="fl">1.5</span>, label<span class="op">=</span><span class="ss">f"Média C</span><span class="sc">{</span>cluster_id<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>mean_risco<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>].axvline(med_risco, color<span class="op">=</span>color, linestyle<span class="op">=</span><span class="st">":"</span>, linewidth<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="ss">f"Mediana C</span><span class="sc">{</span>cluster_id<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>med_risco<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>    mean_nota <span class="op">=</span> subset[<span class="st">"media_semestral"</span>].mean()</span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>    med_nota <span class="op">=</span> subset[<span class="st">"media_semestral"</span>].median()</span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>].axvline(mean_nota, color<span class="op">=</span>color, linestyle<span class="op">=</span><span class="st">"--"</span>, linewidth<span class="op">=</span><span class="fl">1.5</span>, label<span class="op">=</span><span class="ss">f"Média C</span><span class="sc">{</span>cluster_id<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>mean_nota<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>].axvline(med_nota, color<span class="op">=</span>color, linestyle<span class="op">=</span><span class="st">":"</span>, linewidth<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="ss">f"Mediana C</span><span class="sc">{</span>cluster_id<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>med_nota<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].legend(title<span class="op">=</span><span class="st">"Legenda"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.05</span>, <span class="dv">1</span>), loc<span class="op">=</span><span class="st">'upper left'</span>)</span>
+<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].legend(title<span class="op">=</span><span class="st">"Legenda"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.05</span>, <span class="dv">1</span>), loc<span class="op">=</span><span class="st">'upper left'</span>)</span>
+<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-clusterizacao_files/figure-html/cell-13-output-1.png" width="1339" height="470" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="77387db4" class="cell" data-execution_count="13">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">5</span>))</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>sns.kdeplot(data<span class="op">=</span>df_train, x<span class="op">=</span><span class="st">"taxa_risco_sem"</span>, hue<span class="op">=</span><span class="st">"cluster_k3"</span>, fill<span class="op">=</span><span class="va">True</span>, common_norm<span class="op">=</span><span class="va">False</span>, palette<span class="op">=</span><span class="st">"Set1"</span>, alpha<span class="op">=</span><span class="fl">0.3</span>, ax<span class="op">=</span>axes[<span class="dv">0</span>])</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">"Distribuição da Taxa de Risco do Semestre (K = 3)"</span>)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_xlabel(<span class="st">"Taxa de Risco Semestral"</span>)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"Densidade"</span>)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>sns.kdeplot(data<span class="op">=</span>df_train, x<span class="op">=</span><span class="st">"media_semestral"</span>, hue<span class="op">=</span><span class="st">"cluster_k3"</span>, fill<span class="op">=</span><span class="va">True</span>, common_norm<span class="op">=</span><span class="va">False</span>, palette<span class="op">=</span><span class="st">"Set1"</span>, alpha<span class="op">=</span><span class="fl">0.3</span>, ax<span class="op">=</span>axes[<span class="dv">1</span>])</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_title(<span class="st">"Distribuição da Média Semestral (K = 3)"</span>)</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_xlabel(<span class="st">"Média Semestral"</span>)</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_ylabel(<span class="st">"Densidade"</span>)</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>colors_k3 <span class="op">=</span> sns.color_palette(<span class="st">"Set1"</span>, <span class="dv">3</span>)</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> cluster_id <span class="kw">in</span> <span class="bu">sorted</span>(df_train[<span class="st">"cluster_k3"</span>].unique()):</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>    subset <span class="op">=</span> df_train[df_train[<span class="st">"cluster_k3"</span>] <span class="op">==</span> cluster_id]</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    color <span class="op">=</span> colors_k3[cluster_id]</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>    mean_risco <span class="op">=</span> subset[<span class="st">"taxa_risco_sem"</span>].mean()</span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>    med_risco <span class="op">=</span> subset[<span class="st">"taxa_risco_sem"</span>].median()</span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>].axvline(mean_risco, color<span class="op">=</span>color, linestyle<span class="op">=</span><span class="st">"--"</span>, linewidth<span class="op">=</span><span class="fl">1.5</span>, label<span class="op">=</span><span class="ss">f"Média C</span><span class="sc">{</span>cluster_id<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>mean_risco<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>].axvline(med_risco, color<span class="op">=</span>color, linestyle<span class="op">=</span><span class="st">":"</span>, linewidth<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="ss">f"Mediana C</span><span class="sc">{</span>cluster_id<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>med_risco<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>    mean_nota <span class="op">=</span> subset[<span class="st">"media_semestral"</span>].mean()</span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a>    med_nota <span class="op">=</span> subset[<span class="st">"media_semestral"</span>].median()</span>
+<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>].axvline(mean_nota, color<span class="op">=</span>color, linestyle<span class="op">=</span><span class="st">"--"</span>, linewidth<span class="op">=</span><span class="fl">1.5</span>, label<span class="op">=</span><span class="ss">f"Média C</span><span class="sc">{</span>cluster_id<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>mean_nota<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>].axvline(med_nota, color<span class="op">=</span>color, linestyle<span class="op">=</span><span class="st">":"</span>, linewidth<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="ss">f"Mediana C</span><span class="sc">{</span>cluster_id<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>med_nota<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].legend(title<span class="op">=</span><span class="st">"Legenda"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.05</span>, <span class="dv">1</span>), loc<span class="op">=</span><span class="st">'upper left'</span>)</span>
+<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].legend(title<span class="op">=</span><span class="st">"Legenda"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.05</span>, <span class="dv">1</span>), loc<span class="op">=</span><span class="st">'upper left'</span>)</span>
+<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-clusterizacao_files/figure-html/cell-14-output-1.png" width="1339" height="470" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+
+
+</section>
 </section>
 
 </main> <!-- /main -->

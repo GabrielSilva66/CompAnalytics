@@ -73,8 +73,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-8ea72dc5fed832574809a9c94082fbbb.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-f64514720258df13c3d06e561f302f0f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-46ebb8e0b7352a860548b3baf97698af.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0ab32d5e51ba5e52c851a835cdbff84c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-cab39df463d9ad4e273c70ffb2220280.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -311,7 +311,7 @@ window.Quarto = {
 <section id="importações-e-leitura-das-bases" class="level3">
 <h3 class="anchored" data-anchor-id="importações-e-leitura-das-bases">1. Importações e leitura das bases</h3>
 <p>Como as bases limpas da etapa <a href="../quartos/01-limpeza.html">1</a> foram persistidas em formato Parquet (<code>.parquet</code>), os tipos de dados nativos (<code>Int64</code>, <code>float64</code>, <code>bool</code> e texto) já são preservados diretamente na leitura:</p>
-<div id="0b84e5f7" class="cell" data-execution_count="1">
+<div id="d7211a19" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -328,7 +328,7 @@ window.Quarto = {
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" aria-current="page">Head aluno semestre</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false">Head matrículas</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<div id="c5728c70" class="cell" data-execution_count="2">
+<div id="f6d554e8" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>display(resumo_aluno_semestre.head())</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -484,7 +484,7 @@ window.Quarto = {
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div id="93dc0675" class="cell" data-execution_count="3">
+<div id="4b2329be" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>display(matriculas_limpas.head())</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -656,7 +656,7 @@ window.Quarto = {
 <section id="qual-a-proporção-de-alunos-em-reposição-conseguem-a-aprovação" class="level3">
 <h3 class="anchored" data-anchor-id="qual-a-proporção-de-alunos-em-reposição-conseguem-a-aprovação">2.1 Qual a proporção de alunos em reposição conseguem a aprovação?</h3>
 <p>As flags <em>usou_reposicao</em> e <em>usou_reposicao_u1</em> nos indicam se o aluno teve que fazer a prova repositiva. Vejamos as proporções dos status finais (<em>resultado_disciplina</em>) entre os alunos que usaram reposição:</p>
-<div id="fe4732a5" class="cell" data-execution_count="4">
+<div id="57d8dd02" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>rep_alunos <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'usou_reposicao_semestre'</span>] <span class="op">==</span> <span class="va">True</span>]</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>prop_resultados <span class="op">=</span> rep_alunos[<span class="st">'resultado_disciplina'</span>].value_counts(normalize<span class="op">=</span><span class="va">True</span>).reset_index()</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>prop_resultados.columns <span class="op">=</span> [<span class="st">'resultado_disciplina'</span>, <span class="st">'proporcao'</span>]</span>
@@ -759,7 +759,7 @@ window.Quarto = {
 <section id="a-reposição-substituindo-a-primeira-nota-u1-é-mais-eficaz" class="level3">
 <h3 class="anchored" data-anchor-id="a-reposição-substituindo-a-primeira-nota-u1-é-mais-eficaz">2.2 A reposição substituindo a primeira nota (U1) é mais eficaz?</h3>
 <p>A presença da coluna <em>usou_reposicao_u1</em> nos permite observar os resultados dos alunos que fazem a repositiva substituindo a primeira avaliação - ou seja, alunos cuja menor nota no semestre foi da 1° unidade:</p>
-<div id="c4c6686f" class="cell" data-execution_count="5">
+<div id="684daaab" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>rep_u1_alunos <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'usou_reposicao_u1'</span>] <span class="op">==</span> <span class="va">True</span>]</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>prop_resultados_u1 <span class="op">=</span> rep_u1_alunos[<span class="st">'resultado_disciplina'</span>].value_counts(normalize<span class="op">=</span><span class="va">True</span>).reset_index()</span>
@@ -861,7 +861,7 @@ window.Quarto = {
 <section id="taxa-de-reprovações-e-reposições-variam-com-tempo-de-curso" class="level4">
 <h4 class="anchored" data-anchor-id="taxa-de-reprovações-e-reposições-variam-com-tempo-de-curso">3.1 Taxa de reprovações e reposições variam com tempo de curso?</h4>
 <p>Usando a variável <em>semestres_anteriores</em>, fazemos uma análise da evolução da taxa de reprovações dos alunos conforme avançam em seus cursos, estratificando-os de novatos à veteranos. Vemos também a proporção de discentes que necessitam fazer a reposição conforme seu percurso na graduação.</p>
-<div id="57a48b9c" class="cell" data-execution_count="6">
+<div id="000e5df6" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Segmentando resultados relevantes</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>aprovados_status <span class="op">=</span> [<span class="st">'APROVADO POR NOTA'</span>, <span class="st">'APROVADO'</span>]</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>matriculas_limpas[<span class="st">'aprovado_oficial'</span>] <span class="op">=</span> matriculas_limpas[<span class="st">'resultado_disciplina'</span>].isin(aprovados_status)</span>
@@ -1009,7 +1009,7 @@ window.Quarto = {
 </section>
 <section id="a-taxa-de-sucesso-na-reposição-varia-com-o-tempo-de-curso" class="level4">
 <h4 class="anchored" data-anchor-id="a-taxa-de-sucesso-na-reposição-varia-com-o-tempo-de-curso">3.2 A taxa de sucesso na reposição varia com o tempo de curso</h4>
-<div id="0d483d97" class="cell" data-execution_count="7">
+<div id="a8e55124" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>mat_reposicao <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'usou_reposicao_semestre'</span>] <span class="op">==</span> <span class="va">True</span>].copy()</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> categorizar_tempo_mat(semestres):</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> pd.isna(semestres):</span>
@@ -1112,7 +1112,7 @@ window.Quarto = {
 </section>
 <section id="como-a-taxa-de-reposições-e-reprovações-muda-com-a-média-de-faltas" class="level4">
 <h4 class="anchored" data-anchor-id="como-a-taxa-de-reposições-e-reprovações-muda-com-a-média-de-faltas">4.1 Como a taxa de reposições e reprovações muda com a média de faltas?</h4>
-<div id="29c6bd46" class="cell" data-execution_count="8">
+<div id="56e5940f" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Filtrar registros válidos para a análise</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>df_analise_faltas <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'faltas_turma_anterior'</span>].notna()].copy()</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1268,7 +1268,7 @@ window.Quarto = {
 </div>
 </div>
 <p><strong>Apontar o valor</strong>. dizer que o resto é obvio;</p>
-<div id="59667078" class="cell" data-execution_count="9">
+<div id="06f16dbd" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>df_zero_faltas_med <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'faltas_turma_anterior'</span>] <span class="op">==</span> <span class="dv">0</span>]</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>tabela_status_med_zero <span class="op">=</span> df_zero_faltas_med[<span class="st">'resultado_disciplina'</span>].value_counts().reset_index()</span>
@@ -1284,64 +1284,64 @@ window.Quarto = {
 <style type="text/css">
 </style>
 
-<table id="T_cd5f1" class="caption-top table table-sm table-striped small" data-quarto-postprocess="true">
+<table id="T_ace9f" class="caption-top table table-sm table-striped small" data-quarto-postprocess="true">
 <thead>
 <tr class="header">
-<th id="T_cd5f1_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Resultado da Disciplina</th>
-<th id="T_cd5f1_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Quantidade de Alunos</th>
-<th id="T_cd5f1_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Porcentagem</th>
+<th id="T_ace9f_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Resultado da Disciplina</th>
+<th id="T_ace9f_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Quantidade de Alunos</th>
+<th id="T_ace9f_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Porcentagem</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_cd5f1_row0_col0" class="data row0 col0">APROVADO</td>
-<td id="T_cd5f1_row0_col1" class="data row0 col1">483</td>
-<td id="T_cd5f1_row0_col2" class="data row0 col2">36.56%</td>
+<td id="T_ace9f_row0_col0" class="data row0 col0">APROVADO</td>
+<td id="T_ace9f_row0_col1" class="data row0 col1">483</td>
+<td id="T_ace9f_row0_col2" class="data row0 col2">36.56%</td>
 </tr>
 <tr class="even">
-<td id="T_cd5f1_row1_col0" class="data row1 col0">CANCELADO</td>
-<td id="T_cd5f1_row1_col1" class="data row1 col1">197</td>
-<td id="T_cd5f1_row1_col2" class="data row1 col2">14.91%</td>
+<td id="T_ace9f_row1_col0" class="data row1 col0">CANCELADO</td>
+<td id="T_ace9f_row1_col1" class="data row1 col1">197</td>
+<td id="T_ace9f_row1_col2" class="data row1 col2">14.91%</td>
 </tr>
 <tr class="odd">
-<td id="T_cd5f1_row2_col0" class="data row2 col0">MATRICULADO</td>
-<td id="T_cd5f1_row2_col1" class="data row2 col1">176</td>
-<td id="T_cd5f1_row2_col2" class="data row2 col2">13.32%</td>
+<td id="T_ace9f_row2_col0" class="data row2 col0">MATRICULADO</td>
+<td id="T_ace9f_row2_col1" class="data row2 col1">176</td>
+<td id="T_ace9f_row2_col2" class="data row2 col2">13.32%</td>
 </tr>
 <tr class="even">
-<td id="T_cd5f1_row3_col0" class="data row3 col0">APROVADO POR NOTA</td>
-<td id="T_cd5f1_row3_col1" class="data row3 col1">119</td>
-<td id="T_cd5f1_row3_col2" class="data row3 col2">9.01%</td>
+<td id="T_ace9f_row3_col0" class="data row3 col0">APROVADO POR NOTA</td>
+<td id="T_ace9f_row3_col1" class="data row3 col1">119</td>
+<td id="T_ace9f_row3_col2" class="data row3 col2">9.01%</td>
 </tr>
 <tr class="odd">
-<td id="T_cd5f1_row4_col0" class="data row4 col0">REPROVADO</td>
-<td id="T_cd5f1_row4_col1" class="data row4 col1">112</td>
-<td id="T_cd5f1_row4_col2" class="data row4 col2">8.48%</td>
+<td id="T_ace9f_row4_col0" class="data row4 col0">REPROVADO</td>
+<td id="T_ace9f_row4_col1" class="data row4 col1">112</td>
+<td id="T_ace9f_row4_col2" class="data row4 col2">8.48%</td>
 </tr>
 <tr class="even">
-<td id="T_cd5f1_row5_col0" class="data row5 col0">REPROVADO POR MÉDIA E POR FALTAS</td>
-<td id="T_cd5f1_row5_col1" class="data row5 col1">92</td>
-<td id="T_cd5f1_row5_col2" class="data row5 col2">6.96%</td>
+<td id="T_ace9f_row5_col0" class="data row5 col0">REPROVADO POR MÉDIA E POR FALTAS</td>
+<td id="T_ace9f_row5_col1" class="data row5 col1">92</td>
+<td id="T_ace9f_row5_col2" class="data row5 col2">6.96%</td>
 </tr>
 <tr class="odd">
-<td id="T_cd5f1_row6_col0" class="data row6 col0">DESISTENCIA</td>
-<td id="T_cd5f1_row6_col1" class="data row6 col1">82</td>
-<td id="T_cd5f1_row6_col2" class="data row6 col2">6.21%</td>
+<td id="T_ace9f_row6_col0" class="data row6 col0">DESISTENCIA</td>
+<td id="T_ace9f_row6_col1" class="data row6 col1">82</td>
+<td id="T_ace9f_row6_col2" class="data row6 col2">6.21%</td>
 </tr>
 <tr class="even">
-<td id="T_cd5f1_row7_col0" class="data row7 col0">TRANCADO</td>
-<td id="T_cd5f1_row7_col1" class="data row7 col1">57</td>
-<td id="T_cd5f1_row7_col2" class="data row7 col2">4.31%</td>
+<td id="T_ace9f_row7_col0" class="data row7 col0">TRANCADO</td>
+<td id="T_ace9f_row7_col1" class="data row7 col1">57</td>
+<td id="T_ace9f_row7_col2" class="data row7 col2">4.31%</td>
 </tr>
 <tr class="odd">
-<td id="T_cd5f1_row8_col0" class="data row8 col0">REPROVADO POR NOTA</td>
-<td id="T_cd5f1_row8_col1" class="data row8 col1">2</td>
-<td id="T_cd5f1_row8_col2" class="data row8 col2">0.15%</td>
+<td id="T_ace9f_row8_col0" class="data row8 col0">REPROVADO POR NOTA</td>
+<td id="T_ace9f_row8_col1" class="data row8 col1">2</td>
+<td id="T_ace9f_row8_col2" class="data row8 col2">0.15%</td>
 </tr>
 <tr class="even">
-<td id="T_cd5f1_row9_col0" class="data row9 col0">REPROVADO POR NOTA E FALTA</td>
-<td id="T_cd5f1_row9_col1" class="data row9 col1">1</td>
-<td id="T_cd5f1_row9_col2" class="data row9 col2">0.08%</td>
+<td id="T_ace9f_row9_col0" class="data row9 col0">REPROVADO POR NOTA E FALTA</td>
+<td id="T_ace9f_row9_col1" class="data row9 col1">1</td>
+<td id="T_ace9f_row9_col2" class="data row9 col2">0.08%</td>
 </tr>
 </tbody>
 </table>
@@ -1353,7 +1353,7 @@ window.Quarto = {
 <section id="analisando-quedas-de-desempenho-como-fator-de-risco" class="level3">
 <h3 class="anchored" data-anchor-id="analisando-quedas-de-desempenho-como-fator-de-risco">5. Analisando quedas de desempenho como fator de risco</h3>
 <p><strong>Criando coluna em <code>matriculas_limpas</code></strong></p>
-<div id="d9fc6011" class="cell" data-execution_count="10">
+<div id="eb22c670" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>df_delta <span class="op">=</span> matriculas_limpas[matriculas_limpas[<span class="st">'nota_u1'</span>].notna() <span class="op">&amp;</span> matriculas_limpas[<span class="st">'media_hist_anterior'</span>].notna()].copy()</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>df_delta[<span class="st">'delta_u1_historico'</span>] <span class="op">=</span> df_delta[<span class="st">'nota_u1'</span>] <span class="op">-</span> df_delta[<span class="st">'media_hist_anterior'</span>]</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> faixa_delta(delta):</span>
@@ -1376,7 +1376,7 @@ window.Quarto = {
 <section id="correlações-em-matriculas_limpas" class="level4">
 <h4 class="anchored" data-anchor-id="correlações-em-matriculas_limpas">Correlações em <em>matriculas_limpas</em></h4>
 <p>Primeiro, observamos a correlação entre todos os</p>
-<div id="991b6ac8" class="cell" data-execution_count="11">
+<div id="0056b336" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># excluindo colunas</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>colunas_remover <span class="op">=</span> [<span class="st">'ano'</span>, <span class="st">'semestre'</span>, <span class="st">'sem_idx'</span>, <span class="st">'ano_ingresso'</span>, <span class="st">'tempo_curso_anos'</span>]</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>cols_numericas_disponiveis <span class="op">=</span> matriculas_limpas.select_dtypes(include<span class="op">=</span>[np.number]).columns</span>
@@ -1417,7 +1417,7 @@ window.Quarto = {
 </section>
 <section id="correlações-em-resumo_aluno_semestre" class="level4">
 <h4 class="anchored" data-anchor-id="correlações-em-resumo_aluno_semestre">Correlações em <em>resumo_aluno_semestre</em></h4>
-<div id="b66a2a27" class="cell" data-execution_count="12">
+<div id="043e455d" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>colunas_remover_sem <span class="op">=</span> [<span class="st">'ano'</span>, <span class="st">'semestre'</span>, <span class="st">'sem_idx'</span>, <span class="st">'tempo_curso_anos'</span>]</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>cols_num_sem <span class="op">=</span> resumo_aluno_semestre.select_dtypes(include<span class="op">=</span>[np.number]).columns</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>cols_filtradas_sem <span class="op">=</span> [col <span class="cf">for</span> col <span class="kw">in</span> cols_num_sem <span class="cf">if</span> col <span class="kw">not</span> <span class="kw">in</span> colunas_remover_sem]</span>
