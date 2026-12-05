@@ -158,20 +158,12 @@ no semestre, pois significa que: ele permaneceu na disciplina até o fim do seme
 
 ---
 
-### 3. Como o tempo de curso afeta as aprovações
+### 3. Tempo de curso, perfil dos cursos e alunos em *cold start*
 
-O número de semestres já cursados por um aluno - *semestres_anteriores* - pode ser uma variável interessante a ser inserida na análise. É possível que alunos mais experientes apresentem
-performances diferentes nas reposições que fazem, variando a taxa de aprovação mediante o tempo de curso do discente.
+#### 3.1 Risco e reposições ao longo dos semestres cursados
 
-A matriz de correlação aponta uma correlação fraca entre esta variável de as demais de nosso interesse (como *media_semestral* ou *nota_u1_mean*), indicando a falta de redundância
-na sua inclusão como feature do agrupamento. Vamos fazer análises da distribuição para fundamentar sua relação com os resultados.
-
-Para uma análise mais granular, empregaremos o dataset *matriculas_limpas*, por permitir a visualização dos resultados por componente.
-
-#### 3.1 Taxa de reprovações e reposições variam com tempo de curso?
-
-Usando a variável *semestres_anteriores*, fazemos uma análise da evolução da taxa de reprovações  dos alunos conforme avançam em seus cursos, estratificando-os
-de novatos à veteranos. Vemos também a proporção de discentes que necessitam fazer a reposição conforme seu percurso na graduação.
+Avaliamos no conjunto de treino se a proporção de reposições e o risco amplo (`em_risco_amplo`)
+variam conforme `semestres_anteriores` (filtrando estratos com mais de 100 matrículas).
 
 ```{python}
 # Segmentando resultados relevantes
@@ -180,95 +172,160 @@ matriculas_limpas['aprovado_oficial'] = matriculas_limpas['resultado_disciplina'
 
 matriculas_limpas['reprovado_oficial'] = ~matriculas_limpas['aprovado_oficial']
 
-analise_temporal = matriculas_limpas.groupby('semestres_anteriores').agg(
-    taxa_reposicao=('usou_reposicao_semestre', 'mean'),
-    taxa_reprovacao=('reprovado_oficial', 'mean'),
-    total_matriculas=('id_discente', 'count')
-).reset_index()
+```
+```{python}
+analise_temporal = (
+    mat_treino.groupby("semestres_anteriores", as_index=False)
+    .agg(
+        taxa_reposicao=("usou_reposicao_semestre", "mean"),
+        taxa_risco=("em_risco", "mean"),
+        total_matriculas=("id_discente", "count"),
+    )
+)
+analise_temporal_filtrada = analise_temporal[analise_temporal["total_matriculas"] > 100].copy()
 
-analise_temporal_filtrada = analise_temporal[analise_temporal['total_matriculas'] > 100]
-# Criar subplots para as duas análises
-fig, axes = plt.subplots(1, 2, figsize=(16, 6))
+fig, axes = plt.subplots(1, 2, figsize=(13, 4.6))
 sns.lineplot(
     data=analise_temporal_filtrada,
-    x='semestres_anteriores',
-    y='taxa_reposicao',
-    marker='o',
-    color='orange',
-    linewidth=2.5,
-    ax=axes[0]
+    x="semestres_anteriores",
+    y="taxa_reposicao",
+    marker="o",
+    color="#f59e0b",
+    linewidth=2.4,
+    ax=axes[0],
 )
-axes[0].set_title('Taxa de Execução da Avaliação Repositiva vs. Semestres Cursados')
-axes[0].set_xlabel('Semestres Anteriores Cursados')
-axes[0].set_ylabel('Proporção de Alunos que Fizeram Reposição')
-axes[0].grid(True, linestyle='--', alpha=0.6)
+axes[0].set_title("Taxa de Reposição vs. Semestres Anteriores", fontweight="bold")
+axes[0].set_xlabel("Semestres Anteriores Observados")
+axes[0].set_ylabel("Proporção com Reposição")
+axes[0].set_ylim(0, 0.25)
+
 sns.lineplot(
     data=analise_temporal_filtrada,
-    x='semestres_anteriores',
-    y='taxa_reprovacao',
-    marker='s',
-    color='red',
-    linewidth=2.5,
-    ax=axes[1]
+    x="semestres_anteriores",
+    y="taxa_risco",
+    marker="s",
+    color="#dc2626",
+    linewidth=2.4,
+    ax=axes[1],
 )
-axes[1].set_title('Taxa de Reprovação Oficial vs. Semestres Cursados')
-axes[1].set_xlabel('Semestres Anteriores Cursados')
-axes[1].set_ylabel('Taxa de Reprovação Oficial')
-axes[1].grid(True, linestyle='--', alpha=0.6)
+axes[1].set_title("Taxa de Risco Amplo vs. Semestres Anteriores", fontweight="bold")
+axes[1].set_xlabel("Semestres Anteriores Observados")
+axes[1].set_ylabel("Taxa de Risco Amplo")
+axes[1].set_ylim(0, 0.5)
 
 plt.tight_layout()
 plt.show()
 
-display(analise_temporal_filtrada.head(15))
+analise_temporal_filtrada.round(3)
 ```
 
-#### 3.2 A taxa de sucesso na reposição varia com o tempo de curso
+Sem a contaminação de `2026.2`, tanto a taxa de reposição (`~7,8%–11,8%`) quanto a taxa de risco
+(`~28,9%–33,3%`) permanecem praticamente estáveis ao longo dos semestres anteriores observados.
+Já entre os estudantes que chegam à prova repositiva, a aprovação cresce ligeiramente nos estágios intermediário
+e avançados do curso:
 
 ```{python}
-mat_reposicao = matriculas_limpas[matriculas_limpas['usou_reposicao_semestre'] == True].copy()
+mat_reposicao = mat_treino[mat_treino["usou_reposicao_semestre"] == True].copy()
+
 def categorizar_tempo_mat(semestres):
     if pd.isna(semestres):
         return np.nan
     if semestres == 0:
-        return '0 (Calouro)'
-    elif semestres <= 2:
-        return '1-2 (Início)'
-    elif semestres <= 5:
-        return '3-5 (Intermediário)'
-    elif semestres <= 8:
-        return '6-8 (Veterano)'
-    else:
-        return '9+ (Veterano Tardio)'
+        return "0 (Ingresso)"
+    if semestres <= 2:
+        return "1-2 (Início)"
+    if semestres <= 5:
+        return "3-5 (Intermediário)"
+    return "6+ (Veterano)"
 
-mat_reposicao['faixa_tempo'] = mat_reposicao['semestres_anteriores'].apply(categorizar_tempo_mat)
-taxa_aprov_rep_mat = mat_reposicao.groupby('faixa_tempo').agg(
-    taxa_aprovacao_oficial=('aprovado_oficial', 'mean'),
-    total_matriculas=('id_discente', 'count')
-).reset_index()
+ordem_tempo = ["0 (Ingresso)", "1-2 (Início)", "3-5 (Intermediário)", "6+ (Veterano)"]
+mat_reposicao["faixa_tempo"] = pd.Categorical(
+    mat_reposicao["semestres_anteriores"].apply(categorizar_tempo_mat),
+    categories=ordem_tempo,
+    ordered=True,
+)
+taxa_aprov_rep_mat = (
+    mat_reposicao.groupby("faixa_tempo", observed=False)
+    .agg(
+        taxa_aprovacao_oficial=("aprovado_oficial", "mean"),
+        total_matriculas=("id_discente", "count"),
+    )
+    .reset_index()
+)
 
-ordem_categorias = ['0 (Calouro)', '1-2 (Início)', '3-5 (Intermediário)', '6-8 (Veterano)', '9+ (Veterano Tardio)']
-taxa_aprov_rep_mat['faixa_tempo'] = pd.Categorical(taxa_aprov_rep_mat['faixa_tempo'], categories=ordem_categorias, ordered=True)
-taxa_aprov_rep_mat = taxa_aprov_rep_mat.sort_values('faixa_tempo')
+fig, ax = plt.subplots(figsize=(9, 4.5))
+sns.barplot(
+    data=taxa_aprov_rep_mat,
+    x="faixa_tempo",
+    y="taxa_aprovacao_oficial",
+    hue="faixa_tempo",
+    palette="viridis",
+    legend=False,
+    ax=ax,
+)
+for idx, row in taxa_aprov_rep_mat.iterrows():
+    ax.text(
+        idx,
+        row["taxa_aprovacao_oficial"] + 0.02,
+        f"{row['taxa_aprovacao_oficial']:.1%}\n(n={int(row['total_matriculas']):,})",
+        ha="center",
+        fontsize=9,
+        fontweight="bold",
+    )
+ax.set_ylim(0, 1.0)
+ax.set_title("Taxa de Aprovação na Reposição por Tempo Observado (Treino)", fontweight="bold")
+ax.set_xlabel("Faixa de Semestres Anteriores")
+ax.set_ylabel("Taxa de Aprovação")
+plt.tight_layout()
+plt.show()
 
-plt.figure(figsize=(10, 6))
-sns.barplot(data=taxa_aprov_rep_mat, x='faixa_tempo', y='taxa_aprovacao_oficial', palette='viridis', hue='faixa_tempo', legend=False)
-plt.title('Taxa de Aprovação Oficial de Alunos que Fizeram Reposição (Estratificado por Tempo)')
-plt.xlabel('Fase do Aluno (Semestres Anteriores)')
-plt.ylabel('Taxa de Aprovação Oficial (Status Aprovado / Aprovado por Nota)')
-plt.ylim(0, 1.0)
-plt.grid(axis='y', linestyle='--', alpha=0.7)
+taxa_aprov_rep_mat.round(3)
+```
 
-# anotacoes nas colunas
-for idx, row in taxa_aprov_rep_mat.reset_index(drop=True).iterrows():
-    if not pd.isna(row['taxa_aprovacao_oficial']):
-        plt.text(idx, row['taxa_aprovacao_oficial'] + 0.02, f"{row['taxa_aprovacao_oficial']:.1%} (N={row['total_matriculas']})",
-                 ha='center', fontsize=10, fontweight='bold')
+#### 3.2 Panorama por curso e proporção sem histórico (o *cold start*)
+
+No nível de análise da clusterização (`resumo_treino`), observamos como o risco médio e a ausência de
+histórico(`sem_historico_anterior == True`, condição dos calouros no 1° semstre)
+se distribuem entre os cursos:
+
+```{python}
+resumo_cursos_tr = (
+    resumo_treino.groupby("sigla_curso", as_index=False)
+    .agg(
+        aluno_semestres=("id_discente", "size"),
+        media_semestral=("media_semestral", "mean"),
+        taxa_risco=("taxa_risco_sem", lambda s: s.mean() * 100),
+        pct_sem_historico=("sem_historico_anterior", lambda s: s.mean() * 100),
+    )
+    .sort_values("taxa_risco", ascending=False)
+    .round(2)
+)
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
+sns.barplot(data=resumo_cursos_tr, x="taxa_risco", y="sigla_curso", color="#dc2626", ax=axes[0])
+axes[0].set_title("Taxa Média de Risco por Curso (Treino)", fontweight="bold")
+axes[0].set_xlabel("Taxa de Risco (%)")
+axes[0].set_ylabel("")
+
+sns.barplot(data=resumo_cursos_tr, x="pct_sem_historico", y="sigla_curso", color="#2563eb", ax=axes[1])
+axes[1].set_title("Alunos sem Histórico Anterior — Cold Start (Treino)", fontweight="bold")
+axes[1].set_xlabel("% sem histórico anterior")
+axes[1].set_ylabel("")
 
 plt.tight_layout()
 plt.show()
 
-display(taxa_aprov_rep_mat)
+resumo_cursos_tr
 ```
+
+Cerca de 26% a 61% dos registros por curso no treino estão no primeiro semestre observado
+(`sem_historico_anterior == True`); e em `2026.1` (no conjunto de teste) ingressam as primeiras turmas de
+**Ciência de Dados (`CD`)** e **Engenharia de Computação Caicó (`EC_CAICO`)** na base, com 100%
+sem histórico prévio. Por isso, na Etapa 3 utilizaremos imputação segura ajustada exclusivamente no treino
+para não perder esses estudantes no agrupamento.
+
+---
+
 #### 4. A média de faltas na graduação e o risco
 
 Conceitualmente, um alto número médio de faltas, acumulado na coluna *faltas_turma_anterior* em ambos os datasets, pode ser visto como um dos fatores principais
