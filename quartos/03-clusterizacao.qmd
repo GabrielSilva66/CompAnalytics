@@ -141,65 +141,105 @@ pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED).agg(["mean", "std"]).round
 ```
 
 
-## 4. Redução de dimensionalidade
+## 4. Redução de dimensionalidade (PCA) e projeção UMAP
 
-Como temos apenas cinco variáveis e baixa redundância entre elas, não é necessário reduzir a dimensionalidade antes do K-Means. Os dois primeiros componentes do PCA concentram apenas 69% da variância, então reduzir para 2D antes de agrupar descartaria 31% da informação (e manter 4 de 5 componentes quase não simplifica nada, além de dificultar a interpretação).
+### 4.1 Variância explicada e decisão de manter o espaço 5D no K-Means
 
 ```{python}
-from sklearn.cluster import KMeans
-from sklearn.decomposition import PCA
-from sklearn.metrics import silhouette_score
+pca = PCA(random_state=42).fit(X_train_scaled)
+var_pct = pca.explained_variance_ratio_ * 100
+cum_pct = np.cumsum(var_pct)
 
-pca = PCA().fit(X_train_scaled)
-pd.DataFrame({
-    "componente": [f"PC{i}" for i in range(1, 6)],
-    "variancia": pca.explained_variance_ratio_.round(3),
-    "acumulada": np.cumsum(pca.explained_variance_ratio_).round(3),
+tabela_pca = pd.DataFrame({
+    "componente": [f"PC{i}" for i in range(1, len(FEATURES) + 1)],
+    "variancia_pct": var_pct.round(1),
+    "acumulada_pct": cum_pct.round(1),
 })
+
+fig, ax = plt.subplots(figsize=(8.0, 3.8))
+ax.bar(tabela_pca["componente"], tabela_pca["variancia_pct"], color="#2563eb", alpha=0.85, label="Individual")
+ax.plot(tabela_pca["componente"], tabela_pca["acumulada_pct"], color="#dc2626", marker="o", linewidth=2.2, label="Acumulada")
+ax.axhline(80, color="#16a34a", linestyle="--", linewidth=1.3, label="80%")
+ax.set_ylim(0, 108)
+ax.set_title("Scree Plot — Variância Explicada pelo PCA", fontweight="bold")
+ax.set_ylabel("% da Variância")
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+tabela_pca
 ```
 
-## 5. Escolha do algoritmo: por que K-Means
+Os dois primeiros componentes (`PC1 + PC2`) explicam apenas `69,0%` da variância, e atingir acima de `80%` exigiria `3` componentes (`85,3%`). Como temos apenas 5 variáveis já padronizadas e sem redundância excessiva, mantemos todas as 5 dimensões para o ajuste do K-Means, utilizando `PCA` e `UMAP` para interpretar a estrutura e visualizar os grupos.
 
-Entre os métodos clássicos de agrupamento, o K-Means é o mais adequado para este cenário em comparação com DBSCAN e clusterização hierárquica (Ward):
-
-- **DBSCAN:** procura ilhas densas separadas por vazios, mas notas, faltas e histórico formam uma nuvem contínua. Na prática, ele tenderia a juntar quase todos os pontos em um único grupo ou separar os dados em vários subgrupos com muito ruído descartado.
-- **Hierárquica (Ward):** exigiria calcular uma matriz de distâncias que escala mal em memória para cerca de 14 mil registros ($O(n^2)$).
-- **K-Means:** roda rápido em toda a base de treino, gera centroides fáceis de interpretar nas variáveis originais e permite usar `.predict()` diretamente para classificar alunos de semestres novos sem precisar reajustar o modelo.
-
-## 6. Escolha de K e ajuste do K-Means
-
-Testamos valores de K entre 2 e 6 sobre `X_train_scaled`, observando a inércia (método do cotovelo) e o coeficiente de Silhueta.
+### 4.2 Interpretação dos componentes principais (`PC1-PC3`)
 
 ```{python}
-ks = range(2, 7)
-inercias, silhuetas = [], []
+pesos_pca = pd.DataFrame(
+    pca.components_[:3].T,
+    index=FEATURES_SCALED,
+    columns=["PC1", "PC2", "PC3"],
+).round(2)
 
-for k in ks:
-    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X_train_scaled)
-    inercias.append(km.inertia_)
-    silhuetas.append(silhouette_score(X_train_scaled, km.labels_, sample_size=3000, random_state=42))
+fig, ax = plt.subplots(figsize=(6.8, 4.2))
+sns.heatmap(pesos_pca, annot=True, fmt="+.2f", cmap="RdBu_r", center=0, vmin=-1, vmax=1, linewidths=0.6, ax=ax)
+ax.set_title("Pesos (Loadings) das Variáveis em PC1–PC3", fontweight="bold")
+plt.tight_layout()
+plt.show()
+```
 
-fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
-axes[0].plot(ks, inercias, marker="o")
-axes[0].set_title("Inércia por número de grupos (Cotovelo)")
-axes[0].set_xlabel("K")
-axes[0].set_ylabel("Inércia")
+- **`PC1` (Desempenho e Engajamento Geral -- `41,4%`):** combina `nota_u1_mean` (`+0,57`) e `n_turmas` (`+0,41`) em oposição a `taxa_risco_anterior` (`-0,54`) e `log1p_faltas_turma_ant` (`-0,44`).
+- **`PC2` (Reação e Recuperação Frente ao Histórico -- `27,6%`):** dominado por `delta_u1_vs_hist` (`+0,77`), capturando alunos que reagem positivamente mesmo vindo de histórico difícil.
+- **`PC3` (Carga Semestral -- `16,2%`):** puxado fortemente por `n_turmas` (`+0,88`).
 
-axes[1].plot(ks, silhuetas, marker="o")
-axes[1].set_title("Silhueta por número de grupos")
-axes[1].set_xlabel("K")
-axes[1].set_ylabel("Silhueta")
+### 4.3 Projeção exploratória no espaço PCA e UMAP
+
+Antes de ajustar o K-Means, projetamos os dados escalonados em 2 dimensões com o UMAP para enxergar a estrutura local não linear em paralelo à projeção linear do PCA (mantendo o agrupamento sobre o espaço escalonado das 5 variáveis, pois o UMAP distorce distâncias globais):
+
+```{python}
+X_train_pca = pca.transform(X_train_scaled)
+redutor_umap = umap.UMAP(n_components=2, random_state=42)
+X_train_umap = redutor_umap.fit_transform(X_train_scaled)
+
+grafico_espaco = pd.DataFrame({
+    "PC1": X_train_pca[:, 0],
+    "PC2": X_train_pca[:, 1],
+    "UMAP1": X_train_umap[:, 0],
+    "UMAP2": X_train_umap[:, 1],
+    "Desfecho": np.where(
+        df_train["taxa_risco_sem"] >= 0.5,
+        "Alto risco (>= 50%)",
+        "Baixo risco (< 50%)",
+    ),
+})
+
+paleta_risco = {"Baixo risco (< 50%)": "#93c5fd", "Alto risco (>= 50%)": "#dc2626"}
+
+fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.8))
+sns.scatterplot(
+    data=grafico_espaco, x="PC1", y="PC2", hue="Desfecho",
+    hue_order=["Baixo risco (< 50%)", "Alto risco (>= 50%)"],
+    palette=paleta_risco, alpha=0.45, s=16, ax=axes[0],
+)
+axes[0].set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0] * 100:.1f}%)")
+axes[0].set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1] * 100:.1f}%)")
+axes[0].set_title("Projeção Linear PCA — Risco Real (Treino)", fontweight="bold")
+
+sns.scatterplot(
+    data=grafico_espaco, x="UMAP1", y="UMAP2", hue="Desfecho",
+    hue_order=["Baixo risco (< 50%)", "Alto risco (>= 50%)"],
+    palette=paleta_risco, alpha=0.45, s=16, ax=axes[1],
+)
+axes[1].set_title("Projeção Não Linear UMAP — Risco Real (Treino)", fontweight="bold")
 
 plt.tight_layout()
 plt.show()
 ```
 
-O valor `K = 2` atinge a maior Silhueta (cerca de 0,34, com `K = 3` próximo em 0,32 antes de uma queda clara a partir de `K = 4`)
-e separa os alunos diretamente em dois perfis. Ajustamos o K-Means com `K = 2` apenas no treino e aplicamos `.predict()` nos conjuntos de teste e de 2026.2.
+As duas projeções revelam por que um modelo puramente linear ou um único corte simples perde nuances importantes:
 
-## 7. Com `K = 2`
-
-#### 7.1 Plot do grupo
+- **Visão Global Linear (PCA, à esquerda):** os estudantes formam uma nuvem contínua com um gradiente claro de risco ao longo de `PC1` (baixo risco à direita e alto risco à esquerda), mas com zona intermediária sobreposta.
+- **Estrutura Local Não Linear (UMAP, à direita):** ao preservar vizinhanças locais, o UMAP evidencia que os alunos de alto risco não formam um bloco homogêneo, na medida em que aparecem concentrações distintas que reforçam a separação em múltiplos perfis pelo K-Means.
 
 ```{python}
 kmeans = KMeans(n_clusters=2, n_init=10, random_state=42).fit(X_train_scaled)
