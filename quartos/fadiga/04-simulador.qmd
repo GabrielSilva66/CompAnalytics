@@ -1,0 +1,92 @@
+```{python}
+from pathlib import Path
+import joblib
+import pandas as pd
+
+# Carrega o modelo já treinado
+ROOT = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "models").exists())
+artefatos = joblib.load(ROOT / "models" / "pipeline_fadiga.joblib")
+
+escalonador = artefatos["escalonador"]
+pca = artefatos["pca"]
+kmeans = artefatos["kmeans"]
+rf = artefatos["rf"]
+nomes_clusters = artefatos["nomes_clusters"]
+features = artefatos["features"]
+colunas_finais = artefatos["colunas_finais"]
+
+
+def testar_aluno(
+    sigla_curso,
+    media_semestral,
+    variacao_media,
+    n_turmas,
+    aprovacoes_por_semestre,
+    taxa_abandono,
+    faltas_historica,
+    semestres_no_curso,
+    trancamentos_anteriores,
+):
+    aluno = pd.DataFrame([{
+        "media_semestral": media_semestral,
+        "variacao_media": variacao_media,
+        "n_turmas": n_turmas,
+        "aprovacoes_por_semestre": aprovacoes_por_semestre,
+        "taxa_abandono": taxa_abandono,
+        "faltas_historica": faltas_historica,
+        "semestres_no_curso": semestres_no_curso,
+        "trancamentos_anteriores": trancamentos_anteriores,
+    }])
+
+    scaled = escalonador.transform(aluno)
+    pca_coords = pca.transform(scaled)
+    cluster = int(kmeans.predict(pca_coords)[0])
+    perfil = nomes_clusters[cluster]
+
+    df_clf = pd.DataFrame(scaled, columns=features)
+    for col in colunas_finais:
+        if col not in df_clf.columns:
+            df_clf[col] = 0.0
+    if f"sigla_curso_{sigla_curso}" in df_clf.columns:
+        df_clf[f"sigla_curso_{sigla_curso}"] = 1.0
+    if f"perfil_cluster_{perfil}" in df_clf.columns:
+        df_clf[f"perfil_cluster_{perfil}"] = 1.0
+    df_clf = df_clf.reindex(columns=colunas_finais, fill_value=0.0)
+
+    prob = rf.predict_proba(df_clf)[0, 1] * 100
+    status = "VAI TRANCAR (1)" if prob >= 50 else "Continua (0)"
+
+    print(f"Perfil: {perfil} | Risco de Trancamento (próx. 2 sem.): {prob:.1f}% -> {status}")
+
+
+# --- Passe os valores aqui e rode ---
+testar_aluno(
+    sigla_curso="BTI",
+    media_semestral=3.5,
+    variacao_media=-0.7,
+    n_turmas=3,
+    aprovacoes_por_semestre=1.1,
+    taxa_abandono=0.25,
+    faltas_historica=15.0,
+    semestres_no_curso=3,
+    trancamentos_anteriores=0,
+)
+```
+
+<!-- """
+======================================================================================================
+GUIA RÁPIDO DE VALORES DE REFERÊNCIA (BASEADO NOS CENTRÓIDES DO TREINO)
+Cursos válidos para sigla_curso: "BTI", "CC", "EC_NATAL", "ES", "IA"
+
+Variável                  | 1. Regulares (média) | 2. Queda e Faltas (média) | 3. Abandono Crítico (média)
+--------------------------|----------------------|---------------------------|----------------------------
+media_semestral           | 7.25                 | 3.48                      | 5.22
+variacao_media            | +0.42                | -0.70                     | +0.10
+n_turmas                  | 5.16                 | 3.16                      | 2.74
+aprovacoes_por_semestre   | 4.15                 | 1.11                      | 0.96
+taxa_abandono             | 0.06                 | 0.24                      | 0.47
+faltas_historica          | 5.37                 | 15.19                     | 10.78
+semestres_no_curso        | 2.82                 | 2.99                      | 8.70
+trancamentos_anteriores   | 0.00                 | 0.01                      | 1.24
+======================================================================================================
+""" -->
