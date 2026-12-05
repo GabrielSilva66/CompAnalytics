@@ -321,123 +321,117 @@ resumo_cursos_tr
 Cerca de 26% a 61% dos registros por curso no treino estão no primeiro semestre observado
 (`sem_historico_anterior == True`); e em `2026.1` (no conjunto de teste) ingressam as primeiras turmas de
 **Ciência de Dados (`CD`)** e **Engenharia de Computação Caicó (`EC_CAICO`)** na base, com 100%
-sem histórico prévio. Por isso, na Etapa 3 utilizaremos imputação segura ajustada exclusivamente no treino
+sem histórico prévio. Por isso, na [Etapa 3 — Clusterização e Perfis](03-clusterizacao.qmd) utilizaremos imputação segura ajustada exclusivamente no treino
 para não perder esses estudantes no agrupamento.
 
 ---
 
-#### 4. A média de faltas na graduação e o risco
+### 4. A média histórica de faltas e o efeito dos cancelamentos
 
-Conceitualmente, um alto número médio de faltas, acumulado na coluna *faltas_turma_anterior* em ambos os datasets, pode ser visto como um dos fatores principais
-para o risco de insucesso do aluno: se ele não frequenta as aulas, é evidente o maior perigo de reprovação. Esta medida é, portanto, forte candidato a ser parâmetro
-de nossa clusterização.
+Conceitualmente, um alto número médio de faltas por disciplina até o semestre anterior (`faltas_turma_anterior`)
+é um sinal claro de desengajamento. Normalizar pelas disciplinas cursadas (em vez de somar faltas brutas)
+evita distorções ligadas ao tamanho da grade curricular.
 
-Para observar com maior proximidade a relação desta variável com a performance, fazemos as seguintes análises:
-
-#### 4.1 Como a taxa de reposições e reprovações muda com a média de faltas?
+#### 4.1 Como a taxa de risco e de reposições muda com a média anterior de faltas
 
 ```{python}
-# Filtrar registros válidos para a análise
-df_analise_faltas = matriculas_limpas[matriculas_limpas['faltas_turma_anterior'].notna()].copy()
+df_analise_faltas = mat_treino[mat_treino["faltas_turma_anterior"].notna()].copy()
 
-# Agrupar a média acumulada de faltas em faixas
 def faixa_media_faltas(faltas):
     if faltas == 0:
-        return '0 faltas (média)'
-    elif faltas <= 4:
-        return '1-4 faltas (média)'
-    elif faltas <= 8:
-        return '5-8 faltas (média)'
-    elif faltas <= 12:
-        return '9-12 faltas (média)'
-    elif faltas <= 20:
-        return '13-20 faltas (média)'
-    else:
-        return '21+ faltas (média)'
+        return "0 faltas"
+    if faltas <= 4:
+        return "1-4 faltas"
+    if faltas <= 8:
+        return "5-8 faltas"
+    if faltas <= 12:
+        return "9-12 faltas"
+    if faltas <= 20:
+        return "13-20 faltas"
+    return "21+ faltas"
 
-df_analise_faltas['faixa_media_faltas'] = df_analise_faltas['faltas_turma_anterior'].apply(faixa_media_faltas)
-
-# Agregar taxas de reprovação e de reposição por faixa de média acumulada
-consolidado_faltas = df_analise_faltas.groupby('faixa_media_faltas').agg(
-    taxa_reprovacao=('reprovado_oficial', 'mean'),
-    taxa_reposicao=('usou_reposicao_semestre', 'mean'),
-    total_alunos=('id_discente', 'count')
-).reset_index()
-
-# Ordenação das categorias
-ordem_categorias = ['0 faltas (média)', '1-4 faltas (média)', '5-8 faltas (média)', '9-12 faltas (média)', '13-20 faltas (média)', '21+ faltas (média)']
-consolidado_faltas['faixa_media_faltas'] = pd.Categorical(
-    consolidado_faltas['faixa_media_faltas'], categories=ordem_categorias, ordered=True
+ordem_faltas = ["0 faltas", "1-4 faltas", "5-8 faltas", "9-12 faltas", "13-20 faltas", "21+ faltas"]
+df_analise_faltas["faixa_media_faltas"] = pd.Categorical(
+    df_analise_faltas["faltas_turma_anterior"].apply(faixa_media_faltas),
+    categories=ordem_faltas,
+    ordered=True,
 )
-consolidado_faltas = consolidado_faltas.sort_values('faixa_media_faltas')
 
-# Plotar a relação
-fig, ax1 = plt.subplots(figsize=(12, 6))
+consolidado_faltas = (
+    df_analise_faltas.groupby("faixa_media_faltas", observed=False)
+    .agg(
+        taxa_risco=("em_risco", "mean"),
+        taxa_reposicao=("usou_reposicao_semestre", "mean"),
+        total_matriculas=("id_discente", "count"),
+    )
+    .reset_index()
+)
 
-# Barra para a Taxa de Reprovação
+fig, ax1 = plt.subplots(figsize=(11, 5))
 sns.barplot(
     data=consolidado_faltas,
-    x='faixa_media_faltas',
-    y='taxa_reprovacao',
-    alpha=0.7,
-    color='red',
+    x="faixa_media_faltas",
+    y="taxa_risco",
+    alpha=0.78,
+    color="#dc2626",
     ax=ax1,
-    label='Taxa de Reprovação'
 )
-ax1.set_title('Impacto da Média Acumulada de Faltas Anterior na Reprovação e Uso de Reposição')
-ax1.set_xlabel('Média Acumulada de Faltas por Disciplina (Até Semestre Anterior)')
-ax1.set_ylabel('Taxa de Reprovação Oficial', color='red')
-ax1.tick_params(axis='y', labelcolor='red')
-ax1.set_ylim(0, 1.0)
+ax1.set_title("Impacto da Média Histórica de Faltas no Risco e Uso de Reposição (Treino)", fontweight="bold")
+ax1.set_xlabel("Média Acumulada de Faltas por Disciplina (Até Semestre Anterior)")
+ax1.set_ylabel("Taxa de Risco Amplo", color="#dc2626")
+ax1.tick_params(axis="y", labelcolor="#dc2626")
+ax1.set_ylim(0, 0.85)
 
-# Linha para a Taxa de Reposição
 ax2 = ax1.twinx()
 sns.lineplot(
     data=consolidado_faltas,
-    x='faixa_media_faltas',
-    y='taxa_reposicao',
-    marker='o',
-    color='blue',
+    x="faixa_media_faltas",
+    y="taxa_reposicao",
+    marker="o",
+    color="#2563eb",
     linewidth=2.5,
     ax=ax2,
-    label='Taxa de Reposição'
 )
-ax2.set_ylabel('Taxa de Execução de Reposição', color='blue')
-ax2.tick_params(axis='y', labelcolor='blue')
-ax2.set_ylim(0, 0.3)
+ax2.set_ylabel("Taxa de Reposição", color="#2563eb")
+ax2.tick_params(axis="y", labelcolor="#2563eb")
+ax2.set_ylim(0, 0.25)
 
-# Adicionar rótulos numéricos nas barras
-for idx, row in consolidado_faltas.reset_index(drop=True).iterrows():
-    ax1.text(
-        idx,
-        row['taxa_reprovacao'] + 0.02,
-        f"{row['taxa_reprovacao']:.1%}",
-        ha='center',
-        color='black',
-        fontweight='bold'
-    )
+for idx, row in consolidado_faltas.iterrows():
+    ax1.text(idx, row["taxa_risco"] + 0.02, f"{row['taxa_risco']:.1%}", ha="center", fontweight="bold", fontsize=9.5)
 
 plt.tight_layout()
 plt.show()
 
-display(consolidado_faltas)
+consolidado_faltas.round(3)
 ```
 
-**Apontar o valor**. dizer que o resto é obvio;
+#### 4.2 Por que o grupo com média de `0` faltas anteriores tem risco elevado?
+
+Ao observar o gráfico acima, nota-se um formato em **"U"**: entre `1–4` faltas o risco é de apenas **`19,8%`**,
+subindo de monotnicamente até **`65,1%`** em `21+` faltas.
+
+No entanto, na faixa de **`0` faltas** ele começa alto (**`45,7%`**).
+Investigamos os desfechos dessas matrículas com `faltas_turma_anterior == 0` no treino para entender o
+fenômeno:
 
 ```{python}
-df_zero_faltas_med = matriculas_limpas[matriculas_limpas['faltas_turma_anterior'] == 0]
+df_zero_faltas = mat_treino[mat_treino["faltas_turma_anterior"] == 0]
+tabela_status_zero = df_zero_faltas["resultado_disciplina"].value_counts().reset_index()
+tabela_status_zero.columns = ["Resultado da Disciplina", "Quantidade"]
+tabela_status_zero["Porcentagem (%)"] = (
+    tabela_status_zero["Quantidade"] / tabela_status_zero["Quantidade"].sum() * 100
+).round(2)
 
-tabela_status_med_zero = df_zero_faltas_med['resultado_disciplina'].value_counts().reset_index()
-tabela_status_med_zero.columns = ['Resultado da Disciplina', 'Quantidade de Alunos']
-tabela_status_med_zero['Porcentagem'] = (tabela_status_med_zero['Quantidade de Alunos'] / tabela_status_med_zero['Quantidade de Alunos'].sum()) * 100
-
-print("--- Distribuição de Status para Alunos com Média de 0 Faltas Anterior ---")
-display(tabela_status_med_zero.style.format({'Porcentagem': '{:.2f}%'}).hide(axis='index'))
+tabela_status_zero
 ```
 
-**Explicar o número de reprovações para alunos com 0 faltas. Falar do status CANCELADO**
+A explicação está na forma na qual o SIGAA trata os registros. Cerca de **27,1%** desse grupo corresponde
+a vínculos encerrados antes ou sem registro de frequência (`CANCELADO` = `15,79%`, `DESISTENCIA` = `6,68%`, `TRANCADO` = `4,60%`).
+Alunos que cancelaram ou trancaram todas as disciplinas em semestres anteriores acumulam `0` faltas registradas,
+mas mantêm alta probabilidade de repetir o abandono. Além disso, a distribuição de `faltas_turma_anterior`
+possui forte assimetria positiva (cauda longa em `21+` faltas), o que justifica aplicar `log1p` na [Etapa 3 — Clusterização e Perfis](03-clusterizacao.qmd).
 
+---
 
 ### 5. Analisando quedas de desempenho como fator de risco
 
