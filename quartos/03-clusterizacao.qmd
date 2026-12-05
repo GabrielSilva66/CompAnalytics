@@ -24,13 +24,31 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from scipy.stats import kruskal
+
+from sklearn.cluster import KMeans
 from sklearn.compose import ColumnTransformer
+from sklearn.decomposition import PCA
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.feature_selection import f_classif
 from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+    ConfusionMatrixDisplay,
+    confusion_matrix,
+    davies_bouldin_score,
+    f1_score,
+    roc_auc_score,
+    silhouette_score,
+)
+from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
+import umap
+
 sns.set_theme(style="whitegrid", context="notebook")
 
-ROOT = Path(".") if Path("data/processed").exists() else Path("../..")
+ROOT = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "data" / "processed").exists())
 resumo = pd.read_parquet(ROOT / "data" / "processed" / "resumo_aluno_semestre.parquet")
 
 FEATURES = [
@@ -49,9 +67,9 @@ FEATURES_SCALED = [
 ]
 
 elegiveis = resumo[resumo["nota_u1_mean"].notna()].copy()
-df_train = elegiveis[elegiveis["split_temporal"] == "treino_val"].copy()
-df_test = elegiveis[elegiveis["split_temporal"] == "teste"].copy()
-df_prod = elegiveis[elegiveis["split_temporal"] == "producao_2026_2"].copy()
+df_train = elegiveis[elegiveis["split_temporal"] == "treino_val"].copy().reset_index(drop=True)
+df_test = elegiveis[elegiveis["split_temporal"] == "teste"].copy().reset_index(drop=True)
+df_prod = elegiveis[elegiveis["split_temporal"] == "producao_2026_2"].copy().reset_index(drop=True)
 
 print("Treino:", df_train.shape, "| Teste (2026.1):", df_test.shape, "| 2026.2:", df_prod.shape)
 ```
