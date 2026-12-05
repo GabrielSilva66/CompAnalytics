@@ -1,0 +1,65 @@
+```{python}
+from pathlib import Path
+import joblib
+import pandas as pd
+
+# Carrega o modelo já treinado
+ROOT = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "models").exists())
+artefatos = joblib.load(ROOT / "models" / "pipeline_risco_u1.joblib")
+
+preprocess = artefatos["preprocess"]
+kmeans = artefatos["kmeans"]
+rf = artefatos["rf"]
+nomes_perfis = artefatos["nomes_perfis"]
+colunas_finais = artefatos["colunas_finais"]
+features_scaled = artefatos["features_scaled"]
+
+
+def testar_aluno(n_turmas, nota_u1, delta_u1, risco_ant, faltas_ant):
+    aluno = pd.DataFrame([{
+        "n_turmas": n_turmas,
+        "nota_u1_mean": nota_u1,
+        "delta_u1_vs_hist": delta_u1,
+        "taxa_risco_anterior": risco_ant,
+        "faltas_turma_anterior": faltas_ant,
+    }])
+
+    scaled = preprocess.transform(aluno)
+    cluster = kmeans.predict(scaled)[0]
+
+    df_clf = pd.DataFrame(scaled, columns=features_scaled)
+    for cid in [0, 1, 2]:
+        df_clf[f"cluster_id_{cid}"] = 1.0 if cluster == cid else 0.0
+    df_clf = df_clf.reindex(columns=colunas_finais, fill_value=0.0)
+
+    prob = rf.predict_proba(df_clf)[0, 1] * 100
+    status = "EM RISCO (1)" if prob >= 50 else "Sem risco (0)"
+
+    print(f"Perfil: {nomes_perfis[cluster]} | Risco: {prob:.1f}% -> {status}")
+
+
+# --- Passe os valores aqui e rode ---
+testar_aluno(
+    n_turmas=4,
+    nota_u1=3.5,
+    delta_u1=-2.0,
+    risco_ant=0.35,
+    faltas_ant=10.0,
+)
+```
+
+<!-- """
+=========================================================================================
+GUIA RÁPIDO DE VALORES DE REFERÊNCIA (BASEADO NOS CENTRÓIDES DO TREINO)
+Use esta tabela para simular cenários realistas durante a demonstração:
+
+Variável               | Estável (Baixo Risco) | Em Recuperação (Médio) | Crítico (Alto Risco)
+-----------------------|-----------------------|------------------------|---------------------
+n_turmas               | 5 a 6   (média: 5.29) | 3 a 4   (média: 3.66)  | 2 a 4  (média: 3.23)
+nota_u1_mean           | 7.0 a 9.0 (méd: 7.21) | 6.5 a 8.0 (méd: 6.76)  | 0.0 a 3.5 (méd: 2.0)
+delta_u1_vs_hist       | -0.5 a +0.5  (0.08)   | +1.5 a +3.5  (+2.36)   | -4.0 a -1.5 (-2.52)
+taxa_risco_anterior    | 0.00 a 0.20  (0.15)   | 0.45 a 0.70  (0.56)    | 0.45 a 0.75 (0.54)
+faltas_turma_anterior  | 0.0 a 5.0    (4.42)   | 10.0 a 16.0  (13.72)   | 10.0 a 16.0 (11.91)
+=========================================================================================
+
+""" -->
