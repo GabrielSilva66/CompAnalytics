@@ -293,12 +293,127 @@ resumo_clusters["trancou_teste_pct"] = (
 resumo_clusters
 ```
 
-### 3.4 Perfil Estatístico e Confirmação do Risco (Efeito Temporal)
-
 A sumarização das variáveis por cluster revela a anatomia da evasão na universidade e comprova que os agrupamentos criados sem conhecer a variável alvo possuem forte validação temporal (do Treino para o Teste em 2025.2):
 
 * **1. Regulares (Baixo Risco):** Representa a massa de alunos com trajetória saudável. Mantêm média alta (7,3), são aprovados em cerca de 4 turmas por semestre e têm baixíssimo abandono (5,9%). Neste grupo, a taxa real de trancamento no futuro (teste) foi de apenas **2,5%**.
 * **2. Queda e Faltas (Alto Risco):** É o aluno em franca dificuldade acadêmica. A média despenca para 3,5 e o ritmo cai para apenas ~1 aprovação por semestre. A taxa de abandono sobe para 23,7%, fazendo com que o risco de evasão no teste salte para **15,2%** (cerca de 6 vezes maior que os regulares).
-* **3. Abandono Crítico (Risco Extremo):** É o perfil do aluno "fantasma". Curiosamente, a média (5,2) é maior que a do grupo 2, mas isso ocorre porque este aluno formaliza a desistência antes de reprovar: a taxa de abandono atinge impressionantes 47% das disciplinas. Como resultado, **17,2%** destes estudantes trancaram o curso no conjunto de teste.
+* **3. Abandono Crítico (Risco Extremo):** É o perfil do aluno "fantasma". Curiosamente, a média (5,2) é maior que a do grupo 2, a taxa de abandono atinge impressionantes 47% das disciplinas. Como resultado, **17,2%** destes estudantes trancaram o curso no conjunto de teste.
 
-**Conclusão Preditiva:** A clusterização isolou o risco. Pertencer aos perfis 2 ou 3 funciona como um alerta prévio fortíssimo, indicando que o aluno tem entre 15% e 17% de chance de trancamento no semestre seguinte.
+**Conclusão Preditiva:** A clusterização isolou o risco. Pertencer aos perfis 2 ou 3 funciona como um alerta prévio fortíssimo.
+---
+
+## 4. Classificador Supervisionado e Matriz de Confusão
+
+### 4.1 Preparação da matriz final ($X$ escalonado + curso + cluster)
+
+Combinamos as 8 variáveis escalonadas com a identificação do curso e o perfil encontrado pelo K-Means:
+
+```{python}
+treino_scaled_df = pd.DataFrame(X_treino_scaled, columns=features)
+teste_scaled_df = pd.DataFrame(X_teste_scaled, columns=features)
+
+categorias_juntas = pd.concat([
+   treino[["sigla_curso", "perfil_cluster"]],
+   teste[["sigla_curso", "perfil_cluster"]],
+], ignore_index=True)
+
+dummies = pd.get_dummies(categorias_juntas, dtype=float)
+dummies_treino = dummies.iloc[: len(treino)].reset_index(drop=True)
+dummies_teste = dummies.iloc[len(treino) :].reset_index(drop=True)
+
+
+X_treino_final = pd.concat([treino_scaled_df, dummies_treino], axis=1)
+X_teste_final = pd.concat([teste_scaled_df, dummies_teste], axis=1)
+
+y_treino = treino["vai_trancar"]
+y_teste = teste["vai_trancar"]
+
+print(f"Dimensão final para o classificador: {X_treino_final.shape[1]} colunas")
+```
+
+### 4.2 Treinamento e avaliação no Teste (ROC-AUC e F1-Score)
+
+Como a classe 1 é minoritária (6,5% no teste), usamos class_weight="balanced" nos dois modelos clássicos, Regressão Logística e Random Forest, e avaliamos com duas métricas complementares:
+
+- **ROC-AUC:** mede a qualidade geral do ranking de risco de 0 a 1;
+- **F1-Score:** resume o equilíbrio entre precisão e captura da classe positiva.
+
+```{python}
+modelos = {
+   "Regressão Logística": LogisticRegression(
+      max_iter=2000, class_weight="balanced", random_state=42
+   ),
+   "Random Forest": RandomForestClassifier(
+      n_estimators=300, max_depth=7, min_samples_leaf=20,
+      class_weight="balanced", random_state=42,
+   ),
+}
+
+resultados_teste = []
+predicoes_teste = {}
+
+for nome, modelo in modelos.items():
+   modelo.fit(X_treino_final, y_treino)
+   probabilidade = modelo.predict_proba(X_teste_final)[:, 1]
+   classe_prevista = modelo.predict(X_teste_final)
+   predicoes_teste[nome] = classe_prevista
+
+   resultados_teste.append({
+      "modelo": nome,
+      "ROC_AUC": round(roc_auc_score(y_teste, probabilidade), 3),
+      "F1_Score": round(f1_score(y_teste, classe_prevista), 3),
+   })
+
+pd.DataFrame(resultados_teste)
+```
+
+### 4.3 Avaliação com Matriz de Confusão no conjunto de teste
+
+A Matriz de Confusão mostra exatamente quantos alunos de `2025.2` cada modelo acertou ou errou ao prever os trancamentos de `2026`:
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.5))
+
+for ax, (nome, classe_prevista) in zip(axes, predicoes_teste.items()):
+   matriz = confusion_matrix(y_teste, classe_prevista)
+   ConfusionMatrixDisplay(
+      matriz, display_labels=["Continuou (0)", "Trancou (1)"]
+   ).plot(cmap="Blues", colorbar=False, ax=ax)
+   ax.set_title(f"Matriz de Confusão — {nome}", fontweight="bold")
+   ax.grid(False)
+
+plt.tight_layout()
+plt.show()
+```
+
+### Resultados da Classificação e Matriz de Confusão
+
+O **Random Forest** apresentou o melhor desempenho, com **ROC-AUC de 0,856** (excelente capacidade de ranquear alunos em risco) e **F1-Score de 0,332** (esperado devido à raridade do trancamento).
+
+Analisando a Matriz de Confusão, o modelo adotou uma postura preventiva: identificou 82 evasões reais e acertou 1.349 permanências, ao custo de 298 "alarmes falsos" e deixando passar apenas 32 evasões reais, um cenário superior à Regressão Logística, que gerou 367 alarmes falsos.
+
+**Conclusão Prática:**
+Os falsos positivos inviabilizam ações acadêmicas automáticas, mas o alto ROC-AUC entrega à coordenação uma "lista de prioridades" confiável para focar esforços de tutoria e intervenção nos alunos com maior risco.
+
+### 4.4 Variáveis mais importantes no Random Forest
+
+```{python}
+importancias = (
+   pd.Series(modelos["Random Forest"].feature_importances_, index=X_treino_final.columns)
+   .sort_values()
+   .tail(10)
+)
+
+fig, ax = plt.subplots(figsize=(8.0, 4.5))
+importancias.plot(kind="barh", color="#2563eb", ax=ax)
+ax.set_title("Top 10 Variáveis Mais Importantes (Random Forest)", fontweight="bold")
+ax.set_xlabel("Importância relativa")
+plt.tight_layout()
+plt.show()
+```
+
+**Principais conclusões da análise preditiva:**
+
+* **Validação da Engenharia de Atributos:** Os resultados confirmam o alto valor da etapa de Análise Exploratória de Dados (EDA). O esforço em sintetizar novas variáveis a partir do histórico bruto garantiu um salto no poder preditivo do classificador.
+* **Comportamento Sistêmico:** O modelo matemático comprovou que o trancamento não ocorre por um único fator isolado, mas reflete uma combinação de histórico recente e engajamento contínuo do aluno com a estrutura do curso.
+* **Variáveis Determinantes:** Atributos que capturam o contexto e o "momento" do aluno assumiram a liderança do algoritmo. Fatores como o ritmo de aprovações (`aprovacoes_por_semestre`), a média recente (`media_semestral`), o tempo de vínculo (`semestres_no_curso`), a taxa de abandono e o perfil comportamental (Cluster Regular vs. Risco) provaram ser muito mais determinantes para a predição do que métricas isoladas tradicionais.
