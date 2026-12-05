@@ -5,6 +5,7 @@ pyarrow
 matplotlib
 seaborn
 scikit-learn
+umap-learn
 lightgbm
 shap
 jupyter

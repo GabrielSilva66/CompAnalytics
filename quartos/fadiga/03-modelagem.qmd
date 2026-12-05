@@ -1,0 +1,419 @@
+---
+title: "Fadiga 3 — Escalonamento, PCA, K-Means e Classificador"
+subtitle: "Padronização das variáveis, redução de dimensionalidade, perfis em clusters e previsão no conjunto de teste"
+date: today
+---
+
+## Roteiro da modelagem
+
+A partir das **8 variáveis selecionadas** na [etapa exploratória](02-exploratoria.qmd), seguimos a sequência clássica de aprendizado de máquina:
+
+1. **Scale (`StandardScaler`):** deixar todas as variáveis na mesma escala;
+2. **PCA:** reduzir a dimensionalidade preservando pelo menos `80%` da variância;
+3. **K-Means:** escolher o número de grupos ($k$) e encontrar os perfis de fadiga;
+4. **Classificador:** treinar **Regressão Logística** e **Random Forest** e avaliar no conjunto de **teste (`2025.2`)** com **ROC-AUC**, **F1-Score** e **Matriz de Confusão**.
+
+```{python}
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.cluster import KMeans
+import umap
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (
+   silhouette_score,
+   roc_auc_score,
+   f1_score,
+   confusion_matrix,
+   ConfusionMatrixDisplay,
+)
+
+sns.set_theme(style="whitegrid", context="notebook")
+
+ROOT = Path(".") if Path("data/processed").exists() else Path("../..")
+PROCESSED_DIR = ROOT / "data" / "processed"
+
+dados = pd.read_parquet(PROCESSED_DIR / "fadiga_modelagem.parquet")
+
+features = [
+   "media_semestral",
+   "variacao_media",
+   "n_turmas",
+   "aprovacoes_por_semestre",
+   "taxa_abandono",
+   "faltas_historica",
+   "semestres_no_curso",
+   "trancamentos_anteriores",
+]
+
+treino = dados[dados["conjunto"] == "treino"].copy().reset_index(drop=True)
+teste = dados[dados["conjunto"] == "teste"].copy().reset_index(drop=True)
+
+print(f"Treino: {len(treino):,} linhas | Teste (2025.2): {len(teste):,} linhas")
+```
+
+---
+
+## 1. Escalonamento 
+
+Como os valores ausentes já foram tratados na etapa anterior, aplicamos diretamente o `StandardScaler` para deixar todas as colunas com média `0` e desvio-padrão `1` (evitando que `faltas_historica` domine variáveis entre `0` e `1`, como `taxa_abandono`).
+
+
+```{python}
+escalonador = StandardScaler()
+
+X_treino_scaled = escalonador.fit_transform(treino[features])
+X_teste_scaled = escalonador.transform(teste[features])
+
+pd.DataFrame(X_treino_scaled, columns=features).describe().T[["mean", "std", "min", "max"]].round(2)
+```
+
+---
+
+## 2. Redução de dimensionalidade com PCA
+
+### 2.1 Variância explicada e definição do número de componentes
+
+Ajustamos o PCA inicialmente com todas as 9 dimensões para visualizar quanta informação cada componente concentra:
+
+```{python}
+pca_completo = PCA(random_state=42)
+pca_completo.fit(X_treino_scaled)
+
+variancia_individual = pca_completo.explained_variance_ratio_ * 100
+variancia_acumulada = np.cumsum(variancia_individual)
+
+tabela_pca = pd.DataFrame({
+   "componente": [f"PC{i}" for i in range(1, len(features) + 1)],
+   "variancia_pct": variancia_individual.round(1),
+   "acumulada_pct": variancia_acumulada.round(1),
+})
+
+fig, ax = plt.subplots(figsize=(8.0, 4.0))
+ax.bar(tabela_pca["componente"], tabela_pca["variancia_pct"], color="#3b82f6", alpha=0.85, label="Individual")
+ax.plot(tabela_pca["componente"], tabela_pca["acumulada_pct"], color="#dc2626", marker="o", linewidth=2.2, label="Acumulada")
+ax.axhline(80, color="#16a34a", linestyle="--", linewidth=1.3, label="80%")
+ax.set_ylim(0, 108)
+ax.set_title("Scree Plot - Variância Explicada pelo PCA", fontweight="bold")
+ax.set_ylabel("% da Variância")
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+tabela_pca
+```
+
+Os **4 primeiros componentes (`PC1` a `PC4`)** já acumulam **`80,8%`** da variância total das 8 variáveis. Definimos então `n_components = 4`.
+
+### 2.2 Significado dos 4 componentes selecionados
+
+```{python}
+pca = PCA(n_components=4, random_state=42)
+X_treino_pca = pca.fit_transform(X_treino_scaled)
+X_teste_pca = pca.transform(X_teste_scaled)
+
+pesos_pca = pd.DataFrame(
+   pca.components_.T,
+   index=features,
+   columns=["PC1", "PC2", "PC3", "PC4"],
+).round(2)
+
+fig, ax = plt.subplots(figsize=(7.2, 4.6))
+sns.heatmap(pesos_pca, annot=True, fmt="+.2f", cmap="RdBu_r", center=0, vmin=-1, vmax=1, linewidths=0.6, ax=ax)
+ax.set_title("Pesos (Loadings) das Variáveis em PC1–PC4", fontweight="bold")
+plt.tight_layout()
+plt.show()
+```
+
+### 2.3 Interpretação dos Componentes Principais (PCA)
+
+A análise dos pesos (*loadings*) traduz as dimensões matemáticas em perfis comportamentais claros, fundamentando o agrupamento do K-Means:
+
+* **PC1 (Desempenho e Engajamento):** Puxado por aprovações (+0,53) e média (+0,41), em oposição às faltas (-0,36). Separa o aluno ativo do desengajado.
+* **PC2 (Retenção e Atraso):** Dominado pelo histórico de trancamentos (+0,52) e semestres no curso (+0,51). Reflete a bagagem e o atraso acumulado do estudante.
+* **PC3 (Instabilidade de Rendimento):** Fortemente associado à variação da média (+0,78). Isola alunos com oscilações bruscas entre os semestres.
+* **PC4 (Comportamento de Evasão):** Contraste direto entre a taxa de abandono formal (+0,70) e o acúmulo de faltas (-0,49). Diferencia quem oficializa a desistência nas turmas de quem apenas cessa a frequência.
+
+### 2.4 Visualização do Espaço de Risco (PCA vs. UMAP)
+
+Antes de rodar o K-Means no PCA, projetamos os dados escalonados em 2 dimensões com o **UMAP** para enxergar a distribuição dos alunos (mantendo o K-Means rodando sobre o PCA, pois o UMAP distorce distâncias globais):
+
+```{python}
+redutor_umap = umap.UMAP(n_components=2, random_state=42)
+X_treino_umap = redutor_umap.fit_transform(X_treino_scaled)
+
+grafico_grupos = pd.DataFrame({
+   "PC1": X_treino_pca[:, 0],
+   "PC2": X_treino_pca[:, 1],
+   "UMAP1": X_treino_umap[:, 0],
+   "UMAP2": X_treino_umap[:, 1],
+   "Desfecho": treino["vai_trancar"].map({0: "Continuou", 1: "Trancou"}),
+})
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 5))
+sns.scatterplot(
+   data=grafico_grupos, x="PC1", y="PC2", hue="Desfecho",
+   palette={"Continuou": "#93c5fd", "Trancou": "#dc2626"},
+   alpha=0.55, s=18, ax=axes[0],
+)
+axes[0].set_title("Projeção PCA dos Alunos (Treino)", fontweight="bold")
+
+sns.scatterplot(
+   data=grafico_grupos, x="UMAP1", y="UMAP2", hue="Desfecho",
+   palette={"Continuou": "#93c5fd", "Trancou": "#dc2626"},
+   alpha=0.5, s=20, ax=axes[1],
+)
+axes[1].set_title("Projeção UMAP dos Alunos (Treino)", fontweight="bold")
+
+
+plt.tight_layout()
+plt.show()
+```
+
+
+A análise conjunta das projeções bidimensionais do conjunto de treino ilustra a complexidade da fronteira de decisão entre os alunos que continuaram e os que evadiram:
+
+* **Visão Global Linear (PCA, à esquerda):** O gráfico revela um gradiente contínuo de risco. A classe majoritária (azul) concentra-se à direita inferior, enquanto os casos de trancamento (vermelho) tende a ficar mais disperso no centro. A forte sobreposição demonstra que uma simples regressão linear teria dificuldades em separar os grupos.
+* **Estrutura Não Linear Local (UMAP, à direita):** Ao focar nas vizinhanças locais, o UMAP desdobra a massa de dados e revela que a evasão não é um fenómeno homogéneo. Os alunos em risco agrupam-se em múltiplos pequenos grupos, além de alguns casos dispersos.
+
+---
+
+## 3. Clusterização com K-Means
+
+### 3.1 Definição do número de grupos ($k$)
+
+Testamos de $k = 2$ até $k = 6$ nos 4 componentes do PCA, avaliando o **Método do Cotovelo (Inércia)** e o **Coeficiente de Silhueta**:
+
+```{python}
+metricas_k = []
+for k in range(2, 7):
+   modelo_k = KMeans(n_clusters=k, n_init=20, random_state=42)
+   rotulos_k = modelo_k.fit_predict(X_treino_pca)
+   silhueta = silhouette_score(X_treino_pca, rotulos_k, sample_size=4000, random_state=42)
+   metricas_k.append({"k": k, "inercia": round(modelo_k.inertia_, 0), "silhueta": round(silhueta, 3)})
+
+tabela_k = pd.DataFrame(metricas_k)
+
+fig, axes = plt.subplots(1, 2, figsize=(11.0, 3.8))
+sns.lineplot(data=tabela_k, x="k", y="inercia", marker="o", linewidth=2.2, color="#2563eb", ax=axes[0])
+axes[0].set_title("Método do Cotovelo (menor = mais compacto)", fontweight="bold")
+
+sns.lineplot(data=tabela_k, x="k", y="silhueta", marker="o", linewidth=2.2, color="#16a34a", ax=axes[1])
+axes[1].set_title("Coeficiente de Silhueta (maior = mais separado)", fontweight="bold")
+
+plt.tight_layout()
+plt.show()
+
+tabela_k
+```
+
+A análise simultânea das métricas confirma **`k = 3`** como o número ideal de agrupamentos. É neste ponto que a inércia sofre sua última queda acentuada (formando o "cotovelo") e o **Coeficiente de Silhueta atinge seu pico máximo (`0,394`)**. Este valor indique que existem algumas sobreposições nas fronteiras dos clusters.
+
+### 3.2 Criação e interpretação dos 3 clusters
+
+Ajustamos o `KMeans(n_clusters=3)` no treino e projetamos também os alunos do teste nos mesmos centróides:
+
+```{python}
+kmeans = KMeans(n_clusters=3, n_init=20, random_state=42)
+treino["cluster_id"] = kmeans.fit_predict(X_treino_pca)
+teste["cluster_id"] = kmeans.predict(X_teste_pca)
+
+# Nomeia os 3 grupos em ordem crescente de risco no treino
+ordem_risco = treino.groupby("cluster_id")["vai_trancar"].mean().sort_values().index
+nomes_clusters = {
+   ordem_risco[0]: "1. Regulares",
+   ordem_risco[1]: "2. Queda e Faltas",
+   ordem_risco[2]: "3. Abandono Crítico",
+}
+
+treino["perfil_cluster"] = treino["cluster_id"].map(nomes_clusters)
+teste["perfil_cluster"] = teste["cluster_id"].map(nomes_clusters)
+```
+
+Visualizamos os 3 grupos encontrados pelo K-Means tanto no plano do PCA (`PC1 × PC2`) quanto na projeção do UMAP:
+
+```{python}
+grafico_clusters = pd.DataFrame({
+   "PC1": X_treino_pca[:, 0],
+   "PC2": X_treino_pca[:, 1],
+   "UMAP1": X_treino_umap[:, 0],
+   "UMAP2": X_treino_umap[:, 1],
+   "Perfil": treino["perfil_cluster"],
+})
+
+ordem_perfis = ["1. Regulares", "2. Queda e Faltas", "3. Abandono Crítico"]
+cores_perfis = ["#2563eb", "#f59e0b", "#dc2626"]
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 5))
+sns.scatterplot(
+   data=grafico_clusters, x="PC1", y="PC2", hue="Perfil",
+   hue_order=ordem_perfis, palette=cores_perfis, alpha=0.5, s=20, ax=axes[0],
+)
+axes[0].set_title("Clusters do K-Means no PCA (PC1 × PC2)", fontweight="bold")
+
+sns.scatterplot(
+   data=grafico_clusters, x="UMAP1", y="UMAP2", hue="Perfil",
+   hue_order=ordem_perfis, palette=cores_perfis, alpha=0.5, s=20, ax=axes[1],
+)
+axes[1].set_title("Clusters do K-Means projetados no UMAP", fontweight="bold")
+
+plt.tight_layout()
+plt.show()
+```
+
+### 3.3 Visualização e Validação dos Perfis de Risco
+
+A projeção dos três clusters encontrados pelo K-Means em ambos os espaços bidimensionais comprova que os agrupamentos não são cortes matemáticos arbitrários, mas sim representações fiéis do comportamento estudantil:
+
+* **O Gradiente de Risco (PCA, à esquerda):** O espaço linear é dividido de forma muito clara. O grupo "1. Regulares" (azul) domina a zona de alto desempenho (PC1 positivo). O "3. Abandono Crítico" (vermelho) concentra-se no extremo oposto (baixo engajamento e alto histórico de retenção). O grupo "2. Queda e Faltas" (laranja) ocupa exatamente o espaço intermédio.
+* **A Zona de Transição (UMAP, à direita):** Esta é a prova visual definitiva da qualidade da clusterização. Embora o K-Means não tenha sido treinado sobre o UMAP, as cores mapeiam perfeitamente as estruturas topológicas complexas dos dados. O perfil "Abandono Crítico" captura com precisão as "ilhas" periféricas de alto risco. Já o perfil "Queda e Faltas" funciona visual e comportamentalmente como uma "ponte" de transição entre a massa principal e a evasão.
+* **Conclusão:** A forte coesão visual dos grupos garante que a variável `perfil_cluster` introduzirá um sinal preditivo altamente fiável e estruturado para alimentar o modelo classificador final (Random Forest).
+
+### 3.4 Perfil Estatístico e Confirmação do Risco (Efeito Temporal)
+
+```{python}
+resumo_clusters = treino.groupby("perfil_cluster").agg(
+   alunos_treino=("id_discente", "size"),
+   media_semestral=("media_semestral", "mean"),
+   aprovacoes_sem=("aprovacoes_por_semestre", "mean"),
+   taxa_abandono_pct=("taxa_abandono", lambda s: s.mean() * 100),
+   trancou_treino_pct=("vai_trancar", lambda s: s.mean() * 100),
+).round(1)
+
+resumo_clusters["trancou_teste_pct"] = (
+    teste.groupby("perfil_cluster")["vai_trancar"].mean() * 100
+).round(1)
+
+resumo_clusters
+```
+
+A sumarização das variáveis por cluster revela a anatomia da evasão na universidade e comprova que os agrupamentos criados sem conhecer a variável alvo possuem forte validação temporal (do Treino para o Teste em 2025.2):
+
+* **1. Regulares (Baixo Risco):** Representa a massa de alunos com trajetória saudável. Mantêm média alta (7,3), são aprovados em cerca de 4 turmas por semestre e têm baixíssimo abandono (5,9%). Neste grupo, a taxa real de trancamento no futuro (teste) foi de apenas **2,5%**.
+* **2. Queda e Faltas (Alto Risco):** É o aluno em franca dificuldade acadêmica. A média despenca para 3,5 e o ritmo cai para apenas ~1 aprovação por semestre. A taxa de abandono sobe para 23,7%, fazendo com que o risco de evasão no teste salte para **15,2%** (cerca de 6 vezes maior que os regulares).
+* **3. Abandono Crítico (Risco Extremo):** É o perfil do aluno "fantasma". Curiosamente, a média (5,2) é maior que a do grupo 2, a taxa de abandono atinge impressionantes 47% das disciplinas. Como resultado, **17,2%** destes estudantes trancaram o curso no conjunto de teste.
+
+**Conclusão Preditiva:** A clusterização isolou o risco. Pertencer aos perfis 2 ou 3 funciona como um alerta prévio fortíssimo.
+---
+
+## 4. Classificador Supervisionado e Matriz de Confusão
+
+### 4.1 Preparação da matriz final ($X$ escalonado + curso + cluster)
+
+Combinamos as 8 variáveis escalonadas com a identificação do curso e o perfil encontrado pelo K-Means:
+
+```{python}
+treino_scaled_df = pd.DataFrame(X_treino_scaled, columns=features)
+teste_scaled_df = pd.DataFrame(X_teste_scaled, columns=features)
+
+categorias_juntas = pd.concat([
+   treino[["sigla_curso", "perfil_cluster"]],
+   teste[["sigla_curso", "perfil_cluster"]],
+], ignore_index=True)
+
+dummies = pd.get_dummies(categorias_juntas, dtype=float)
+dummies_treino = dummies.iloc[: len(treino)].reset_index(drop=True)
+dummies_teste = dummies.iloc[len(treino) :].reset_index(drop=True)
+
+
+X_treino_final = pd.concat([treino_scaled_df, dummies_treino], axis=1)
+X_teste_final = pd.concat([teste_scaled_df, dummies_teste], axis=1)
+
+y_treino = treino["vai_trancar"]
+y_teste = teste["vai_trancar"]
+
+print(f"Dimensão final para o classificador: {X_treino_final.shape[1]} colunas")
+```
+
+### 4.2 Treinamento e avaliação no Teste (ROC-AUC e F1-Score)
+
+Como a classe 1 é minoritária (6,5% no teste), usamos class_weight="balanced" nos dois modelos clássicos, Regressão Logística e Random Forest, e avaliamos com duas métricas complementares:
+
+- **ROC-AUC:** mede a qualidade geral do ranking de risco de 0 a 1;
+- **F1-Score:** resume o equilíbrio entre precisão e captura da classe positiva.
+
+```{python}
+modelos = {
+   "Regressão Logística": LogisticRegression(
+      max_iter=2000, class_weight="balanced", random_state=42
+   ),
+   "Random Forest": RandomForestClassifier(
+      n_estimators=300, max_depth=7, min_samples_leaf=20,
+      class_weight="balanced", random_state=42,
+   ),
+}
+
+resultados_teste = []
+predicoes_teste = {}
+
+for nome, modelo in modelos.items():
+   modelo.fit(X_treino_final, y_treino)
+   probabilidade = modelo.predict_proba(X_teste_final)[:, 1]
+   classe_prevista = modelo.predict(X_teste_final)
+   predicoes_teste[nome] = classe_prevista
+
+   resultados_teste.append({
+      "modelo": nome,
+      "ROC_AUC": round(roc_auc_score(y_teste, probabilidade), 3),
+      "F1_Score": round(f1_score(y_teste, classe_prevista), 3),
+   })
+
+pd.DataFrame(resultados_teste)
+```
+
+### 4.3 Avaliação com Matriz de Confusão no conjunto de teste
+
+A Matriz de Confusão mostra exatamente quantos alunos de `2025.2` cada modelo acertou ou errou ao prever os trancamentos de `2026`:
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.5))
+
+for ax, (nome, classe_prevista) in zip(axes, predicoes_teste.items()):
+   matriz = confusion_matrix(y_teste, classe_prevista)
+   ConfusionMatrixDisplay(
+      matriz, display_labels=["Continuou (0)", "Trancou (1)"]
+   ).plot(cmap="Blues", colorbar=False, ax=ax)
+   ax.set_title(f"Matriz de Confusão — {nome}", fontweight="bold")
+   ax.grid(False)
+
+plt.tight_layout()
+plt.show()
+```
+
+### Resultados da Classificação e Matriz de Confusão
+
+O **Random Forest** apresentou o melhor desempenho, com **ROC-AUC de 0,856** (excelente capacidade de ranquear alunos em risco) e **F1-Score de 0,332** (esperado devido à raridade do trancamento).
+
+Analisando a Matriz de Confusão, o modelo adotou uma postura preventiva: identificou 82 evasões reais e acertou 1.349 permanências, ao custo de 298 "alarmes falsos" e deixando passar apenas 32 evasões reais, um cenário superior à Regressão Logística, que gerou 367 alarmes falsos.
+
+**Conclusão Prática:**
+Os falsos positivos inviabilizam ações acadêmicas automáticas, mas o alto ROC-AUC entrega à coordenação uma "lista de prioridades" confiável para focar esforços de tutoria e intervenção nos alunos com maior risco.
+
+### 4.4 Variáveis mais importantes no Random Forest
+
+```{python}
+importancias = (
+   pd.Series(modelos["Random Forest"].feature_importances_, index=X_treino_final.columns)
+   .sort_values()
+   .tail(10)
+)
+
+fig, ax = plt.subplots(figsize=(8.0, 4.5))
+importancias.plot(kind="barh", color="#2563eb", ax=ax)
+ax.set_title("Top 10 Variáveis Mais Importantes (Random Forest)", fontweight="bold")
+ax.set_xlabel("Importância relativa")
+plt.tight_layout()
+plt.show()
+```
+
+**Principais conclusões da análise preditiva:**
+
+* **Validação da Engenharia de Atributos:** Os resultados confirmam o alto valor da etapa de Análise Exploratória de Dados (EDA). O esforço em sintetizar novas variáveis a partir do histórico bruto garantiu um salto no poder preditivo do classificador.
+* **Comportamento Sistêmico:** O modelo matemático comprovou que o trancamento não ocorre por um único fator isolado, mas reflete uma combinação de histórico recente e engajamento contínuo do aluno com a estrutura do curso.
+* **Variáveis Determinantes:** Atributos que capturam o contexto e o "momento" do aluno assumiram a liderança do algoritmo. Fatores como o ritmo de aprovações (`aprovacoes_por_semestre`), a média recente (`media_semestral`), o tempo de vínculo (`semestres_no_curso`), a taxa de abandono e o perfil comportamental (Cluster Regular vs. Risco) provaram ser muito mais determinantes para a predição do que métricas isoladas tradicionais.
