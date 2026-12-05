@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.40">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Fadiga 2 — Análise Exploratória e Seleção de Features – CompAnalytics — UFRN</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-549806ee2085284f45b00abea8c6df48.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-8ea72dc5fed832574809a9c94082fbbb.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-f64514720258df13c3d06e561f302f0f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-46ebb8e0b7352a860548b3baf97698af.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../quartos/fadiga/01-limpeza.html">Fadiga e Interrupção</a></li><li class="breadcrumb-item"><a href="../../quartos/fadiga/02-exploratoria.html">2. Exploratória e Features</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">CompAnalytics — UFRN</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Alternar modo escuro"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">CompAnalytics — Desempenho e Evasão em Computação (UFRN)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">Análises</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../quartos/01-limpeza.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Limpeza e Auditoria</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../quartos/02-eda.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Análise Exploratória</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../quartos/03-clusterizacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Clusterização e Perfis</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Fadiga e Interrupção</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar seção">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../quartos/fadiga/01-limpeza.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Limpeza Semestral</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../quartos/fadiga/02-exploratoria.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">2. Exploratória e Features</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../quartos/fadiga/03-modelagem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. PCA, K-Means e Classificador</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Nesta página</h2>
+   
+  <ul>
+  <li><a href="#objetivo-desta-etapa" id="toc-objetivo-desta-etapa" class="nav-link active" data-scroll-target="#objetivo-desta-etapa">Objetivo desta etapa</a></li>
+  <li><a href="#duas-descobertas-que-justificam-a-modelagem" id="toc-duas-descobertas-que-justificam-a-modelagem" class="nav-link" data-scroll-target="#duas-descobertas-que-justificam-a-modelagem">1. Duas descobertas que justificam a modelagem</a>
+  <ul class="collapse">
+  <li><a href="#descoberta-1-já-trancou-alguma-vez-não-significa-evasão" id="toc-descoberta-1-já-trancou-alguma-vez-não-significa-evasão" class="nav-link" data-scroll-target="#descoberta-1-já-trancou-alguma-vez-não-significa-evasão">1.1 Descoberta 1: “Já trancou alguma vez” não significa evasão</a></li>
+  <li><a href="#descoberta-2-a-média-semestral-esconde-o-abandono-de-disciplinas" id="toc-descoberta-2-a-média-semestral-esconde-o-abandono-de-disciplinas" class="nav-link" data-scroll-target="#descoberta-2-a-média-semestral-esconde-o-abandono-de-disciplinas">1.2 Descoberta 2: A média semestral esconde o abandono de disciplinas</a></li>
+  </ul></li>
+  <li><a href="#exploração-visual-apenas-no-treino" id="toc-exploração-visual-apenas-no-treino" class="nav-link" data-scroll-target="#exploração-visual-apenas-no-treino">2. Exploração visual (apenas no Treino)</a>
+  <ul class="collapse">
+  <li><a href="#comparação-entre-quem-continua-e-quem-vai-trancar" id="toc-comparação-entre-quem-continua-e-quem-vai-trancar" class="nav-link" data-scroll-target="#comparação-entre-quem-continua-e-quem-vai-trancar">2.1 Comparação entre quem continua e quem vai trancar</a></li>
+  <li><a href="#risco-por-tempo-no-curso-e-por-curso" id="toc-risco-por-tempo-no-curso-e-por-curso" class="nav-link" data-scroll-target="#risco-por-tempo-no-curso-e-por-curso">2.2 Risco por tempo no curso e por curso</a></li>
+  <li><a href="#por-que-usar-faltas-por-disciplina-e-não-o-total-do-semestre" id="toc-por-que-usar-faltas-por-disciplina-e-não-o-total-do-semestre" class="nav-link" data-scroll-target="#por-que-usar-faltas-por-disciplina-e-não-o-total-do-semestre">2.3 Por que usar faltas por disciplina (e não o total do semestre)?</a></li>
+  </ul></li>
+  <li><a href="#seleção-de-features-e-imputação-final" id="toc-seleção-de-features-e-imputação-final" class="nav-link" data-scroll-target="#seleção-de-features-e-imputação-final">3. Seleção de Features e Imputação final</a>
+  <ul class="collapse">
+  <li><a href="#matriz-de-correlação-e-remoção-de-redundâncias" id="toc-matriz-de-correlação-e-remoção-de-redundâncias" class="nav-link" data-scroll-target="#matriz-de-correlação-e-remoção-de-redundâncias">3.1 Matriz de correlação e remoção de redundâncias</a></li>
+  </ul></li>
+  <li><a href="#imputação-de-ausentes-e-exportação" id="toc-imputação-de-ausentes-e-exportação" class="nav-link" data-scroll-target="#imputação-de-ausentes-e-exportação">4. Imputação de ausentes e exportação</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/GabrielSilva66/CompAnalytics/blob/main/quartos/fadiga/02-exploratoria.qmd" class="toc-action"><i class="bi bi-github"></i>Ver o código fonte</a></li><li><a href="https://github.com/GabrielSilva66/CompAnalytics/issues/new" class="toc-action"><i class="bi empty"></i>Criar uma issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content column-body" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../quartos/fadiga/01-limpeza.html">Fadiga e Interrupção</a></li><li class="breadcrumb-item"><a href="../../quartos/fadiga/02-exploratoria.html">2. Exploratória e Features</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Fadiga 2 — Análise Exploratória e Seleção de Features</h1>
+<p class="subtitle lead">Investigação dos dados, visualização de padrões e seleção das variáveis para modelagem</p>
+</div>
+
+
+
+<div class="quarto-title-meta column-body">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Data de Publicação</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">5 de dezembro de 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="objetivo-desta-etapa" class="level2">
+<h2 class="anchored" data-anchor-id="objetivo-desta-etapa">Objetivo desta etapa</h2>
+<p>Com a base longitudinal já preparada na <a href="../../quartos/fadiga/01-limpeza.html">etapa de limpeza</a>, usamos a análise exploratória para:</p>
+<ol type="1">
+<li>Validar por que definimos o alvo <code>vai_trancar</code> (próximos 2 semestres) e por que criamos métricas de abandono;</li>
+<li>Explorar visualmente, apenas no conjunto de treino, quais sinais diferenciam quem continua de quem tranca;</li>
+<li>Selecionar um conjunto enxuto de variáveis sem redundância, imputar os valores ausentes sem vazamento e exportar a base pronta para modelagem.</li>
+</ol>
+<div id="dee93dc2" class="cell" data-execution_count="1">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.impute <span class="im">import</span> SimpleImputer</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>sns.set_theme(style<span class="op">=</span><span class="st">"whitegrid"</span>, context<span class="op">=</span><span class="st">"notebook"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path(<span class="st">"."</span>) <span class="cf">if</span> Path(<span class="st">"data/processed"</span>).exists() <span class="cf">else</span> Path(<span class="st">"../.."</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>PROCESSED_DIR <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"processed"</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>dados <span class="op">=</span> pd.read_parquet(PROCESSED_DIR <span class="op">/</span> <span class="st">"fadiga_base.parquet"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>situacoes <span class="op">=</span> pd.read_parquet(PROCESSED_DIR <span class="op">/</span> <span class="st">"situacoes_limpas.parquet"</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>matriculas <span class="op">=</span> pd.read_parquet(PROCESSED_DIR <span class="op">/</span> <span class="st">"matriculas_limpas.parquet"</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Base carregada: </span><span class="sc">{</span><span class="bu">len</span>(dados)<span class="sc">:,}</span><span class="ss"> linhas (</span><span class="sc">{</span>dados[<span class="st">'conjunto'</span>]<span class="sc">.</span>value_counts()<span class="sc">.</span>to_dict()<span class="sc">}</span><span class="ss">)"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Base carregada: 11,961 linhas ({'treino': 10200, 'teste': 1761})</code></pre>
+</div>
+</div>
+<hr>
+</section>
+<section id="duas-descobertas-que-justificam-a-modelagem" class="level2">
+<h2 class="anchored" data-anchor-id="duas-descobertas-que-justificam-a-modelagem">1. Duas descobertas que justificam a modelagem</h2>
+<section id="descoberta-1-já-trancou-alguma-vez-não-significa-evasão" class="level3">
+<h3 class="anchored" data-anchor-id="descoberta-1-já-trancou-alguma-vez-não-significa-evasão">1.1 Descoberta 1: “Já trancou alguma vez” não significa evasão</h3>
+<p>Uma ideia inicial comum seria marcar como <code>1</code> todo aluno que teve <code>TRANCADO</code> ou <code>CANCELADO</code> em algum momento da base. Vamos checar qual é o <strong>último status real</strong> desses alunos:</p>
+<div id="977f09e0" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>situacoes_ordenadas <span class="op">=</span> situacoes.sort_values([<span class="st">"id_discente"</span>, <span class="st">"data_alteracao_situacao"</span>])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>ja_trancou_alguma_vez <span class="op">=</span> situacoes_ordenadas.groupby(<span class="st">"id_discente"</span>)[<span class="st">"situacao"</span>].<span class="bu">apply</span>(</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>   <span class="kw">lambda</span> s: s.isin([<span class="st">"TRANCADO"</span>, <span class="st">"CANCELADO"</span>]).<span class="bu">any</span>()</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>ultimo_status <span class="op">=</span> situacoes_ordenadas.groupby(<span class="st">"id_discente"</span>)[<span class="st">"situacao"</span>].last()</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>resumo_status <span class="op">=</span> ultimo_status[ja_trancou_alguma_vez].value_counts().to_frame(<span class="st">"alunos"</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>resumo_status[<span class="st">"pct"</span>] <span class="op">=</span> (resumo_status[<span class="st">"alunos"</span>] <span class="op">/</span> resumo_status[<span class="st">"alunos"</span>].<span class="bu">sum</span>() <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">2</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>resumo_status</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">alunos</th>
+<th data-quarto-table-cell-role="th">pct</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">situacao</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">ATIVO</td>
+<td>856</td>
+<td>60.37</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">TRANCADO</td>
+<td>430</td>
+<td>30.32</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">FORMADO</td>
+<td>96</td>
+<td>6.77</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">CANCELADO</td>
+<td>26</td>
+<td>1.83</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">ATIVO - FORMANDO</td>
+<td>8</td>
+<td>0.56</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">CADASTRADO</td>
+<td>2</td>
+<td>0.14</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Mais de <strong><code>60%</code></strong> dos alunos que trancaram em algum semestre voltaram a ficar <strong><code>ATIVO</code></strong>, e quase <strong><code>7%</code> já se formaram</strong>. Por isso, em vez de classificar “evasão definitiva” de forma retrospectiva, trabalhamos com o alvo <code>vai_trancar</code>: prever se o aluno tranca ou cancela nos <strong>próximos 2 semestres</strong> (<span class="math inline">\(t+1\)</span> ou <span class="math inline">\(t+2\)</span>) usando apenas o histórico até <em>t</em>.</p>
+</section>
+<section id="descoberta-2-a-média-semestral-esconde-o-abandono-de-disciplinas" class="level3">
+<h3 class="anchored" data-anchor-id="descoberta-2-a-média-semestral-esconde-o-abandono-de-disciplinas">1.2 Descoberta 2: A média semestral esconde o abandono de disciplinas</h3>
+<p>Ao verificar a porcentagem de notas finais ausentes (<code>NaN</code>) para cada resultado de disciplina entre <code>2022</code> e <code>2025</code>:</p>
+<div id="73d86b79" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>matriculas_concluidas <span class="op">=</span> matriculas[matriculas[<span class="st">"ano"</span>] <span class="op">&lt;=</span> <span class="dv">2025</span>]</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>pct_sem_nota <span class="op">=</span> (</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>   matriculas_concluidas.groupby(<span class="st">"grupo_descricao"</span>)[<span class="st">"media_final"</span>]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>   .<span class="bu">apply</span>(<span class="kw">lambda</span> serie: serie.isna().mean() <span class="op">*</span> <span class="dv">100</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>   .<span class="bu">round</span>(<span class="dv">1</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>   .to_frame(<span class="st">"pct_media_nula"</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>pct_sem_nota</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">pct_media_nula</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">grupo_descricao</th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">APROVADO</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">CANCELADO</td>
+<td>85.4</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">DESISTENCIA</td>
+<td>99.9</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">REPROVADO</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">TRANCADO</td>
+<td>98.2</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Quase <strong><code>100%</code></strong> das disciplinas trancadas, desistidas ou canceladas não têm média final. Se um aluno se matricula em 5 matérias, desiste de 4 e tira <code>8,0</code> na única que sobrou, a média semestral dele aparece como <code>8,0</code>, parecendo ter ótimo desempenho. Isso justifica incluir variáveis explícitas de abandono de disciplinas (<code>taxa_abandono</code>) e ritmo de aprovação (<code>aprovacoes_por_semestre</code>).</p>
+<hr>
+</section>
+</section>
+<section id="exploração-visual-apenas-no-treino" class="level2">
+<h2 class="anchored" data-anchor-id="exploração-visual-apenas-no-treino">2. Exploração visual (apenas no Treino)</h2>
+<p>Analisamos todos os gráficos <strong>apenas no conjunto de treino</strong>, para não usar o conjunto de teste na escolha de variáveis.</p>
+<section id="comparação-entre-quem-continua-e-quem-vai-trancar" class="level3">
+<h3 class="anchored" data-anchor-id="comparação-entre-quem-continua-e-quem-vai-trancar">2.1 Comparação entre quem continua e quem vai trancar</h3>
+<div id="a6f63916" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>treino <span class="op">=</span> dados[dados[<span class="st">"conjunto"</span>] <span class="op">==</span> <span class="st">"treino"</span>].copy()</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>treino[<span class="st">"desfecho"</span>] <span class="op">=</span> treino[<span class="st">"vai_trancar"</span>].<span class="bu">map</span>({<span class="dv">0</span>: <span class="st">"Continuou"</span>, <span class="dv">1</span>: <span class="st">"Trancou em até 2 sem."</span>})</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>pares_grafico <span class="op">=</span> [</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>   (<span class="st">"media_semestral"</span>, <span class="st">"Média no semestre atual"</span>),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>   (<span class="st">"aprovacoes_por_semestre"</span>, <span class="st">"Aprovações por semestre"</span>),</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>   (<span class="st">"taxa_abandono"</span>, <span class="st">"Taxa histórica de abandono"</span>),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>   (<span class="st">"faltas_historica"</span>, <span class="st">"Média histórica de faltas"</span>),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (coluna, titulo) <span class="kw">in</span> <span class="bu">zip</span>(axes.flat, pares_grafico):</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>   sns.boxplot(</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>      data<span class="op">=</span>treino, x<span class="op">=</span><span class="st">"desfecho"</span>, y<span class="op">=</span>coluna, hue<span class="op">=</span><span class="st">"desfecho"</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>      palette<span class="op">=</span>{<span class="st">"Continuou"</span>: <span class="st">"#3b82f6"</span>, <span class="st">"Trancou em até 2 sem."</span>: <span class="st">"#ef4444"</span>},</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>      showfliers<span class="op">=</span><span class="va">False</span>, legend<span class="op">=</span><span class="va">False</span>, ax<span class="op">=</span>ax,</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>   )</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>   ax.set_title(titulo, fontweight<span class="op">=</span><span class="st">"bold"</span>, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>   ax.set_xlabel(<span class="st">""</span>)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>   ax.set_ylabel(<span class="st">""</span>)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02-exploratoria_files/figure-html/cell-5-output-1.png" width="738" height="561" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Alunos que trancam o curso apresentam desempenho acadêmico inferior, com médias e aprovações visivelmente mais baixas. Simultaneamente, revelam menor engajamento, refletido em taxas de abandono de disciplinas e histórico de faltas consideravelmente maiores.</p>
+</section>
+<section id="risco-por-tempo-no-curso-e-por-curso" class="level3">
+<h3 class="anchored" data-anchor-id="risco-por-tempo-no-curso-e-por-curso">2.2 Risco por tempo no curso e por curso</h3>
+<div id="9447ebb4" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>risco_tempo <span class="op">=</span> (</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>   treino[treino[<span class="st">"semestres_no_curso"</span>].between(<span class="dv">0</span>, <span class="dv">11</span>)]</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>   .groupby(<span class="st">"semestres_no_curso"</span>)[<span class="st">"vai_trancar"</span>]</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>   .mean()</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>   <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(risco_tempo.index, risco_tempo.values, marker<span class="op">=</span><span class="st">"o"</span>, linewidth<span class="op">=</span><span class="fl">2.2</span>, color<span class="op">=</span><span class="st">"#dc2626"</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">"Taxa de trancamento por semestre no curso"</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_xlabel(<span class="st">"Semestres desde o ingresso"</span>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"% que tranca em até 2 semestres"</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>risco_curso <span class="op">=</span> treino.groupby(<span class="st">"sigla_curso"</span>)[<span class="st">"vai_trancar"</span>].mean().sort_values() <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].barh(risco_curso.index, risco_curso.values, color<span class="op">=</span><span class="st">"#2563eb"</span>)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_title(<span class="st">"Taxa de trancamento por curso"</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_xlabel(<span class="st">"% que tranca em até 2 semestres"</span>)</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02-exploratoria_files/figure-html/cell-6-output-1.png" width="754" height="369" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="por-que-usar-faltas-por-disciplina-e-não-o-total-do-semestre" class="level3">
+<h3 class="anchored" data-anchor-id="por-que-usar-faltas-por-disciplina-e-não-o-total-do-semestre">2.3 Por que usar faltas por disciplina (e não o total do semestre)?</h3>
+<p>Uma dúvida natural é por que normalizamos as faltas pelo número de disciplinas em vez de usar a soma bruta de faltas no semestre. Como quem tende a trancar costuma se matricular em <strong>menos matérias</strong>, o total bruto de faltas acaba parecendo menor justamente no grupo de risco:</p>
+<div id="5d755d77" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>treino[<span class="st">"faltas_totais_semestre"</span>] <span class="op">=</span> treino[<span class="st">"faltas_por_disciplina"</span>] <span class="op">*</span> treino[<span class="st">"disciplinas"</span>]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>comparacao_faltas <span class="op">=</span> (</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>   treino.groupby(<span class="st">"desfecho"</span>)[[<span class="st">"n_turmas"</span>, <span class="st">"faltas_totais_semestre"</span>, <span class="st">"faltas_historica"</span>]]</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>   .median()</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>   .<span class="bu">round</span>(<span class="dv">2</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>comparacao_faltas</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n_turmas</th>
+<th data-quarto-table-cell-role="th">faltas_totais_semestre</th>
+<th data-quarto-table-cell-role="th">faltas_historica</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">desfecho</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">Continuou</td>
+<td>5.0</td>
+<td>26.0</td>
+<td>5.92</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">Trancou em até 2 sem.</td>
+<td>3.0</td>
+<td>18.0</td>
+<td>8.05</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Enquanto a soma bruta cai de <code>26,0</code> para <code>18,0</code> faltas (enganando o modelo), a média por disciplina (<code>faltas_historica</code>) sobe de <code>5,92</code> para <code>8,05</code> faltas por matéria, revelando o desgaste real sem o viés do tamanho da grade.</p>
+<hr>
+</section>
+</section>
+<section id="seleção-de-features-e-imputação-final" class="level2">
+<h2 class="anchored" data-anchor-id="seleção-de-features-e-imputação-final">3. Seleção de Features e Imputação final</h2>
+<section id="matriz-de-correlação-e-remoção-de-redundâncias" class="level3">
+<h3 class="anchored" data-anchor-id="matriz-de-correlação-e-remoção-de-redundâncias">3.1 Matriz de correlação e remoção de redundâncias</h3>
+<p>Calculamos a correlação de Pearson entre todas as variáveis candidatas e o alvo <code>vai_trancar</code>:</p>
+<div id="2101adb6" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>candidatas <span class="op">=</span> [</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>   <span class="st">"media_semestral"</span>, <span class="st">"media_historica"</span>, <span class="st">"variacao_media"</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>   <span class="st">"n_turmas"</span>, <span class="st">"variacao_turmas"</span>, <span class="st">"aprovacoes_por_semestre"</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>   <span class="st">"taxa_aprovacao"</span>, <span class="st">"taxa_abandono"</span>, <span class="st">"taxa_reprov_falta"</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>   <span class="st">"faltas_historica"</span>, <span class="st">"taxa_reposicao"</span>, <span class="st">"semestres_no_curso"</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>   <span class="st">"trancamentos_anteriores"</span>, <span class="st">"vai_trancar"</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">10.5</span>, <span class="fl">8.0</span>))</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>sns.heatmap(</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>   treino[candidatas].corr(),</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>   annot<span class="op">=</span><span class="va">True</span>, fmt<span class="op">=</span><span class="st">".2f"</span>, cmap<span class="op">=</span><span class="st">"RdBu_r"</span>, center<span class="op">=</span><span class="dv">0</span>, vmin<span class="op">=-</span><span class="dv">1</span>, vmax<span class="op">=</span><span class="dv">1</span>, linewidths<span class="op">=</span><span class="fl">0.5</span>, ax<span class="op">=</span>ax,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Correlação de Pearson — Variáveis Candidatas (Treino)"</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>plt.xticks(rotation<span class="op">=</span><span class="dv">35</span>, ha<span class="op">=</span><span class="st">"right"</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02-exploratoria_files/figure-html/cell-8-output-1.png" width="956" height="749" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>A definição do conjunto final de variáveis foi guiada por dois critérios principais: maximizar o sinal preditivo com a variável alvo (<code>vai_trancar</code>) e eliminar a redundância (multicolinearidade) para manter o modelo enxuto.</p>
+<p>O subconjunto final é composto por <strong>8 features</strong>, escolhidas com as seguintes justificativas:</p>
+<ul>
+<li><strong>Desempenho recente e tendência:</strong> Entre <code>media_semestral</code> e <code>media_historica</code> (<span class="math inline">\(r = 0{,}91\)</span>), mantivemos a <strong><code>media_semestral</code></strong> combinada com a <strong><code>variacao_media</code></strong>. O impacto de uma queda recente no rendimento costuma ser um gatilho mais forte para a decisão de trancar o curso do que a média acumulada ao longo dos anos.</li>
+<li><strong>Ritmo real de avanço:</strong> Entre <code>aprovacoes_por_semestre</code> e <code>taxa_aprovacao</code> (<span class="math inline">\(r = 0{,}85\)</span>), optamos por <strong><code>aprovacoes_por_semestre</code></strong>. Ela reflete o volume absoluto de progresso do aluno, complementada pela <strong><code>taxa_abandono</code></strong>, que possui a maior correlação isolada com o alvo (<span class="math inline">\(r = 0{,}37\)</span>).</li>
+<li><strong>Comportamento de absenteísmo:</strong> Para evitar a redundância entre <code>faltas_historica</code> e <code>taxa_reprov_falta</code> (<span class="math inline">\(r = 0{,}82\)</span>), consolidamos o impacto da ausência mantendo apenas <strong><code>faltas_historica</code></strong>.</li>
+<li><strong>Engajamento e tempo de casa:</strong> Mantivemos <strong><code>n_turmas</code></strong> (<span class="math inline">\(r = -0{,}23\)</span>), pois alunos matriculados em mais disciplinas têm menor risco imediato, e <strong><code>semestres_no_curso</code></strong> (<span class="math inline">\(r = 0{,}30\)</span>), mapeando o desgaste ou atraso no curso.</li>
+<li><strong>Histórico de interrupções:</strong> Adicionamos <strong><code>trancamentos_anteriores</code></strong> (<span class="math inline">\(r = 0{,}17\)</span>), pois o histórico prévio de trancamentos é um forte preditor comportamental de reincidência.</li>
+</ul>
+</section>
+</section>
+<section id="imputação-de-ausentes-e-exportação" class="level2">
+<h2 class="anchored" data-anchor-id="imputação-de-ausentes-e-exportação">4. Imputação de ausentes e exportação</h2>
+<p>Antes de salvar a base final, preenchemos os valores ausentes (<code>NaN</code>, como <code>variacao_media</code> no 1º semestre) usando a <strong>mediana calculada apenas no conjunto de treino</strong> e aplicando no teste, assim evitamos vazamento de dados.</p>
+<div id="1892de29" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>features_selecionadas <span class="op">=</span> [</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>   <span class="st">"media_semestral"</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>   <span class="st">"variacao_media"</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>   <span class="st">"n_turmas"</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>   <span class="st">"aprovacoes_por_semestre"</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>   <span class="st">"taxa_abandono"</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>   <span class="st">"faltas_historica"</span>,</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>   <span class="st">"semestres_no_curso"</span>,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>   <span class="st">"trancamentos_anteriores"</span>,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>colunas_finais <span class="op">=</span> [<span class="st">"id_discente"</span>, <span class="st">"sem_idx"</span>, <span class="st">"conjunto"</span>, <span class="st">"sigla_curso"</span>] <span class="op">+</span> features_selecionadas <span class="op">+</span> [<span class="st">"vai_trancar"</span>]</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>dados_modelagem <span class="op">=</span> dados[colunas_finais].copy()</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>eh_treino <span class="op">=</span> dados_modelagem[<span class="st">"conjunto"</span>] <span class="op">==</span> <span class="st">"treino"</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>imputador <span class="op">=</span> SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>dados_modelagem.loc[eh_treino, features_selecionadas] <span class="op">=</span> imputador.fit_transform(</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>   dados_modelagem.loc[eh_treino, features_selecionadas]</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>dados_modelagem.loc[<span class="op">~</span>eh_treino, features_selecionadas] <span class="op">=</span> imputador.transform(</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>   dados_modelagem.loc[<span class="op">~</span>eh_treino, features_selecionadas]</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>dados_modelagem.to_parquet(PROCESSED_DIR <span class="op">/</span> <span class="st">"fadiga_modelagem.parquet"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Base exportada com </span><span class="sc">{</span><span class="bu">len</span>(features_selecionadas)<span class="sc">}</span><span class="ss"> features (nulos restantes: </span><span class="sc">{</span>dados_modelagem[features_selecionadas]<span class="sc">.</span>isna()<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss">): </span><span class="sc">{</span>dados_modelagem<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>dados_modelagem.head()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Base exportada com 8 features (nulos restantes: 0): (11961, 13)</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">id_discente</th>
+<th data-quarto-table-cell-role="th">sem_idx</th>
+<th data-quarto-table-cell-role="th">conjunto</th>
+<th data-quarto-table-cell-role="th">sigla_curso</th>
+<th data-quarto-table-cell-role="th">media_semestral</th>
+<th data-quarto-table-cell-role="th">variacao_media</th>
+<th data-quarto-table-cell-role="th">n_turmas</th>
+<th data-quarto-table-cell-role="th">aprovacoes_por_semestre</th>
+<th data-quarto-table-cell-role="th">taxa_abandono</th>
+<th data-quarto-table-cell-role="th">faltas_historica</th>
+<th data-quarto-table-cell-role="th">semestres_no_curso</th>
+<th data-quarto-table-cell-role="th">trancamentos_anteriores</th>
+<th data-quarto-table-cell-role="th">vai_trancar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>00275a05edc7ea2a2e141593382c477f</td>
+<td>4044</td>
+<td>treino</td>
+<td>BTI</td>
+<td>7.525000</td>
+<td>0.070000</td>
+<td>5</td>
+<td>4.000000</td>
+<td>0.200000</td>
+<td>1.000000</td>
+<td>3.0</td>
+<td>0.0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>00275a05edc7ea2a2e141593382c477f</td>
+<td>4045</td>
+<td>treino</td>
+<td>BTI</td>
+<td>7.066667</td>
+<td>-0.458333</td>
+<td>6</td>
+<td>5.000000</td>
+<td>0.090909</td>
+<td>2.333333</td>
+<td>3.0</td>
+<td>0.0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2</td>
+<td>00275a05edc7ea2a2e141593382c477f</td>
+<td>4046</td>
+<td>treino</td>
+<td>BTI</td>
+<td>7.966667</td>
+<td>0.900000</td>
+<td>6</td>
+<td>5.333333</td>
+<td>0.058824</td>
+<td>3.555556</td>
+<td>3.0</td>
+<td>0.0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">3</td>
+<td>002ed09bbdf5dc5d3f574f58095fcbc1</td>
+<td>4044</td>
+<td>treino</td>
+<td>BTI</td>
+<td>4.071429</td>
+<td>0.070000</td>
+<td>7</td>
+<td>2.000000</td>
+<td>0.000000</td>
+<td>4.285714</td>
+<td>3.0</td>
+<td>0.0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">4</td>
+<td>002ed09bbdf5dc5d3f574f58095fcbc1</td>
+<td>4045</td>
+<td>treino</td>
+<td>BTI</td>
+<td>7.660000</td>
+<td>3.588571</td>
+<td>5</td>
+<td>3.500000</td>
+<td>0.000000</td>
+<td>3.142857</td>
+<td>3.0</td>
+<td>0.0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copiada");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copiada");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/gabrielsilva66\.github\.io\/CompAnalytics\/");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/GabrielSilva66/CompAnalytics/blob/main/quartos/fadiga/02-exploratoria.qmd" class="toc-action"><i class="bi bi-github"></i>Ver o código fonte</a></li><li><a href="https://github.com/GabrielSilva66/CompAnalytics/issues/new" class="toc-action"><i class="bi empty"></i>Criar uma issue</a></li></ul></div></div></div></footer></body></html>

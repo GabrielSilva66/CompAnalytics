@@ -1,19 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/03-clusterizacao.html</loc>
-    <lastmod>2026-12-03T19:05:03.777Z</lastmod>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/fadiga/03-modelagem.html</loc>
+    <lastmod>2026-12-05T01:18:09.794Z</lastmod>
   </url>
   <url>
-    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/01-limpeza.html</loc>
-    <lastmod>2026-12-03T19:05:03.776Z</lastmod>
-  </url>
-  <url>
-    <loc>https://gabrielsilva66.github.io/CompAnalytics/index.html</loc>
-    <lastmod>2026-12-03T19:05:03.776Z</lastmod>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/fadiga/01-limpeza.html</loc>
+    <lastmod>2026-12-05T01:18:09.793Z</lastmod>
   </url>
   <url>
     <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/02-eda.html</loc>
-    <lastmod>2026-12-03T19:05:03.777Z</lastmod>
+    <lastmod>2026-12-05T01:18:09.793Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/index.html</loc>
+    <lastmod>2026-12-05T01:18:09.792Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/01-limpeza.html</loc>
+    <lastmod>2026-12-05T01:18:09.792Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/03-clusterizacao.html</loc>
+    <lastmod>2026-12-05T01:18:09.793Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/fadiga/02-exploratoria.html</loc>
+    <lastmod>2026-12-05T01:18:09.794Z</lastmod>
   </url>
 </urlset>
