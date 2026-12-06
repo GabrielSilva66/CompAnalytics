@@ -20,7 +20,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from sklearn.preprocessing import StandardScaler
+import joblib
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.cluster import KMeans
 import umap
@@ -80,8 +81,6 @@ pd.DataFrame(X_treino_scaled, columns=features).describe().T[["mean", "std", "mi
 
 Ajustamos o PCA inicialmente com todas as 8 dimensões para visualizar quanta informação cada componente concentra:
 
-Ajustamos primeiro o PCA com todas as 8 dimensões para visualizar quanta informação cada componente concentra. Os 4 primeiros componentes (`PC1` a `PC4`) acumulam `80,8%` da variância total, portanto adotamos n_components = 4.
-
 ```{python}
 pca_completo = PCA(random_state=42)
 pca_completo.fit(X_treino_scaled)
@@ -109,7 +108,7 @@ plt.show()
 tabela_pca
 ```
 
-### 2.3 Interpretação dos Componentes Principais (PCA)
+### 2.2 Interpretação dos Componentes Principais (PCA)
 
 ```{python}
 pca = PCA(n_components=4, random_state=42)
@@ -137,7 +136,7 @@ Os pesos (loadings) traduzem as dimensões matemáticas em perfis comportamentai
 * **PC3 (Instabilidade de Rendimento):** Fortemente associado à variação da média (+0,78). Isola alunos com oscilações bruscas entre os semestres.
 * **PC4 (Comportamento de Evasão):** Contraste direto entre a taxa de abandono formal (+0,70) e o acúmulo de faltas (-0,49). Diferencia quem oficializa a desistência nas turmas de quem apenas cessa a frequência.
 
-### 2.4 Visualização do Espaço de Risco (PCA vs. UMAP)
+### 2.3 Visualização do Espaço de Risco (PCA vs. UMAP)
 
 Antes de aplicar o K-Means, projetamos os dados escalonados em 2 dimensões com o **UMAP** para observar a distribuição dos alunos. O K-Means continua rodando sobre o PCA, porque o UMAP distorce as distâncias globais.
 
@@ -309,15 +308,16 @@ Combinamos as 8 variáveis escalonadas com a identificação do curso e o perfil
 treino_scaled_df = pd.DataFrame(X_treino_scaled, columns=features)
 teste_scaled_df = pd.DataFrame(X_teste_scaled, columns=features)
 
-categorias_juntas = pd.concat([
-   treino[["sigla_curso", "perfil_cluster"]],
-   teste[["sigla_curso", "perfil_cluster"]],
-], ignore_index=True)
-
-dummies = pd.get_dummies(categorias_juntas, dtype=float)
-dummies_treino = dummies.iloc[: len(treino)].reset_index(drop=True)
-dummies_teste = dummies.iloc[len(treino) :].reset_index(drop=True)
-
+ohe = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
+cat_cols = ["sigla_curso", "perfil_cluster"]
+dummies_treino = pd.DataFrame(
+   ohe.fit_transform(treino[cat_cols]),
+   columns=ohe.get_feature_names_out(cat_cols),
+)
+dummies_teste = pd.DataFrame(
+   ohe.transform(teste[cat_cols]),
+   columns=ohe.get_feature_names_out(cat_cols),
+)
 
 X_treino_final = pd.concat([treino_scaled_df, dummies_treino], axis=1)
 X_teste_final = pd.concat([teste_scaled_df, dummies_teste], axis=1)
@@ -385,9 +385,9 @@ plt.show()
 
 ### Resultados da Classificação e Matriz de Confusão
 
-O **Random Forest** apresentou o melhor desempenho, com **ROC-AUC de 0,856** (excelente capacidade de ranquear alunos em risco) e **F1-Score de 0,332** (esperado devido à raridade do trancamento).
+O **Random Forest** apresentou o melhor desempenho, com **ROC-AUC de 0,870** (excelente capacidade de ranquear alunos em risco) e **F1-Score de 0,353** (esperado devido à raridade do trancamento).
 
-Analisando a Matriz de Confusão, o modelo adotou uma postura preventiva: identificou 82 evasões reais e acertou 1.349 permanências, ao custo de 298 "alarmes falsos" e deixando passar apenas 32 evasões reais, um cenário superior à Regressão Logística, que gerou 367 alarmes falsos.
+Analisando a Matriz de Confusão, o modelo adotou uma postura preventiva: identificou 85 evasões reais e acertou 1.364 permanências, ao custo de 283 "alarmes falsos" e deixando passar apenas 29 evasões reais, superando a Regressão Logística.
 
 **Conclusão Prática:**
 Os falsos positivos inviabilizam ações acadêmicas automáticas, mas o alto ROC-AUC entrega à coordenação uma "lista de prioridades" confiável para focar esforços de tutoria e intervenção nos alunos com maior risco.
@@ -414,3 +414,26 @@ plt.show()
 * **Validação da Engenharia de Atributos:** Os resultados confirmam o alto valor da etapa de Análise Exploratória de Dados (EDA). O esforço em sintetizar novas variáveis a partir do histórico bruto garantiu um salto no poder preditivo do classificador.
 * **Comportamento Sistêmico:** O modelo matemático comprovou que o trancamento não ocorre por um único fator isolado, mas reflete uma combinação de histórico recente e engajamento contínuo do aluno com a estrutura do curso.
 * **Variáveis Determinantes:** Atributos que capturam o contexto e o "momento" do aluno assumiram a liderança do algoritmo. Fatores como o ritmo de aprovações (`aprovacoes_por_semestre`), a média recente (`media_semestral`), o tempo de vínculo (`semestres_no_curso`), a taxa de abandono e o perfil comportamental (Cluster Regular vs. Risco) provaram ser muito mais determinantes para a predição do que métricas isoladas tradicionais.
+
+### 4.5 Exportação do pipeline para o simulador
+
+Salvamos o escalonador, PCA, K-Means e Random Forest em `models/pipeline_fadiga.joblib` para uso no [Simulador de Fadiga](04-simulador.qmd):
+
+```{python}
+MODELS_DIR = ROOT / "models"
+MODELS_DIR.mkdir(parents=True, exist_ok=True)
+
+artefatos = {
+   "escalonador": escalonador,
+   "pca": pca,
+   "kmeans": kmeans,
+   "rf": modelos["Random Forest"],
+   "nomes_clusters": nomes_clusters,
+   "features": features,
+   "colunas_finais": list(X_treino_final.columns),
+   "cursos": sorted(treino["sigla_curso"].unique().tolist()),
+}
+
+joblib.dump(artefatos, MODELS_DIR / "pipeline_fadiga.joblib")
+print("Pipeline salvo com sucesso em:", MODELS_DIR / "pipeline_fadiga.joblib")
+```

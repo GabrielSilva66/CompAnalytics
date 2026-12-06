@@ -6,7 +6,7 @@ date: today
 
 ## Reaproveitamento da limpeza inicial
 
-Na etapa geral de [1. Limpeza e Auditoria](../01-limpeza.qmd), já tratamos os problemas brutos do SIGAA (duplicatas exatas, vírgulas decimais, matrículas indeferidas e colapso das três unidades avaliativas), gerando os arquivos `matriculas_limpas.parquet` e `resumo_aluno_semestre.parquet`.
+Na etapa geral de [1. Limpeza e Auditoria](../risco/01-limpeza.qmd), já tratamos os problemas brutos do SIGAA (duplicatas exatas, vírgulas decimais, matrículas indeferidas e colapso das três unidades avaliativas), gerando os arquivos `matriculas_limpas.parquet` e `resumo_aluno_semestre.parquet`.
 
 Para não repetir aquele processamento, partimos dessas tabelas limpas e fazemos aqui toda a preparação da base de fadiga:
 
@@ -145,19 +145,11 @@ base["aprovacoes_por_semestre"] = base["aprovacoes_acumuladas"] / semestres_corr
 
 ### 5.3 Tempo no curso e trancamentos (olhando apenas eventos $\le t$)
 
-Como a tabela `situacoes` só grava uma linha quando o vínculo do aluno muda, muitos semestres regulares ficam sem registro próprio nela. Cruzamos cada semestre do aluno com os registros de `situacoes` que **já tinham ocorrido até aquele período** (`sem_idx_evento <= sem_idx`): isso preenche a data de ingresso nos semestres sem alteração e impede que eventos futuros vazem para trás.
+Como a tabela `situacoes` só grava uma linha quando o vínculo do aluno muda, muitos semestres regulares ficam sem registro próprio nela. Por isso, extraímos o semestre de ingresso diretamente pelo menor `sem_idx_ingresso` de cada discente em `situacoes` (atributo do vínculo, independente de quando ocorreu a alteração de status), garantindo o preenchimento de `semestres_no_curso` sem gerar nulos artificiais.
 
 ```{python}
-eventos_ingresso = base[["id_discente", "sem_idx"]].merge(
-   situacoes[["id_discente", "sem_idx_evento", "sem_idx_ingresso"]], on="id_discente"
-)
-ingresso_ate_t = (
-   eventos_ingresso[eventos_ingresso["sem_idx_evento"] <= eventos_ingresso["sem_idx"]]
-   .groupby(["id_discente", "sem_idx"], as_index=False)["sem_idx_ingresso"]
-   .min()
-)
-
-base = base.merge(ingresso_ate_t, on=["id_discente", "sem_idx"], how="left")
+ingresso_map = situacoes.groupby("id_discente")["sem_idx_ingresso"].min()
+base["sem_idx_ingresso"] = base["id_discente"].map(ingresso_map)
 base["semestres_no_curso"] = base["sem_idx"] - base["sem_idx_ingresso"] + 1
 ```
 

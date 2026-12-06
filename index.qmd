@@ -28,3 +28,4 @@ O trabalho está estruturado em **duas frentes complementares** de prevenção a
 1. **[1. Limpeza Semestral](quartos/fadiga/01-limpeza.qmd):** consolidação das situações discentes e construção do alvo futuro (trancamento ou cancelamento nos próximos 2 semestres).
 2. **[2. Exploratória e Features](quartos/fadiga/02-exploratoria.qmd):** criação e análise das variáveis longitudinais de carga, desempenho acumulado e fadiga.
 3. **[3. PCA, K-Means e Classificador](quartos/fadiga/03-modelagem.qmd):** agrupamento de perfis de trajetória, treinamento do classificador de risco de trancamento e avaliação por matriz de confusão.
+4. **[4. Simulador de Fadiga](quartos/fadiga/04-simulador.qmd):** interface interativa para simular a probabilidade de trancamento nos próximos 2 semestres.

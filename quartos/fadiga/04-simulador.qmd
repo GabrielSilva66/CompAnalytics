@@ -1,3 +1,11 @@
+---
+title: "Fadiga 4 — Simulador de Trancamento"
+subtitle: "Inferência interativa com o pipeline treinado (PCA + K-Means + Random Forest)"
+date: today
+---
+
+Esta página permite simular a probabilidade de trancamento ou cancelamento nos próximos 2 semestres utilizando o pipeline salvo em `models/pipeline_fadiga.joblib`. Altere os parâmetros de entrada na função `testar_aluno(...)` abaixo para testar diferentes cenários.
+
 ```{python}
 from pathlib import Path
 import joblib
@@ -76,7 +84,7 @@ testar_aluno(
 <!-- """
 ======================================================================================================
 GUIA RÁPIDO DE VALORES DE REFERÊNCIA (BASEADO NOS CENTRÓIDES DO TREINO)
-Cursos válidos para sigla_curso: "BTI", "CC", "EC_NATAL", "ES", "IA"
+Cursos válidos para sigla_curso: "BTI", "CC", "EC_NATAL", "ES"
 
 Variável                  | 1. Regulares (média) | 2. Queda e Faltas (média) | 3. Abandono Crítico (média)
 --------------------------|----------------------|---------------------------|----------------------------
