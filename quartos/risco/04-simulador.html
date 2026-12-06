@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>simulador – CompAnalytics — UFRN</title>
+<title>4. Simulador de Risco Pós-U1 – CompAnalytics — UFRN</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -233,7 +233,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../quartos/risco/01-limpeza.html">Risco Reprovação</a></li><li class="breadcrumb-item"><a href="../../quartos/risco/04-simulador.html">4. Simulador de Risco</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">&lt;!– ““”</h1>
+<h1 class="title">4. Simulador de Risco Pós-U1</h1>
+<p class="subtitle lead">Inferência interativa com o pipeline treinado (K-Means + Random Forest)</p>
 </div>
 
 
@@ -241,6 +242,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="quarto-title-meta column-page-right">
 
     
+    <div>
+    <div class="quarto-title-meta-heading">Data de Publicação</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">6 de dezembro de 2026</p>
+    </div>
+  </div>
   
     
   </div>
@@ -250,7 +257,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<div id="e7a2e6e6" class="cell" data-execution_count="1">
+<p>Esta página permite simular o perfil de risco de um estudante logo após a 1ª unidade utilizando o pipeline salvo em <code>models/pipeline_risco_u1.joblib</code>. Altere os parâmetros de entrada na função <code>testar_aluno(...)</code> abaixo para testar diferentes cenários.</p>
+<div id="1d8650d8" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -302,7 +310,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code>Perfil: 3. Risco Crítico | Risco: 84.6% -&gt; EM RISCO (1)</code></pre>
 </div>
 </div>
-<p>GUIA RÁPIDO DE VALORES DE REFERÊNCIA (BASEADO NOS CENTRÓIDES DO TREINO) Use esta tabela para simular cenários realistas durante a demonstração:</p>
+<p>========================================================================================= GUIA RÁPIDO DE VALORES DE REFERÊNCIA (BASEADO NOS CENTRÓIDES DO TREINO) Use esta tabela para simular cenários realistas durante a demonstração:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -352,7 +360,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>=========================================================================================</p>
-<p>““” –&gt;</p>
 
 
 

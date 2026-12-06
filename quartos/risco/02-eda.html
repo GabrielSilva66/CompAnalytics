@@ -309,7 +309,7 @@ window.Quarto = {
 <ol type="1">
 <li><strong>Investigar o comportamento acadêmico apenas no conjunto de treino (<code>2022.1–2025.2</code>):</strong> evitando qualquer contaminação por <code>2026.2</code> (semestre ainda em andamento) e sem olhar o conjunto de teste (<code>2026.1</code>) na escolha de variáveis;</li>
 <li><strong>Validar quais sinais precoces e históricos explicam o desempenho e o risco no semestre</strong> (reposição, tempo de curso, faltas acumuladas e queda frente ao próprio histórico);</li>
-<li><strong>Justificar a seleção das 5 features</strong> que alimentam o pré-processamento, a redução de dimensionalidade e o K-Means na <a href="03-clusterizacao.qmd">Etapa 3 — Clusterização e Perfis</a>.</li>
+<li><strong>Justificar a seleção das 5 features</strong> que alimentam o pré-processamento, a redução de dimensionalidade e o K-Means na <a href="../../quartos/risco/03-modelagem.html">Etapa 3 — Clusterização e Perfis</a>.</li>
 </ol>
 <hr>
 <section id="importações-leitura-e-recorte-estrito-de-treino" class="level3">
@@ -319,7 +319,7 @@ window.Quarto = {
 <li><strong><code>matriculas_limpas</code>:</strong> nível aluno <span class="math inline">\(\times\)</span> disciplina, útil para auditar desfechos detalhados (como <code>APROVADO POR NOTA</code>, <code>CANCELADO</code> e <code>TRANCADO</code>);</li>
 <li><strong><code>resumo_aluno_semestre</code>:</strong> nível aluno <span class="math inline">\(\times\)</span> semestre (<strong>base principal da clusterização</strong>), garantindo peso igual para cada estudante no semestre.</li>
 </ul>
-<div id="f8e69caf" class="cell" data-execution_count="1">
+<div id="2d0b75a0" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -356,7 +356,7 @@ window.Quarto = {
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" aria-current="page">Resumo aluno–semestre (treino)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false">Matrículas limpas (treino)</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<div id="2831c65f" class="cell" data-execution_count="2">
+<div id="68d09d78" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>resumo_treino.head()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="2">
 <div>
@@ -512,7 +512,7 @@ window.Quarto = {
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div id="173fbd96" class="cell" data-execution_count="3">
+<div id="635f7865" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>mat_treino.head()</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
 <div>
@@ -683,7 +683,7 @@ window.Quarto = {
 <p>As flags <code>usou_reposicao_semestre</code> e <code>usou_reposicao_u1</code> registram se o estudante realizou avaliação repositiva. Vamos inspecionar qual é o desfecho real dessas matrículas no conjunto de treino.</p>
 <section id="proporção-de-aprovação-entre-alunos-que-fizeram-reposição-no-semestre" class="level4">
 <h4 class="anchored" data-anchor-id="proporção-de-aprovação-entre-alunos-que-fizeram-reposição-no-semestre">2.1 Proporção de aprovação entre alunos que fizeram reposição no semestre</h4>
-<div id="18570f43" class="cell" data-execution_count="4">
+<div id="1be6ee8f" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>rep_alunos <span class="op">=</span> mat_treino[mat_treino[<span class="st">"usou_reposicao_semestre"</span>] <span class="op">==</span> <span class="va">True</span>]</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>prop_resultados <span class="op">=</span> rep_alunos[<span class="st">"resultado_disciplina"</span>].value_counts(normalize<span class="op">=</span><span class="va">True</span>).reset_index()</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>prop_resultados.columns <span class="op">=</span> [<span class="st">"resultado_disciplina"</span>, <span class="st">"proporcao"</span>]</span>
@@ -789,7 +789,7 @@ window.Quarto = {
 </section>
 <section id="reposição-na-1ª-unidade-usou_reposicao_u1-e-por-que-ela-fica-fora-do-modelo" class="level4">
 <h4 class="anchored" data-anchor-id="reposição-na-1ª-unidade-usou_reposicao_u1-e-por-que-ela-fica-fora-do-modelo">2.2 Reposição na 1ª unidade (<code>usou_reposicao_u1</code>) e por que ela fica fora do modelo</h4>
-<div id="7ff8596e" class="cell" data-execution_count="5">
+<div id="2168bd83" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>rep_u1_alunos <span class="op">=</span> mat_treino[mat_treino[<span class="st">"usou_reposicao_u1"</span>] <span class="op">==</span> <span class="va">True</span>]</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>prop_resultados_u1 <span class="op">=</span> rep_u1_alunos[<span class="st">"resultado_disciplina"</span>].value_counts(normalize<span class="op">=</span><span class="va">True</span>).reset_index()</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>prop_resultados_u1.columns <span class="op">=</span> [<span class="st">"resultado_disciplina"</span>, <span class="st">"proporcao"</span>]</span>
@@ -889,14 +889,14 @@ window.Quarto = {
 <section id="risco-e-reposições-ao-longo-dos-semestres-cursados" class="level4">
 <h4 class="anchored" data-anchor-id="risco-e-reposições-ao-longo-dos-semestres-cursados">3.1 Risco e reposições ao longo dos semestres cursados</h4>
 <p>Avaliamos no conjunto de treino se a proporção de reposições e o risco amplo (<code>em_risco_amplo</code>) variam conforme <code>semestres_anteriores</code> (filtrando estratos com mais de 100 matrículas).</p>
-<div id="770fb608" class="cell" data-execution_count="6">
+<div id="adc20ef2" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Segmentando resultados relevantes</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>aprovados_status <span class="op">=</span> [<span class="st">'APROVADO POR NOTA'</span>, <span class="st">'APROVADO'</span>]</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>matriculas_limpas[<span class="st">'aprovado_oficial'</span>] <span class="op">=</span> matriculas_limpas[<span class="st">'resultado_disciplina'</span>].isin(aprovados_status)</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>matriculas_limpas[<span class="st">'reprovado_oficial'</span>] <span class="op">=</span> <span class="op">~</span>matriculas_limpas[<span class="st">'aprovado_oficial'</span>]</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="edb41294" class="cell" data-execution_count="7">
+<div id="066aabc1" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>analise_temporal <span class="op">=</span> (</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    mat_treino.groupby(<span class="st">"semestres_anteriores"</span>, as_index<span class="op">=</span><span class="va">False</span>)</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    .agg(</span>
@@ -1025,7 +1025,7 @@ window.Quarto = {
 </div>
 </div>
 <p>Sem a contaminação de <code>2026.2</code>, tanto a taxa de reposição (<code>~7,8%–11,8%</code>) quanto a taxa de risco (<code>~28,9%–33,3%</code>) permanecem praticamente estáveis ao longo dos semestres anteriores observados. Já entre os estudantes que chegam à prova repositiva, a aprovação cresce ligeiramente nos estágios intermediário e avançados do curso:</p>
-<div id="b5d0d948" class="cell" data-execution_count="8">
+<div id="ddab1818" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>mat_reposicao <span class="op">=</span> mat_treino[mat_treino[<span class="st">"usou_reposicao_semestre"</span>] <span class="op">==</span> <span class="va">True</span>].copy()</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> categorizar_tempo_mat(semestres):</span>
@@ -1136,7 +1136,7 @@ window.Quarto = {
 <section id="panorama-por-curso-e-proporção-sem-histórico-o-cold-start" class="level4">
 <h4 class="anchored" data-anchor-id="panorama-por-curso-e-proporção-sem-histórico-o-cold-start">3.2 Panorama por curso e proporção sem histórico (o <em>cold start</em>)</h4>
 <p>No nível de análise da clusterização (<code>resumo_treino</code>), observamos como o risco médio e a ausência de histórico(<code>sem_historico_anterior == True</code>, condição dos calouros no 1° semstre) se distribuem entre os cursos:</p>
-<div id="3bfe1b7a" class="cell" data-execution_count="9">
+<div id="67a2b8e7" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>resumo_cursos_tr <span class="op">=</span> (</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    resumo_treino.groupby(<span class="st">"sigla_curso"</span>, as_index<span class="op">=</span><span class="va">False</span>)</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    .agg(</span>
@@ -1233,7 +1233,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>Cerca de 26% a 61% dos registros por curso no treino estão no primeiro semestre observado (<code>sem_historico_anterior == True</code>); e em <code>2026.1</code> (no conjunto de teste) ingressam as primeiras turmas de <strong>Ciência de Dados (<code>CD</code>)</strong> e <strong>Engenharia de Computação Caicó (<code>EC_CAICO</code>)</strong> na base, com 100% sem histórico prévio. Por isso, na <a href="03-clusterizacao.qmd">Etapa 3</a> utilizaremos imputação segura ajustada exclusivamente no treino para não perder esses estudantes no agrupamento.</p>
+<p>Cerca de 26% a 61% dos registros por curso no treino estão no primeiro semestre observado (<code>sem_historico_anterior == True</code>); e em <code>2026.1</code> (no conjunto de teste) ingressam as primeiras turmas de <strong>Ciência de Dados (<code>CD</code>)</strong> e <strong>Engenharia de Computação Caicó (<code>EC_CAICO</code>)</strong> na base, com 100% sem histórico prévio. Por isso, na <a href="../../quartos/risco/03-modelagem.html">Etapa 3</a> utilizaremos imputação segura ajustada exclusivamente no treino para não perder esses estudantes no agrupamento.</p>
 <hr>
 </section>
 </section>
@@ -1242,7 +1242,7 @@ window.Quarto = {
 <p>Conceitualmente, um alto número médio de faltas por disciplina até o semestre anterior (<code>faltas_turma_anterior</code>) é um sinal claro de desengajamento. Normalizar pelas disciplinas cursadas (em vez de somar faltas brutas) evita distorções ligadas ao tamanho da grade curricular.</p>
 <section id="como-a-taxa-de-risco-e-de-reposições-muda-com-a-média-anterior-de-faltas" class="level4">
 <h4 class="anchored" data-anchor-id="como-a-taxa-de-risco-e-de-reposições-muda-com-a-média-anterior-de-faltas">4.1 Como a taxa de risco e de reposições muda com a média anterior de faltas</h4>
-<div id="a821e2d7" class="cell" data-execution_count="10">
+<div id="c8458b35" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>df_analise_faltas <span class="op">=</span> mat_treino[mat_treino[<span class="st">"faltas_turma_anterior"</span>].notna()].copy()</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> faixa_media_faltas(faltas):</span>
@@ -1386,7 +1386,7 @@ window.Quarto = {
 <h4 class="anchored" data-anchor-id="por-que-o-grupo-com-média-de-0-faltas-anteriores-tem-risco-elevado">4.2 Por que o grupo com média de <code>0</code> faltas anteriores tem risco elevado?</h4>
 <p>Ao observar o gráfico acima, nota-se um formato em <strong>“U”</strong>: entre <code>1–4</code> faltas o risco é de apenas <strong><code>19,8%</code></strong>, subindo de monotnicamente até <strong><code>65,1%</code></strong> em <code>21+</code> faltas.</p>
 <p>No entanto, na faixa de <strong><code>0</code> faltas</strong> ele começa alto (<strong><code>45,7%</code></strong>). Investigamos os desfechos dessas matrículas com <code>faltas_turma_anterior == 0</code> no treino para entender o fenômeno:</p>
-<div id="3b77caab" class="cell" data-execution_count="11">
+<div id="9da07a49" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>df_zero_faltas <span class="op">=</span> mat_treino[mat_treino[<span class="st">"faltas_turma_anterior"</span>] <span class="op">==</span> <span class="dv">0</span>]</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>tabela_status_zero <span class="op">=</span> df_zero_faltas[<span class="st">"resultado_disciplina"</span>].value_counts().reset_index()</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>tabela_status_zero.columns <span class="op">=</span> [<span class="st">"Resultado da Disciplina"</span>, <span class="st">"Quantidade"</span>]</span>
@@ -1469,13 +1469,13 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>A explicação está na forma na qual o SIGAA trata os registros. Cerca de <strong>27,1%</strong> desse grupo corresponde a vínculos encerrados antes ou sem registro de frequência (<code>CANCELADO</code> = <code>15,79%</code>, <code>DESISTENCIA</code> = <code>6,68%</code>, <code>TRANCADO</code> = <code>4,60%</code>). Alunos que cancelaram ou trancaram todas as disciplinas em semestres anteriores acumulam <code>0</code> faltas registradas, mas mantêm alta probabilidade de repetir o abandono. Além disso, a distribuição de <code>faltas_turma_anterior</code> possui forte assimetria positiva (cauda longa em <code>21+</code> faltas), o que justifica aplicar <code>log1p</code> na <a href="03-clusterizacao.qmd">Etapa 3</a>. ___</p>
+<p>A explicação está na forma na qual o SIGAA trata os registros. Cerca de <strong>27,1%</strong> desse grupo corresponde a vínculos encerrados antes ou sem registro de frequência (<code>CANCELADO</code> = <code>15,79%</code>, <code>DESISTENCIA</code> = <code>6,68%</code>, <code>TRANCADO</code> = <code>4,60%</code>). Alunos que cancelaram ou trancaram todas as disciplinas em semestres anteriores acumulam <code>0</code> faltas registradas, mas mantêm alta probabilidade de repetir o abandono. Além disso, a distribuição de <code>faltas_turma_anterior</code> possui forte assimetria positiva (cauda longa em <code>21+</code> faltas), o que justifica aplicar <code>log1p</code> na <a href="../../quartos/risco/03-modelagem.html">Etapa 3</a>. ___</p>
 </section>
 </section>
 <section id="analisando-quedas-de-desempenho-frente-ao-histórico-delta_u1_vs_hist" class="level3">
 <h3 class="anchored" data-anchor-id="analisando-quedas-de-desempenho-frente-ao-histórico-delta_u1_vs_hist">5. Analisando quedas de desempenho frente ao histórico (<code>delta_u1_vs_hist</code>)</h3>
 <p>Para testar se a variação recente do aluno em relação ao seu próprio histórico (<code>delta_u1_vs_hist = nota_u1_mean - media_hist_anterior</code>) separa quem vai bem de quem corre risco, agrupamos <code>resumo_treino</code> em cinco faixas de variação:</p>
-<div id="c52dbf87" class="cell" data-execution_count="12">
+<div id="08fd4127" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>df_delta <span class="op">=</span> resumo_treino[resumo_treino[<span class="st">"delta_u1_vs_hist"</span>].notna()].copy()</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> faixa_delta(delta):</span>
@@ -1613,7 +1613,7 @@ window.Quarto = {
 </div>
 </div>
 <p>Vemos um impacto claro: alunos com desempenho estável ou acima do próprio histórico têm taxa de risco em torno de <strong>22,5%–25,7%</strong>, mas o risco salta para <strong>56,6%</strong> quando a U1 cai entre <code>1,5</code> e <code>4,0</code> pontos abaixo do histórico e atinge <strong>91,2%</strong> nas quedas severas (<code>&lt;= -4,0</code>).</p>
-<p>Por outro lado, quem melhora bastante frente ao histórico (<code>&gt;= +1,5</code>) sinaliza reação positiva — exatamente o padrão que permitirá ao K-Means distinguir risco crônico de recuperação na <a href="03-clusterizacao.qmd">Etapa 3</a>.</p>
+<p>Por outro lado, quem melhora bastante frente ao histórico (<code>&gt;= +1,5</code>) sinaliza reação positiva — exatamente o padrão que permitirá ao K-Means distinguir risco crônico de recuperação na <a href="../../quartos/risco/03-modelagem.html">Etapa 3</a>.</p>
 <hr>
 </section>
 <section id="matriz-de-correlação-e-seleção-das-features-para-clusterização" class="level3">
@@ -1623,7 +1623,7 @@ window.Quarto = {
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true">Resumo aluno–semestre (principal)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false">Matrículas limpas (complementar)</a></li></ul>
 <div class="tab-content">
 <div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
-<div id="0663998d" class="cell" data-execution_count="13">
+<div id="55a49d94" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>cols_corr_sem <span class="op">=</span> [</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"n_turmas"</span>,</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"nota_u1_mean"</span>,</span>
@@ -1663,7 +1663,7 @@ window.Quarto = {
 </div>
 </div>
 <div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
-<div id="c9a8184a" class="cell" data-execution_count="14">
+<div id="633f68a2" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>cols_corr_mat <span class="op">=</span> [</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"n_turmas"</span>,</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"nota_u1"</span>,</span>
@@ -1705,7 +1705,7 @@ window.Quarto = {
 </div>
 <section id="o-conjunto-final-de-5-variáveis" class="level4">
 <h4 class="anchored" data-anchor-id="o-conjunto-final-de-5-variáveis">6.1 O conjunto final de 5 variáveis</h4>
-<p>Cruzando as análises das seções anteriores com a matriz de correlação no nível <code>resumo_aluno_semestre</code>, definimos 5 features preventivas (todas disponíveis logo após a U1, sem vazamento do fim do semestre) para a <a href="03-clusterizacao.qmd">Etapa 3</a>:</p>
+<p>Cruzando as análises das seções anteriores com a matriz de correlação no nível <code>resumo_aluno_semestre</code>, definimos 5 features preventivas (todas disponíveis logo após a U1, sem vazamento do fim do semestre) para a <a href="../../quartos/risco/03-modelagem.html">Etapa 3</a>:</p>
 <ol type="1">
 <li><strong><code>nota_u1_mean</code> (Desempenho imediato):</strong> tem a correlação mais forte com os desfechos futuros (<span class="math inline">\(r = 0{,}92\)</span> com <code>media_semestral</code> e <span class="math inline">\(r = -0{,}79\)</span> com <code>taxa_risco_sem</code>).</li>
 <li><strong><code>delta_u1_vs_hist</code> (Tendência recente):</strong> captura oscilações agudas frente ao histórico com baixa correlação com <code>taxa_risco_anterior</code> (<span class="math inline">\(r = 0{,}16\)</span>) e <code>faltas_turma_anterior</code> (<span class="math inline">\(r = 0{,}13\)</span>).</li>
