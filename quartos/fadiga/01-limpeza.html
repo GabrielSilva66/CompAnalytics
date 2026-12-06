@@ -73,8 +73,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-8ea72dc5fed832574809a9c94082fbbb.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-0ab32d5e51ba5e52c851a835cdbff84c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-cab39df463d9ad4e273c70ffb2220280.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-f64514720258df13c3d06e561f302f0f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-46ebb8e0b7352a860548b3baf97698af.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -185,7 +185,7 @@ window.Quarto = {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
- <span class="menu-text">Análises</span></a>
+ <span class="menu-text">Risco Reprovação</span></a>
           <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Alternar seção">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
@@ -193,20 +193,26 @@ window.Quarto = {
       <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../quartos/01-limpeza.html" class="sidebar-item-text sidebar-link">
+  <a href="../../quartos/risco/01-limpeza.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">1. Limpeza e Auditoria</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../quartos/02-eda.html" class="sidebar-item-text sidebar-link">
+  <a href="../../quartos/risco/02-eda.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">2. Análise Exploratória</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../quartos/03-clusterizacao.html" class="sidebar-item-text sidebar-link">
+  <a href="../../quartos/risco/03-modelagem.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">3. Clusterização e Perfis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../quartos/risco/04-simulador.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Simulador de Risco</span></a>
   </div>
 </li>
       </ul>
@@ -236,6 +242,12 @@ window.Quarto = {
   <div class="sidebar-item-container"> 
   <a href="../../quartos/fadiga/03-modelagem.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">3. PCA, K-Means e Classificador</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../quartos/fadiga/04-simulador.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Simulador de Fadiga</span></a>
   </div>
 </li>
       </ul>
@@ -282,7 +294,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Data de Publicação</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">5 de dezembro de 2026</p>
+      <p class="date">6 de dezembro de 2026</p>
     </div>
   </div>
   
@@ -296,7 +308,7 @@ window.Quarto = {
 
 <section id="reaproveitamento-da-limpeza-inicial" class="level2">
 <h2 class="anchored" data-anchor-id="reaproveitamento-da-limpeza-inicial">Reaproveitamento da limpeza inicial</h2>
-<p>Na etapa geral de <a href="../../quartos/01-limpeza.html">1. Limpeza e Auditoria</a>, já tratamos os problemas brutos do SIGAA (duplicatas exatas, vírgulas decimais, matrículas indeferidas e colapso das três unidades avaliativas), gerando os arquivos <code>matriculas_limpas.parquet</code> e <code>resumo_aluno_semestre.parquet</code>.</p>
+<p>Na etapa geral de <a href="../01-limpeza.qmd">1. Limpeza e Auditoria</a>, já tratamos os problemas brutos do SIGAA (duplicatas exatas, vírgulas decimais, matrículas indeferidas e colapso das três unidades avaliativas), gerando os arquivos <code>matriculas_limpas.parquet</code> e <code>resumo_aluno_semestre.parquet</code>.</p>
 <p>Para não repetir aquele processamento, partimos dessas tabelas limpas e fazemos aqui toda a preparação da base de fadiga:</p>
 <ol type="1">
 <li>Limpar a tabela de <strong>situações de vínculo</strong> e padronizar suas datas (<code>sem_idx</code>);</li>

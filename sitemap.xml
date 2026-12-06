@@ -1,31 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/fadiga/03-modelagem.html</loc>
-    <lastmod>2026-12-05T10:55:20.997Z</lastmod>
-  </url>
-  <url>
-    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/fadiga/01-limpeza.html</loc>
-    <lastmod>2026-12-05T10:55:20.996Z</lastmod>
-  </url>
-  <url>
-    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/02-eda.html</loc>
-    <lastmod>2026-12-05T10:55:20.996Z</lastmod>
-  </url>
-  <url>
-    <loc>https://gabrielsilva66.github.io/CompAnalytics/index.html</loc>
-    <lastmod>2026-12-05T10:55:20.995Z</lastmod>
-  </url>
-  <url>
-    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/01-limpeza.html</loc>
-    <lastmod>2026-12-05T10:55:20.996Z</lastmod>
-  </url>
-  <url>
-    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/03-clusterizacao.html</loc>
-    <lastmod>2026-12-05T10:55:20.996Z</lastmod>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/fadiga/04-simulador.html</loc>
+    <lastmod>2026-12-06T10:35:53.775Z</lastmod>
   </url>
   <url>
     <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/fadiga/02-exploratoria.html</loc>
-    <lastmod>2026-12-05T10:55:20.997Z</lastmod>
+    <lastmod>2026-12-06T10:35:53.775Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/risco/04-simulador.html</loc>
+    <lastmod>2026-12-06T10:35:53.776Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/risco/02-eda.html</loc>
+    <lastmod>2026-12-06T10:35:53.776Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/index.html</loc>
+    <lastmod>2026-12-06T10:35:53.754Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/risco/01-limpeza.html</loc>
+    <lastmod>2026-12-06T10:35:53.775Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/risco/03-modelagem.html</loc>
+    <lastmod>2026-12-06T10:35:53.776Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/fadiga/01-limpeza.html</loc>
+    <lastmod>2026-12-06T10:35:53.775Z</lastmod>
+  </url>
+  <url>
+    <loc>https://gabrielsilva66.github.io/CompAnalytics/quartos/fadiga/03-modelagem.html</loc>
+    <lastmod>2026-12-06T10:35:53.775Z</lastmod>
   </url>
 </urlset>
