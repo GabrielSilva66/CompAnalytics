@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>simulador – CompAnalytics — UFRN</title>
+<title>Fadiga 4 — Simulador de Trancamento – CompAnalytics — UFRN</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -233,7 +233,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../quartos/fadiga/01-limpeza.html">Fadiga e Interrupção</a></li><li class="breadcrumb-item"><a href="../../quartos/fadiga/04-simulador.html">4. Simulador de Fadiga</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">&lt;!– ““”</h1>
+<h1 class="title">Fadiga 4 — Simulador de Trancamento</h1>
+<p class="subtitle lead">Inferência interativa com o pipeline treinado (PCA + K-Means + Random Forest)</p>
 </div>
 
 
@@ -241,6 +242,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="quarto-title-meta column-page-right">
 
     
+    <div>
+    <div class="quarto-title-meta-heading">Data de Publicação</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">6 de dezembro de 2026</p>
+    </div>
+  </div>
   
     
   </div>
@@ -250,7 +257,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<div id="b8a8a245" class="cell" data-execution_count="1">
+<p>Esta página permite simular a probabilidade de trancamento ou cancelamento nos próximos 2 semestres utilizando o pipeline salvo em <code>models/pipeline_fadiga.joblib</code>. Altere os parâmetros de entrada na função <code>testar_aluno(...)</code> abaixo para testar diferentes cenários.</p>
+<div id="6df7e751" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -324,77 +332,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>    trancamentos_anteriores<span class="op">=</span><span class="dv">0</span>,</span>
 <span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Perfil: 2. Queda e Faltas | Risco de Trancamento (próx. 2 sem.): 58.0% -&gt; VAI TRANCAR (1)</code></pre>
+<pre><code>Perfil: 2. Queda e Faltas | Risco de Trancamento (próx. 2 sem.): 59.2% -&gt; VAI TRANCAR (1)</code></pre>
 </div>
 </div>
-<p>GUIA RÁPIDO DE VALORES DE REFERÊNCIA (BASEADO NOS CENTRÓIDES DO TREINO) Cursos válidos para sigla_curso: “BTI”, “CC”, “EC_NATAL”, “ES”, “IA”</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 21%">
-<col style="width: 26%">
-<col style="width: 27%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Variável</th>
-<th>1. Regulares (média)</th>
-<th>2. Queda e Faltas (média)</th>
-<th>3. Abandono Crítico (média)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>media_semestral</td>
-<td>7.25</td>
-<td>3.48</td>
-<td>5.22</td>
-</tr>
-<tr class="even">
-<td>variacao_media</td>
-<td>+0.42</td>
-<td>-0.70</td>
-<td>+0.10</td>
-</tr>
-<tr class="odd">
-<td>n_turmas</td>
-<td>5.16</td>
-<td>3.16</td>
-<td>2.74</td>
-</tr>
-<tr class="even">
-<td>aprovacoes_por_semestre</td>
-<td>4.15</td>
-<td>1.11</td>
-<td>0.96</td>
-</tr>
-<tr class="odd">
-<td>taxa_abandono</td>
-<td>0.06</td>
-<td>0.24</td>
-<td>0.47</td>
-</tr>
-<tr class="even">
-<td>faltas_historica</td>
-<td>5.37</td>
-<td>15.19</td>
-<td>10.78</td>
-</tr>
-<tr class="odd">
-<td>semestres_no_curso</td>
-<td>2.82</td>
-<td>2.99</td>
-<td>8.70</td>
-</tr>
-<tr class="even">
-<td>trancamentos_anteriores</td>
-<td>0.00</td>
-<td>0.01</td>
-<td>1.24</td>
-</tr>
-</tbody>
-</table>
-<p>====================================================================================================== ““” –&gt;</p>
+<!-- """
+======================================================================================================
+GUIA RÁPIDO DE VALORES DE REFERÊNCIA (BASEADO NOS CENTRÓIDES DO TREINO)
+Cursos válidos para sigla_curso: "BTI", "CC", "EC_NATAL", "ES"
+
+Variável                  | 1. Regulares (média) | 2. Queda e Faltas (média) | 3. Abandono Crítico (média)
+--------------------------|----------------------|---------------------------|----------------------------
+media_semestral           | 7.25                 | 3.48                      | 5.22
+variacao_media            | +0.42                | -0.70                     | +0.10
+n_turmas                  | 5.16                 | 3.16                      | 2.74
+aprovacoes_por_semestre   | 4.15                 | 1.11                      | 0.96
+taxa_abandono             | 0.06                 | 0.24                      | 0.47
+faltas_historica          | 5.37                 | 15.19                     | 10.78
+semestres_no_curso        | 2.82                 | 2.99                      | 8.70
+trancamentos_anteriores   | 0.00                 | 0.01                      | 1.24
+======================================================================================================
+""" -->
 
 
 

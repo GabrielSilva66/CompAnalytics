@@ -267,8 +267,8 @@ window.Quarto = {
   <li><a href="#redução-de-dimensionalidade-com-pca" id="toc-redução-de-dimensionalidade-com-pca" class="nav-link" data-scroll-target="#redução-de-dimensionalidade-com-pca">2. Redução de dimensionalidade com PCA</a>
   <ul class="collapse">
   <li><a href="#variância-explicada-e-definição-do-número-de-componentes" id="toc-variância-explicada-e-definição-do-número-de-componentes" class="nav-link" data-scroll-target="#variância-explicada-e-definição-do-número-de-componentes">2.1 Variância explicada e definição do número de componentes</a></li>
-  <li><a href="#interpretação-dos-componentes-principais-pca" id="toc-interpretação-dos-componentes-principais-pca" class="nav-link" data-scroll-target="#interpretação-dos-componentes-principais-pca">2.3 Interpretação dos Componentes Principais (PCA)</a></li>
-  <li><a href="#visualização-do-espaço-de-risco-pca-vs.-umap" id="toc-visualização-do-espaço-de-risco-pca-vs.-umap" class="nav-link" data-scroll-target="#visualização-do-espaço-de-risco-pca-vs.-umap">2.4 Visualização do Espaço de Risco (PCA vs.&nbsp;UMAP)</a></li>
+  <li><a href="#interpretação-dos-componentes-principais-pca" id="toc-interpretação-dos-componentes-principais-pca" class="nav-link" data-scroll-target="#interpretação-dos-componentes-principais-pca">2.2 Interpretação dos Componentes Principais (PCA)</a></li>
+  <li><a href="#visualização-do-espaço-de-risco-pca-vs.-umap" id="toc-visualização-do-espaço-de-risco-pca-vs.-umap" class="nav-link" data-scroll-target="#visualização-do-espaço-de-risco-pca-vs.-umap">2.3 Visualização do Espaço de Risco (PCA vs.&nbsp;UMAP)</a></li>
   </ul></li>
   <li><a href="#clusterização-com-k-means" id="toc-clusterização-com-k-means" class="nav-link" data-scroll-target="#clusterização-com-k-means">3. Clusterização com K-Means</a>
   <ul class="collapse">
@@ -284,6 +284,7 @@ window.Quarto = {
   <li><a href="#avaliação-com-matriz-de-confusão-no-conjunto-de-teste" id="toc-avaliação-com-matriz-de-confusão-no-conjunto-de-teste" class="nav-link" data-scroll-target="#avaliação-com-matriz-de-confusão-no-conjunto-de-teste">4.3 Avaliação com Matriz de Confusão no conjunto de teste</a></li>
   <li><a href="#resultados-da-classificação-e-matriz-de-confusão" id="toc-resultados-da-classificação-e-matriz-de-confusão" class="nav-link" data-scroll-target="#resultados-da-classificação-e-matriz-de-confusão">Resultados da Classificação e Matriz de Confusão</a></li>
   <li><a href="#variáveis-mais-importantes-no-random-forest" id="toc-variáveis-mais-importantes-no-random-forest" class="nav-link" data-scroll-target="#variáveis-mais-importantes-no-random-forest">4.4 Variáveis mais importantes no Random Forest</a></li>
+  <li><a href="#exportação-do-pipeline-para-o-simulador" id="toc-exportação-do-pipeline-para-o-simulador" class="nav-link" data-scroll-target="#exportação-do-pipeline-para-o-simulador">4.5 Exportação do pipeline para o simulador</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/GabrielSilva66/CompAnalytics/blob/main/quartos/fadiga/03-modelagem.qmd" class="toc-action"><i class="bi bi-github"></i>Ver o código fonte</a></li><li><a href="https://github.com/GabrielSilva66/CompAnalytics/issues/new" class="toc-action"><i class="bi empty"></i>Criar uma issue</a></li></ul></div></nav>
@@ -326,49 +327,50 @@ window.Quarto = {
 <li><strong>K-Means:</strong> escolher o número de grupos (<span class="math inline">\(k\)</span>) e encontrar os perfis de fadiga;</li>
 <li><strong>Classificador:</strong> treinar <strong>Regressão Logística</strong> e <strong>Random Forest</strong> e avaliar no conjunto de <strong>teste (<code>2025.2</code>)</strong> com <strong>ROC-AUC</strong>, <strong>F1-Score</strong> e <strong>Matriz de Confusão</strong>.</li>
 </ol>
-<div id="ea09f06e" class="cell" data-execution_count="1">
+<div id="6b126f67" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> umap</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> (</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>   silhouette_score,</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>   roc_auc_score,</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>   f1_score,</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>   confusion_matrix,</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>   ConfusionMatrixDisplay,</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>sns.set_theme(style<span class="op">=</span><span class="st">"whitegrid"</span>, context<span class="op">=</span><span class="st">"notebook"</span>)</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path(<span class="st">"."</span>) <span class="cf">if</span> Path(<span class="st">"data/processed"</span>).exists() <span class="cf">else</span> Path(<span class="st">"../.."</span>)</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>PROCESSED_DIR <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"processed"</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>dados <span class="op">=</span> pd.read_parquet(PROCESSED_DIR <span class="op">/</span> <span class="st">"fadiga_modelagem.parquet"</span>)</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> [</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>   <span class="st">"media_semestral"</span>,</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>   <span class="st">"variacao_media"</span>,</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>   <span class="st">"n_turmas"</span>,</span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>   <span class="st">"aprovacoes_por_semestre"</span>,</span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>   <span class="st">"taxa_abandono"</span>,</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>   <span class="st">"faltas_historica"</span>,</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>   <span class="st">"semestres_no_curso"</span>,</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>   <span class="st">"trancamentos_anteriores"</span>,</span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>]</span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>treino <span class="op">=</span> dados[dados[<span class="st">"conjunto"</span>] <span class="op">==</span> <span class="st">"treino"</span>].copy().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>teste <span class="op">=</span> dados[dados[<span class="st">"conjunto"</span>] <span class="op">==</span> <span class="st">"teste"</span>].copy().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Treino: </span><span class="sc">{</span><span class="bu">len</span>(treino)<span class="sc">:,}</span><span class="ss"> linhas | Teste (2025.2): </span><span class="sc">{</span><span class="bu">len</span>(teste)<span class="sc">:,}</span><span class="ss"> linhas"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> OneHotEncoder, StandardScaler</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> umap</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> (</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>   silhouette_score,</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>   roc_auc_score,</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>   f1_score,</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>   confusion_matrix,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>   ConfusionMatrixDisplay,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>sns.set_theme(style<span class="op">=</span><span class="st">"whitegrid"</span>, context<span class="op">=</span><span class="st">"notebook"</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path(<span class="st">"."</span>) <span class="cf">if</span> Path(<span class="st">"data/processed"</span>).exists() <span class="cf">else</span> Path(<span class="st">"../.."</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>PROCESSED_DIR <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"processed"</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>dados <span class="op">=</span> pd.read_parquet(PROCESSED_DIR <span class="op">/</span> <span class="st">"fadiga_modelagem.parquet"</span>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> [</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>   <span class="st">"media_semestral"</span>,</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>   <span class="st">"variacao_media"</span>,</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>   <span class="st">"n_turmas"</span>,</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>   <span class="st">"aprovacoes_por_semestre"</span>,</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>   <span class="st">"taxa_abandono"</span>,</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>   <span class="st">"faltas_historica"</span>,</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>   <span class="st">"semestres_no_curso"</span>,</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>   <span class="st">"trancamentos_anteriores"</span>,</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>treino <span class="op">=</span> dados[dados[<span class="st">"conjunto"</span>] <span class="op">==</span> <span class="st">"treino"</span>].copy().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>teste <span class="op">=</span> dados[dados[<span class="st">"conjunto"</span>] <span class="op">==</span> <span class="st">"teste"</span>].copy().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Treino: </span><span class="sc">{</span><span class="bu">len</span>(treino)<span class="sc">:,}</span><span class="ss"> linhas | Teste (2025.2): </span><span class="sc">{</span><span class="bu">len</span>(teste)<span class="sc">:,}</span><span class="ss"> linhas"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Treino: 10,200 linhas | Teste (2025.2): 1,761 linhas</code></pre>
 </div>
@@ -377,14 +379,14 @@ window.Quarto = {
 <section id="escalonamento" class="level2">
 <h2 class="anchored" data-anchor-id="escalonamento">1. Escalonamento</h2>
 <p>Como os valores ausentes já foram tratados na etapa anterior, aplicamos diretamente o <code>StandardScaler</code> para deixar todas as colunas com média <code>0</code> e desvio-padrão <code>1</code> (evitando que <code>faltas_historica</code> domine variáveis entre <code>0</code> e <code>1</code>, como <code>taxa_abandono</code>).</p>
-<div id="65f3bd68" class="cell" data-execution_count="2">
+<div id="23a0df2b" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>escalonador <span class="op">=</span> StandardScaler()</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>X_treino_scaled <span class="op">=</span> escalonador.fit_transform(treino[features])</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>X_teste_scaled <span class="op">=</span> escalonador.transform(teste[features])</span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(X_treino_scaled, columns<span class="op">=</span>features).describe().T[[<span class="st">"mean"</span>, <span class="st">"std"</span>, <span class="st">"min"</span>, <span class="st">"max"</span>]].<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="2">
+<div class="cell-output cell-output-display" data-execution_count="16">
 <div>
 
 
@@ -445,8 +447,8 @@ window.Quarto = {
 <td data-quarto-table-cell-role="th">semestres_no_curso</td>
 <td>0.0</td>
 <td>1.0</td>
-<td>-1.29</td>
-<td>8.77</td>
+<td>-1.19</td>
+<td>4.44</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">trancamentos_anteriores</td>
@@ -467,8 +469,7 @@ window.Quarto = {
 <section id="variância-explicada-e-definição-do-número-de-componentes" class="level3">
 <h3 class="anchored" data-anchor-id="variância-explicada-e-definição-do-número-de-componentes">2.1 Variância explicada e definição do número de componentes</h3>
 <p>Ajustamos o PCA inicialmente com todas as 8 dimensões para visualizar quanta informação cada componente concentra:</p>
-<p>Ajustamos primeiro o PCA com todas as 8 dimensões para visualizar quanta informação cada componente concentra. Os 4 primeiros componentes (<code>PC1</code> a <code>PC4</code>) acumulam <code>80,8%</code> da variância total, portanto adotamos n_components = 4.</p>
-<div id="6e5473dc" class="cell" data-execution_count="3">
+<div id="c53474cb" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pca_completo <span class="op">=</span> PCA(random_state<span class="op">=</span><span class="dv">42</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>pca_completo.fit(X_treino_scaled)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -500,7 +501,7 @@ window.Quarto = {
 </figure>
 </div>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="3">
+<div class="cell-output cell-output-display" data-execution_count="17">
 <div>
 
 
@@ -523,31 +524,31 @@ window.Quarto = {
 <tr class="even">
 <td data-quarto-table-cell-role="th">1</td>
 <td>PC2</td>
-<td>20.2</td>
-<td>56.3</td>
+<td>17.2</td>
+<td>53.3</td>
 </tr>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">2</td>
 <td>PC3</td>
-<td>13.6</td>
-<td>69.8</td>
+<td>13.4</td>
+<td>66.7</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">3</td>
 <td>PC4</td>
-<td>10.9</td>
-<td>80.8</td>
+<td>10.5</td>
+<td>77.2</td>
 </tr>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">4</td>
 <td>PC5</td>
-<td>8.6</td>
-<td>89.4</td>
+<td>8.9</td>
+<td>86.1</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">5</td>
 <td>PC6</td>
-<td>5.1</td>
+<td>8.4</td>
 <td>94.5</td>
 </tr>
 <tr class="odd">
@@ -570,8 +571,8 @@ window.Quarto = {
 </div>
 </section>
 <section id="interpretação-dos-componentes-principais-pca" class="level3">
-<h3 class="anchored" data-anchor-id="interpretação-dos-componentes-principais-pca">2.3 Interpretação dos Componentes Principais (PCA)</h3>
-<div id="e48d6e5d" class="cell" data-execution_count="4">
+<h3 class="anchored" data-anchor-id="interpretação-dos-componentes-principais-pca">2.2 Interpretação dos Componentes Principais (PCA)</h3>
+<div id="d6cfdaa1" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pca <span class="op">=</span> PCA(n_components<span class="op">=</span><span class="dv">4</span>, random_state<span class="op">=</span><span class="dv">42</span>)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>X_treino_pca <span class="op">=</span> pca.fit_transform(X_treino_scaled)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>X_teste_pca <span class="op">=</span> pca.transform(X_teste_scaled)</span>
@@ -604,9 +605,9 @@ window.Quarto = {
 </ul>
 </section>
 <section id="visualização-do-espaço-de-risco-pca-vs.-umap" class="level3">
-<h3 class="anchored" data-anchor-id="visualização-do-espaço-de-risco-pca-vs.-umap">2.4 Visualização do Espaço de Risco (PCA vs.&nbsp;UMAP)</h3>
+<h3 class="anchored" data-anchor-id="visualização-do-espaço-de-risco-pca-vs.-umap">2.3 Visualização do Espaço de Risco (PCA vs.&nbsp;UMAP)</h3>
 <p>Antes de aplicar o K-Means, projetamos os dados escalonados em 2 dimensões com o <strong>UMAP</strong> para observar a distribuição dos alunos. O K-Means continua rodando sobre o PCA, porque o UMAP distorce as distâncias globais.</p>
-<div id="f8b88659" class="cell" data-execution_count="5">
+<div id="07b9b7b5" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>redutor_umap <span class="op">=</span> umap.UMAP(n_components<span class="op">=</span><span class="dv">2</span>, random_state<span class="op">=</span><span class="dv">42</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>X_treino_umap <span class="op">=</span> redutor_umap.fit_transform(X_treino_scaled)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -657,7 +658,7 @@ window.Quarto = {
 <section id="definição-do-número-de-grupos-k" class="level3">
 <h3 class="anchored" data-anchor-id="definição-do-número-de-grupos-k">3.1 Definição do número de grupos (<span class="math inline">\(k\)</span>)</h3>
 <p>Testamos de <span class="math inline">\(k = 2\)</span> até <span class="math inline">\(k = 6\)</span> nos 4 componentes do PCA, avaliando o <strong>Método do Cotovelo (Inércia)</strong> e o <strong>Coeficiente de Silhueta</strong>:</p>
-<div id="5a3595b0" class="cell" data-execution_count="6">
+<div id="53deee1b" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>metricas_k <span class="op">=</span> []</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>, <span class="dv">7</span>):</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>   modelo_k <span class="op">=</span> KMeans(n_clusters<span class="op">=</span>k, n_init<span class="op">=</span><span class="dv">20</span>, random_state<span class="op">=</span><span class="dv">42</span>)</span>
@@ -685,7 +686,7 @@ window.Quarto = {
 </figure>
 </div>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="6">
+<div class="cell-output cell-output-display" data-execution_count="20">
 <div>
 
 
@@ -702,32 +703,32 @@ window.Quarto = {
 <tr class="odd">
 <td data-quarto-table-cell-role="th">0</td>
 <td>2</td>
-<td>45855.0</td>
-<td>0.392</td>
+<td>42994.0</td>
+<td>0.366</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">1</td>
 <td>3</td>
-<td>33569.0</td>
-<td>0.394</td>
+<td>35153.0</td>
+<td>0.380</td>
 </tr>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">2</td>
 <td>4</td>
-<td>27500.0</td>
-<td>0.353</td>
+<td>29184.0</td>
+<td>0.287</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">3</td>
 <td>5</td>
-<td>23518.0</td>
-<td>0.310</td>
+<td>25632.0</td>
+<td>0.297</td>
 </tr>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">4</td>
 <td>6</td>
-<td>20246.0</td>
-<td>0.327</td>
+<td>22342.0</td>
+<td>0.304</td>
 </tr>
 </tbody>
 </table>
@@ -740,7 +741,7 @@ window.Quarto = {
 <section id="criação-e-interpretação-dos-3-clusters" class="level3">
 <h3 class="anchored" data-anchor-id="criação-e-interpretação-dos-3-clusters">3.2 Criação e interpretação dos 3 clusters</h3>
 <p>Ajustamos o <code>KMeans(n_clusters=3)</code> no treino e projetamos também os alunos do teste nos mesmos centróides:</p>
-<div id="838f6a42" class="cell" data-execution_count="7">
+<div id="8f9a3243" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>kmeans <span class="op">=</span> KMeans(n_clusters<span class="op">=</span><span class="dv">3</span>, n_init<span class="op">=</span><span class="dv">20</span>, random_state<span class="op">=</span><span class="dv">42</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>treino[<span class="st">"cluster_id"</span>] <span class="op">=</span> kmeans.fit_predict(X_treino_pca)</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>teste[<span class="st">"cluster_id"</span>] <span class="op">=</span> kmeans.predict(X_teste_pca)</span>
@@ -757,7 +758,7 @@ window.Quarto = {
 <span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>teste[<span class="st">"perfil_cluster"</span>] <span class="op">=</span> teste[<span class="st">"cluster_id"</span>].<span class="bu">map</span>(nomes_clusters)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Visualizamos os 3 grupos encontrados pelo K-Means tanto no plano do PCA (<code>PC1 × PC2</code>) quanto na projeção do UMAP:</p>
-<div id="ee4c9e57" class="cell" data-execution_count="8">
+<div id="fae788d7" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>grafico_clusters <span class="op">=</span> pd.DataFrame({</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>   <span class="st">"PC1"</span>: X_treino_pca[:, <span class="dv">0</span>],</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>   <span class="st">"PC2"</span>: X_treino_pca[:, <span class="dv">1</span>],</span>
@@ -804,7 +805,7 @@ window.Quarto = {
 </section>
 <section id="perfil-estatístico-e-confirmação-do-risco-efeito-temporal" class="level3">
 <h3 class="anchored" data-anchor-id="perfil-estatístico-e-confirmação-do-risco-efeito-temporal">3.4 Perfil Estatístico e Confirmação do Risco (Efeito Temporal)</h3>
-<div id="1e890da5" class="cell" data-execution_count="9">
+<div id="da9ede14" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>resumo_clusters <span class="op">=</span> treino.groupby(<span class="st">"perfil_cluster"</span>).agg(</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>   alunos_treino<span class="op">=</span>(<span class="st">"id_discente"</span>, <span class="st">"size"</span>),</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>   media_semestral<span class="op">=</span>(<span class="st">"media_semestral"</span>, <span class="st">"mean"</span>),</span>
@@ -818,7 +819,7 @@ window.Quarto = {
 <span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>).<span class="bu">round</span>(<span class="dv">1</span>)</span>
 <span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>resumo_clusters</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="9">
+<div class="cell-output cell-output-display" data-execution_count="23">
 <div>
 
 
@@ -846,30 +847,30 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">1. Regulares</td>
-<td>6432</td>
-<td>7.3</td>
-<td>4.2</td>
-<td>5.9</td>
-<td>2.9</td>
-<td>2.5</td>
+<td>6622</td>
+<td>7.2</td>
+<td>4.1</td>
+<td>6.0</td>
+<td>3.5</td>
+<td>2.7</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">2. Queda e Faltas</td>
-<td>3229</td>
-<td>3.5</td>
-<td>1.1</td>
-<td>23.7</td>
-<td>18.5</td>
-<td>15.2</td>
+<td>2503</td>
+<td>2.8</td>
+<td>1.2</td>
+<td>13.3</td>
+<td>14.8</td>
+<td>11.9</td>
 </tr>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">3. Abandono Crítico</td>
-<td>539</td>
-<td>5.2</td>
-<td>1.0</td>
-<td>47.0</td>
-<td>41.7</td>
-<td>17.2</td>
+<td>1075</td>
+<td>5.8</td>
+<td>0.7</td>
+<td>61.9</td>
+<td>37.8</td>
+<td>23.0</td>
 </tr>
 </tbody>
 </table>
@@ -892,29 +893,30 @@ window.Quarto = {
 <section id="preparação-da-matriz-final-x-escalonado-curso-cluster" class="level3">
 <h3 class="anchored" data-anchor-id="preparação-da-matriz-final-x-escalonado-curso-cluster">4.1 Preparação da matriz final (<span class="math inline">\(X\)</span> escalonado + curso + cluster)</h3>
 <p>Combinamos as 8 variáveis escalonadas com a identificação do curso e o perfil encontrado pelo K-Means:</p>
-<div id="a1d6d5a0" class="cell" data-execution_count="10">
+<div id="23daaee8" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>treino_scaled_df <span class="op">=</span> pd.DataFrame(X_treino_scaled, columns<span class="op">=</span>features)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>teste_scaled_df <span class="op">=</span> pd.DataFrame(X_teste_scaled, columns<span class="op">=</span>features)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>categorias_juntas <span class="op">=</span> pd.concat([</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>   treino[[<span class="st">"sigla_curso"</span>, <span class="st">"perfil_cluster"</span>]],</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>   teste[[<span class="st">"sigla_curso"</span>, <span class="st">"perfil_cluster"</span>]],</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>], ignore_index<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>dummies <span class="op">=</span> pd.get_dummies(categorias_juntas, dtype<span class="op">=</span><span class="bu">float</span>)</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>dummies_treino <span class="op">=</span> dummies.iloc[: <span class="bu">len</span>(treino)].reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>dummies_teste <span class="op">=</span> dummies.iloc[<span class="bu">len</span>(treino) :].reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>X_treino_final <span class="op">=</span> pd.concat([treino_scaled_df, dummies_treino], axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>X_teste_final <span class="op">=</span> pd.concat([teste_scaled_df, dummies_teste], axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>y_treino <span class="op">=</span> treino[<span class="st">"vai_trancar"</span>]</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>y_teste <span class="op">=</span> teste[<span class="st">"vai_trancar"</span>]</span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Dimensão final para o classificador: </span><span class="sc">{</span>X_treino_final<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> colunas"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>ohe <span class="op">=</span> OneHotEncoder(handle_unknown<span class="op">=</span><span class="st">"ignore"</span>, sparse_output<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>cat_cols <span class="op">=</span> [<span class="st">"sigla_curso"</span>, <span class="st">"perfil_cluster"</span>]</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>dummies_treino <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>   ohe.fit_transform(treino[cat_cols]),</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>   columns<span class="op">=</span>ohe.get_feature_names_out(cat_cols),</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>dummies_teste <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>   ohe.transform(teste[cat_cols]),</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>   columns<span class="op">=</span>ohe.get_feature_names_out(cat_cols),</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>X_treino_final <span class="op">=</span> pd.concat([treino_scaled_df, dummies_treino], axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>X_teste_final <span class="op">=</span> pd.concat([teste_scaled_df, dummies_teste], axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>y_treino <span class="op">=</span> treino[<span class="st">"vai_trancar"</span>]</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>y_teste <span class="op">=</span> teste[<span class="st">"vai_trancar"</span>]</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Dimensão final para o classificador: </span><span class="sc">{</span>X_treino_final<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> colunas"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Dimensão final para o classificador: 16 colunas</code></pre>
+<pre><code>Dimensão final para o classificador: 15 colunas</code></pre>
 </div>
 </div>
 </section>
@@ -925,7 +927,7 @@ window.Quarto = {
 <li><strong>ROC-AUC:</strong> mede a qualidade geral do ranking de risco de 0 a 1;</li>
 <li><strong>F1-Score:</strong> resume o equilíbrio entre precisão e captura da classe positiva.</li>
 </ul>
-<div id="f689301d" class="cell" data-execution_count="11">
+<div id="c8cf627c" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>modelos <span class="op">=</span> {</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>   <span class="st">"Regressão Logística"</span>: LogisticRegression(</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>      max_iter<span class="op">=</span><span class="dv">2000</span>, class_weight<span class="op">=</span><span class="st">"balanced"</span>, random_state<span class="op">=</span><span class="dv">42</span></span>
@@ -952,7 +954,7 @@ window.Quarto = {
 <span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>   })</span>
 <span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(resultados_teste)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="11">
+<div class="cell-output cell-output-display" data-execution_count="25">
 <div>
 
 
@@ -969,14 +971,14 @@ window.Quarto = {
 <tr class="odd">
 <td data-quarto-table-cell-role="th">0</td>
 <td>Regressão Logística</td>
-<td>0.832</td>
-<td>0.303</td>
+<td>0.837</td>
+<td>0.307</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">1</td>
 <td>Random Forest</td>
-<td>0.856</td>
-<td>0.332</td>
+<td>0.870</td>
+<td>0.353</td>
 </tr>
 </tbody>
 </table>
@@ -988,7 +990,7 @@ window.Quarto = {
 <section id="avaliação-com-matriz-de-confusão-no-conjunto-de-teste" class="level3">
 <h3 class="anchored" data-anchor-id="avaliação-com-matriz-de-confusão-no-conjunto-de-teste">4.3 Avaliação com Matriz de Confusão no conjunto de teste</h3>
 <p>A Matriz de Confusão mostra exatamente quantos alunos de <code>2025.2</code> cada modelo acertou ou errou ao prever os trancamentos de <code>2026</code>:</p>
-<div id="785112c5" class="cell" data-execution_count="12">
+<div id="9e133ee7" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="fl">11.5</span>, <span class="fl">4.5</span>))</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (nome, classe_prevista) <span class="kw">in</span> <span class="bu">zip</span>(axes, predicoes_teste.items()):</span>
@@ -1012,13 +1014,13 @@ window.Quarto = {
 </section>
 <section id="resultados-da-classificação-e-matriz-de-confusão" class="level3">
 <h3 class="anchored" data-anchor-id="resultados-da-classificação-e-matriz-de-confusão">Resultados da Classificação e Matriz de Confusão</h3>
-<p>O <strong>Random Forest</strong> apresentou o melhor desempenho, com <strong>ROC-AUC de 0,856</strong> (excelente capacidade de ranquear alunos em risco) e <strong>F1-Score de 0,332</strong> (esperado devido à raridade do trancamento).</p>
-<p>Analisando a Matriz de Confusão, o modelo adotou uma postura preventiva: identificou 82 evasões reais e acertou 1.349 permanências, ao custo de 298 “alarmes falsos” e deixando passar apenas 32 evasões reais, um cenário superior à Regressão Logística, que gerou 367 alarmes falsos.</p>
+<p>O <strong>Random Forest</strong> apresentou o melhor desempenho, com <strong>ROC-AUC de 0,870</strong> (excelente capacidade de ranquear alunos em risco) e <strong>F1-Score de 0,353</strong> (esperado devido à raridade do trancamento).</p>
+<p>Analisando a Matriz de Confusão, o modelo adotou uma postura preventiva: identificou 85 evasões reais e acertou 1.364 permanências, ao custo de 283 “alarmes falsos” e deixando passar apenas 29 evasões reais, superando a Regressão Logística.</p>
 <p><strong>Conclusão Prática:</strong> Os falsos positivos inviabilizam ações acadêmicas automáticas, mas o alto ROC-AUC entrega à coordenação uma “lista de prioridades” confiável para focar esforços de tutoria e intervenção nos alunos com maior risco.</p>
 </section>
 <section id="variáveis-mais-importantes-no-random-forest" class="level3">
 <h3 class="anchored" data-anchor-id="variáveis-mais-importantes-no-random-forest">4.4 Variáveis mais importantes no Random Forest</h3>
-<div id="c9c22084" class="cell" data-execution_count="13">
+<div id="52ab8a59" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>importancias <span class="op">=</span> (</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>   pd.Series(modelos[<span class="st">"Random Forest"</span>].feature_importances_, index<span class="op">=</span>X_treino_final.columns)</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>   .sort_values()</span>
@@ -1045,6 +1047,31 @@ window.Quarto = {
 <li><strong>Comportamento Sistêmico:</strong> O modelo matemático comprovou que o trancamento não ocorre por um único fator isolado, mas reflete uma combinação de histórico recente e engajamento contínuo do aluno com a estrutura do curso.</li>
 <li><strong>Variáveis Determinantes:</strong> Atributos que capturam o contexto e o “momento” do aluno assumiram a liderança do algoritmo. Fatores como o ritmo de aprovações (<code>aprovacoes_por_semestre</code>), a média recente (<code>media_semestral</code>), o tempo de vínculo (<code>semestres_no_curso</code>), a taxa de abandono e o perfil comportamental (Cluster Regular vs.&nbsp;Risco) provaram ser muito mais determinantes para a predição do que métricas isoladas tradicionais.</li>
 </ul>
+</section>
+<section id="exportação-do-pipeline-para-o-simulador" class="level3">
+<h3 class="anchored" data-anchor-id="exportação-do-pipeline-para-o-simulador">4.5 Exportação do pipeline para o simulador</h3>
+<p>Salvamos o escalonador, PCA, K-Means e Random Forest em <code>models/pipeline_fadiga.joblib</code> para uso no <a href="../../quartos/fadiga/04-simulador.html">Simulador de Fadiga</a>:</p>
+<div id="ceb1a2ab" class="cell" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>MODELS_DIR <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"models"</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>MODELS_DIR.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>artefatos <span class="op">=</span> {</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>   <span class="st">"escalonador"</span>: escalonador,</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>   <span class="st">"pca"</span>: pca,</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>   <span class="st">"kmeans"</span>: kmeans,</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>   <span class="st">"rf"</span>: modelos[<span class="st">"Random Forest"</span>],</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>   <span class="st">"nomes_clusters"</span>: nomes_clusters,</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>   <span class="st">"features"</span>: features,</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>   <span class="st">"colunas_finais"</span>: <span class="bu">list</span>(X_treino_final.columns),</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>   <span class="st">"cursos"</span>: <span class="bu">sorted</span>(treino[<span class="st">"sigla_curso"</span>].unique().tolist()),</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>joblib.dump(artefatos, MODELS_DIR <span class="op">/</span> <span class="st">"pipeline_fadiga.joblib"</span>)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Pipeline salvo com sucesso em:"</span>, MODELS_DIR <span class="op">/</span> <span class="st">"pipeline_fadiga.joblib"</span>)</span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Pipeline salvo com sucesso em: ../../models/pipeline_fadiga.joblib</code></pre>
+</div>
+</div>
 
 
 </section>

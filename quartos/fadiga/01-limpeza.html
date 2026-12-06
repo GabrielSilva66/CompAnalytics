@@ -308,7 +308,7 @@ window.Quarto = {
 
 <section id="reaproveitamento-da-limpeza-inicial" class="level2">
 <h2 class="anchored" data-anchor-id="reaproveitamento-da-limpeza-inicial">Reaproveitamento da limpeza inicial</h2>
-<p>Na etapa geral de <a href="../01-limpeza.qmd">1. Limpeza e Auditoria</a>, já tratamos os problemas brutos do SIGAA (duplicatas exatas, vírgulas decimais, matrículas indeferidas e colapso das três unidades avaliativas), gerando os arquivos <code>matriculas_limpas.parquet</code> e <code>resumo_aluno_semestre.parquet</code>.</p>
+<p>Na etapa geral de <a href="../../quartos/risco/01-limpeza.html">1. Limpeza e Auditoria</a>, já tratamos os problemas brutos do SIGAA (duplicatas exatas, vírgulas decimais, matrículas indeferidas e colapso das três unidades avaliativas), gerando os arquivos <code>matriculas_limpas.parquet</code> e <code>resumo_aluno_semestre.parquet</code>.</p>
 <p>Para não repetir aquele processamento, partimos dessas tabelas limpas e fazemos aqui toda a preparação da base de fadiga:</p>
 <ol type="1">
 <li>Limpar a tabela de <strong>situações de vínculo</strong> e padronizar suas datas (<code>sem_idx</code>);</li>
@@ -319,7 +319,7 @@ window.Quarto = {
 </section>
 <section id="leitura-das-bases" class="level2">
 <h2 class="anchored" data-anchor-id="leitura-das-bases">1. Leitura das bases</h2>
-<div id="424bb5ae" class="cell" data-execution_count="1">
+<div id="edd797de" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -346,7 +346,7 @@ Situações brutas: 23,307 linhas</code></pre>
 <section id="limpeza-da-tabela-de-situações-de-vínculo" class="level2">
 <h2 class="anchored" data-anchor-id="limpeza-da-tabela-de-situações-de-vínculo">2. Limpeza da tabela de situações de vínculo</h2>
 <p>Removemos linhas duplicadas e criamos dois índices numéricos (<code>ano * 2 + periodo - 1</code>): um para o semestre de ingresso do aluno e outro para o semestre em que o vínculo mudou (ex.: <code>ATIVO</code>, <code>TRANCADO</code>, <code>FORMADO</code>). Isso facilita comparar datas usando apenas subtração.</p>
-<div id="8d29153c" class="cell" data-execution_count="2">
+<div id="ac9c1869" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>situacoes <span class="op">=</span> situacoes_brutas.drop_duplicates().copy()</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>situacoes[<span class="st">"sem_idx_ingresso"</span>] <span class="op">=</span> (</span>
@@ -483,7 +483,7 @@ Situações brutas: 23,307 linhas</code></pre>
 <section id="detalhamento-dos-resultados-por-disciplina" class="level2">
 <h2 class="anchored" data-anchor-id="detalhamento-dos-resultados-por-disciplina">3. Detalhamento dos resultados por disciplina</h2>
 <p>Na base de matrículas, criamos indicadores simples para cada situação ao fim da disciplina. As faltas são convertidas para <code>float</code> mantendo <code>NaN</code> onde não houve lançamento (para que a média do semestre ignore esses casos em vez de assumir zero faltas).</p>
-<div id="9e3c4f06" class="cell" data-execution_count="3">
+<div id="472cb3ba" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>matriculas[<span class="st">"aprovado"</span>] <span class="op">=</span> matriculas[<span class="st">"grupo_descricao"</span>] <span class="op">==</span> <span class="st">"APROVADO"</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>matriculas[<span class="st">"abandonou_disciplina"</span>] <span class="op">=</span> matriculas[<span class="st">"grupo_descricao"</span>].isin([<span class="st">"TRANCADO"</span>, <span class="st">"CANCELADO"</span>, <span class="st">"DESISTENCIA"</span>])</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>matriculas[<span class="st">"reprovou_por_falta"</span>] <span class="op">=</span> matriculas[<span class="st">"resultado_disciplina"</span>].<span class="bu">str</span>.contains(<span class="st">"FALTA"</span>)</span>
@@ -570,7 +570,7 @@ Situações brutas: 23,307 linhas</code></pre>
 <section id="consolidação-alunosemestre" class="level2">
 <h2 class="anchored" data-anchor-id="consolidação-alunosemestre">4. Consolidação aluno–semestre</h2>
 <p>Somamos as contagens de disciplinas por aluno em cada semestre e unimos com as colunas principais de <code>resumo_aluno_semestre</code>.</p>
-<div id="aab43087" class="cell" data-execution_count="4">
+<div id="95b39b3a" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>contagens_semestre <span class="op">=</span> matriculas.groupby([<span class="st">"id_discente"</span>, <span class="st">"sem_idx"</span>], as_index<span class="op">=</span><span class="va">False</span>).agg(</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>   disciplinas<span class="op">=</span>(<span class="st">"id_turma"</span>, <span class="st">"size"</span>),</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>   aprovacoes<span class="op">=</span>(<span class="st">"aprovado"</span>, <span class="st">"sum"</span>),</span>
@@ -717,7 +717,7 @@ Situações brutas: 23,307 linhas</code></pre>
 <p>Usamos funções acumuladas para garantir que nenhuma informação futura entre nas variáveis.</p>
 <section id="taxas-acumuladas-e-médias-históricas" class="level3">
 <h3 class="anchored" data-anchor-id="taxas-acumuladas-e-médias-históricas">5.1 Taxas acumuladas e médias históricas</h3>
-<div id="ec535f96" class="cell" data-execution_count="5">
+<div id="b6845b6a" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>por_aluno <span class="op">=</span> base.groupby(<span class="st">"id_discente"</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> coluna <span class="kw">in</span> [<span class="st">"disciplinas"</span>, <span class="st">"aprovacoes"</span>, <span class="st">"abandonos"</span>, <span class="st">"reprovacoes_falta"</span>]:</span>
@@ -735,7 +735,7 @@ Situações brutas: 23,307 linhas</code></pre>
 </section>
 <section id="variação-recente-e-ritmo-de-progressão" class="level3">
 <h3 class="anchored" data-anchor-id="variação-recente-e-ritmo-de-progressão">5.2 Variação recente e ritmo de progressão</h3>
-<div id="68868c4c" class="cell" data-execution_count="6">
+<div id="f16d290e" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>base[<span class="st">"variacao_media"</span>] <span class="op">=</span> por_aluno[<span class="st">"media_semestral"</span>].diff()</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>base[<span class="st">"variacao_turmas"</span>] <span class="op">=</span> por_aluno[<span class="st">"n_turmas"</span>].diff()</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -746,26 +746,18 @@ Situações brutas: 23,307 linhas</code></pre>
 </section>
 <section id="tempo-no-curso-e-trancamentos-olhando-apenas-eventos-le-t" class="level3">
 <h3 class="anchored" data-anchor-id="tempo-no-curso-e-trancamentos-olhando-apenas-eventos-le-t">5.3 Tempo no curso e trancamentos (olhando apenas eventos <span class="math inline">\(\le t\)</span>)</h3>
-<p>Como a tabela <code>situacoes</code> só grava uma linha quando o vínculo do aluno muda, muitos semestres regulares ficam sem registro próprio nela. Cruzamos cada semestre do aluno com os registros de <code>situacoes</code> que <strong>já tinham ocorrido até aquele período</strong> (<code>sem_idx_evento &lt;= sem_idx</code>): isso preenche a data de ingresso nos semestres sem alteração e impede que eventos futuros vazem para trás.</p>
-<div id="e5588da8" class="cell" data-execution_count="7">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>eventos_ingresso <span class="op">=</span> base[[<span class="st">"id_discente"</span>, <span class="st">"sem_idx"</span>]].merge(</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>   situacoes[[<span class="st">"id_discente"</span>, <span class="st">"sem_idx_evento"</span>, <span class="st">"sem_idx_ingresso"</span>]], on<span class="op">=</span><span class="st">"id_discente"</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>ingresso_ate_t <span class="op">=</span> (</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>   eventos_ingresso[eventos_ingresso[<span class="st">"sem_idx_evento"</span>] <span class="op">&lt;=</span> eventos_ingresso[<span class="st">"sem_idx"</span>]]</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>   .groupby([<span class="st">"id_discente"</span>, <span class="st">"sem_idx"</span>], as_index<span class="op">=</span><span class="va">False</span>)[<span class="st">"sem_idx_ingresso"</span>]</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>   .<span class="bu">min</span>()</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> base.merge(ingresso_ate_t, on<span class="op">=</span>[<span class="st">"id_discente"</span>, <span class="st">"sem_idx"</span>], how<span class="op">=</span><span class="st">"left"</span>)</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>base[<span class="st">"semestres_no_curso"</span>] <span class="op">=</span> base[<span class="st">"sem_idx"</span>] <span class="op">-</span> base[<span class="st">"sem_idx_ingresso"</span>] <span class="op">+</span> <span class="dv">1</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Como a tabela <code>situacoes</code> só grava uma linha quando o vínculo do aluno muda, muitos semestres regulares ficam sem registro próprio nela. Por isso, extraímos o semestre de ingresso diretamente pelo menor <code>sem_idx_ingresso</code> de cada discente em <code>situacoes</code> (atributo do vínculo, independente de quando ocorreu a alteração de status), garantindo o preenchimento de <code>semestres_no_curso</code> sem gerar nulos artificiais.</p>
+<div id="7e505571" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ingresso_map <span class="op">=</span> situacoes.groupby(<span class="st">"id_discente"</span>)[<span class="st">"sem_idx_ingresso"</span>].<span class="bu">min</span>()</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>base[<span class="st">"sem_idx_ingresso"</span>] <span class="op">=</span> base[<span class="st">"id_discente"</span>].<span class="bu">map</span>(ingresso_map)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>base[<span class="st">"semestres_no_curso"</span>] <span class="op">=</span> base[<span class="st">"sem_idx"</span>] <span class="op">-</span> base[<span class="st">"sem_idx_ingresso"</span>] <span class="op">+</span> <span class="dv">1</span></span></code><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Em seguida, filtramos apenas os eventos de <code>TRANCADO</code> e <code>CANCELADO</code> e comparamos a data do evento com o semestre atual do aluno, dividindo em duas colunas:</p>
 <ul>
 <li><strong>No passado ou no semestre atual (<code>&lt;= sem_idx</code>):</strong> somamos a quantidade em <code>trancamentos_anteriores</code> (entra como <em>feature</em> do modelo);</li>
 <li><strong>Nos próximos 2 semestres (<code>sem_idx + 1</code> ou <code>sem_idx + 2</code>):</strong> marcamos <code>vai_trancar = 1</code> se houve trancamento ou cancelamento nesse horizonte, e <code>0</code> caso contrário (nosso alvo <span class="math inline">\(y\)</span>).</li>
 </ul>
-<div id="682f2a00" class="cell" data-execution_count="8">
+<div id="423ff888" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>trancamentos <span class="op">=</span> situacoes.loc[</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>   situacoes[<span class="st">"situacao"</span>].isin([<span class="st">"TRANCADO"</span>, <span class="st">"CANCELADO"</span>]), [<span class="st">"id_discente"</span>, <span class="st">"sem_idx_evento"</span>]</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>].drop_duplicates()</span>
@@ -799,7 +791,7 @@ Situações brutas: 23,307 linhas</code></pre>
 <section id="corte-temporal-treino-vs.-teste-e-exportação" class="level2">
 <h2 class="anchored" data-anchor-id="corte-temporal-treino-vs.-teste-e-exportação">6. Corte temporal (Treino vs.&nbsp;Teste) e exportação</h2>
 <p>Removemos quem já tinha se formado até <em>t</em> e separamos o conjunto de treino (<code>2022.1–2024.2</code>) do teste fora do tempo (<code>2025.2</code>, cujo futuro cai em <code>2026.1–2026.2</code>). O semestre <code>2025.1</code> fica de fora para que seu horizonte futuro não se sobreponha ao do teste.</p>
-<div id="fee3e15b" class="cell" data-execution_count="9">
+<div id="65ff9f3b" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>semestre_formatura <span class="op">=</span> (</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>   situacoes[situacoes[<span class="st">"situacao"</span>].isin([<span class="st">"FORMADO"</span>, <span class="st">"CONCLUÍDO"</span>, <span class="st">"ATIVO - FORMANDO"</span>])]</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>   .groupby(<span class="st">"id_discente"</span>)[<span class="st">"sem_idx_evento"</span>]</span>

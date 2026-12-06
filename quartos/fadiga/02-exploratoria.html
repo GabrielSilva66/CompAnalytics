@@ -319,7 +319,7 @@ window.Quarto = {
 <li>Explorar visualmente, apenas no conjunto de treino, quais sinais diferenciam quem continua de quem tranca;</li>
 <li>Selecionar um conjunto enxuto de variáveis sem redundância, imputar os valores ausentes sem vazamento e exportar a base pronta para modelagem.</li>
 </ol>
-<div id="dee93dc2" class="cell" data-execution_count="1">
+<div id="11fe3eeb" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
@@ -347,7 +347,7 @@ window.Quarto = {
 <section id="descoberta-1-já-trancou-alguma-vez-não-significa-evasão" class="level3">
 <h3 class="anchored" data-anchor-id="descoberta-1-já-trancou-alguma-vez-não-significa-evasão">1.1 Descoberta 1: “Já trancou alguma vez” não significa evasão</h3>
 <p>Uma ideia inicial comum seria marcar como <code>1</code> todo aluno que teve <code>TRANCADO</code> ou <code>CANCELADO</code> em algum momento da base. Vamos checar qual é o <strong>último status real</strong> desses alunos:</p>
-<div id="977f09e0" class="cell" data-execution_count="2">
+<div id="4ea59312" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>situacoes_ordenadas <span class="op">=</span> situacoes.sort_values([<span class="st">"id_discente"</span>, <span class="st">"data_alteracao_situacao"</span>])</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>ja_trancou_alguma_vez <span class="op">=</span> situacoes_ordenadas.groupby(<span class="st">"id_discente"</span>)[<span class="st">"situacao"</span>].<span class="bu">apply</span>(</span>
@@ -417,7 +417,7 @@ window.Quarto = {
 <section id="descoberta-2-a-média-semestral-esconde-o-abandono-de-disciplinas" class="level3">
 <h3 class="anchored" data-anchor-id="descoberta-2-a-média-semestral-esconde-o-abandono-de-disciplinas">1.2 Descoberta 2: A média semestral esconde o abandono de disciplinas</h3>
 <p>Ao verificar a porcentagem de notas finais ausentes (<code>NaN</code>) para cada resultado de disciplina entre <code>2022</code> e <code>2025</code>:</p>
-<div id="73d86b79" class="cell" data-execution_count="3">
+<div id="47054933" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>matriculas_concluidas <span class="op">=</span> matriculas[matriculas[<span class="st">"ano"</span>] <span class="op">&lt;=</span> <span class="dv">2025</span>]</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>pct_sem_nota <span class="op">=</span> (</span>
@@ -478,7 +478,7 @@ window.Quarto = {
 <p>Analisamos todos os gráficos <strong>apenas no conjunto de treino</strong>, para não usar o conjunto de teste na escolha de variáveis.</p>
 <section id="comparação-entre-quem-continua-e-quem-vai-trancar" class="level3">
 <h3 class="anchored" data-anchor-id="comparação-entre-quem-continua-e-quem-vai-trancar">2.1 Comparação entre quem continua e quem vai trancar</h3>
-<div id="a6f63916" class="cell" data-execution_count="4">
+<div id="3d50b4e6" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>treino <span class="op">=</span> dados[dados[<span class="st">"conjunto"</span>] <span class="op">==</span> <span class="st">"treino"</span>].copy()</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>treino[<span class="st">"desfecho"</span>] <span class="op">=</span> treino[<span class="st">"vai_trancar"</span>].<span class="bu">map</span>({<span class="dv">0</span>: <span class="st">"Continuou"</span>, <span class="dv">1</span>: <span class="st">"Trancou em até 2 sem."</span>})</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -514,7 +514,7 @@ window.Quarto = {
 </section>
 <section id="risco-por-tempo-no-curso-e-por-curso" class="level3">
 <h3 class="anchored" data-anchor-id="risco-por-tempo-no-curso-e-por-curso">2.2 Risco por tempo no curso e por curso</h3>
-<div id="9447ebb4" class="cell" data-execution_count="5">
+<div id="ddc8aa1e" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>risco_tempo <span class="op">=</span> (</span>
@@ -547,7 +547,7 @@ window.Quarto = {
 <section id="por-que-usar-faltas-por-disciplina-e-não-o-total-do-semestre" class="level3">
 <h3 class="anchored" data-anchor-id="por-que-usar-faltas-por-disciplina-e-não-o-total-do-semestre">2.3 Por que usar faltas por disciplina (e não o total do semestre)?</h3>
 <p>Uma dúvida natural é por que normalizamos as faltas pelo número de disciplinas em vez de usar a soma bruta de faltas no semestre. Como quem tende a trancar costuma se matricular em <strong>menos matérias</strong>, o total bruto de faltas acaba parecendo menor justamente no grupo de risco:</p>
-<div id="5d755d77" class="cell" data-execution_count="6">
+<div id="b9986563" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>treino[<span class="st">"faltas_totais_semestre"</span>] <span class="op">=</span> treino[<span class="st">"faltas_por_disciplina"</span>] <span class="op">*</span> treino[<span class="st">"disciplinas"</span>]</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>comparacao_faltas <span class="op">=</span> (</span>
@@ -603,7 +603,7 @@ window.Quarto = {
 <section id="matriz-de-correlação-e-remoção-de-redundâncias" class="level3">
 <h3 class="anchored" data-anchor-id="matriz-de-correlação-e-remoção-de-redundâncias">3.1 Matriz de correlação e remoção de redundâncias</h3>
 <p>Calculamos a correlação de Pearson entre todas as variáveis candidatas e o alvo <code>vai_trancar</code>:</p>
-<div id="2101adb6" class="cell" data-execution_count="7">
+<div id="b2ea4aa9" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>candidatas <span class="op">=</span> [</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>   <span class="st">"media_semestral"</span>, <span class="st">"media_historica"</span>, <span class="st">"variacao_media"</span>,</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>   <span class="st">"n_turmas"</span>, <span class="st">"variacao_turmas"</span>, <span class="st">"aprovacoes_por_semestre"</span>,</span>
@@ -643,7 +643,7 @@ window.Quarto = {
 <section id="imputação-de-ausentes-e-exportação" class="level2">
 <h2 class="anchored" data-anchor-id="imputação-de-ausentes-e-exportação">4. Imputação de ausentes e exportação</h2>
 <p>Antes de salvar a base final, preenchemos os valores ausentes (<code>NaN</code>, como <code>variacao_media</code> no 1º semestre) usando a <strong>mediana calculada apenas no conjunto de treino</strong> e aplicando no teste, assim evitamos vazamento de dados.</p>
-<div id="1892de29" class="cell" data-execution_count="8">
+<div id="38f0aaa8" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>features_selecionadas <span class="op">=</span> [</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>   <span class="st">"media_semestral"</span>,</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>   <span class="st">"variacao_media"</span>,</span>
@@ -710,7 +710,7 @@ window.Quarto = {
 <td>4.000000</td>
 <td>0.200000</td>
 <td>1.000000</td>
-<td>3.0</td>
+<td>5.0</td>
 <td>0.0</td>
 <td>0</td>
 </tr>
@@ -726,7 +726,7 @@ window.Quarto = {
 <td>5.000000</td>
 <td>0.090909</td>
 <td>2.333333</td>
-<td>3.0</td>
+<td>6.0</td>
 <td>0.0</td>
 <td>0</td>
 </tr>
@@ -742,7 +742,7 @@ window.Quarto = {
 <td>5.333333</td>
 <td>0.058824</td>
 <td>3.555556</td>
-<td>3.0</td>
+<td>7.0</td>
 <td>0.0</td>
 <td>0</td>
 </tr>
@@ -758,7 +758,7 @@ window.Quarto = {
 <td>2.000000</td>
 <td>0.000000</td>
 <td>4.285714</td>
-<td>3.0</td>
+<td>1.0</td>
 <td>0.0</td>
 <td>0</td>
 </tr>
@@ -774,7 +774,7 @@ window.Quarto = {
 <td>3.500000</td>
 <td>0.000000</td>
 <td>3.142857</td>
-<td>3.0</td>
+<td>2.0</td>
 <td>0.0</td>
 <td>0</td>
 </tr>
