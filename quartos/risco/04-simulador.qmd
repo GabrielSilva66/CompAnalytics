@@ -1,3 +1,11 @@
+---
+title: "4. Simulador de Risco Pós-U1"
+subtitle: "Inferência interativa com o pipeline treinado (K-Means + Random Forest)"
+date: today
+---
+
+Esta página permite simular o perfil de risco de um estudante logo após a 1ª unidade utilizando o pipeline salvo em `models/pipeline_risco_u1.joblib`. Altere os parâmetros de entrada na função `testar_aluno(...)` abaixo para testar diferentes cenários.
+
 ```{python}
 from pathlib import Path
 import joblib
@@ -48,7 +56,6 @@ testar_aluno(
 )
 ```
 
-<!-- """
 =========================================================================================
 GUIA RÁPIDO DE VALORES DE REFERÊNCIA (BASEADO NOS CENTRÓIDES DO TREINO)
 Use esta tabela para simular cenários realistas durante a demonstração:
@@ -62,4 +69,3 @@ taxa_risco_anterior    | 0.00 a 0.20  (0.15)   | 0.45 a 0.70  (0.56)    | 0.45 a
 faltas_turma_anterior  | 0.0 a 5.0    (4.42)   | 10.0 a 16.0  (13.72)   | 10.0 a 16.0 (11.91)
 =========================================================================================
 
-""" -->

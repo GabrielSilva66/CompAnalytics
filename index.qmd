@@ -18,7 +18,8 @@ O trabalho está estruturado em **duas frentes complementares** de prevenção a
 
 1. **[1. Limpeza e Auditoria Inicial](quartos/risco/01-limpeza.qmd):** diagnóstico de volume, tratamento de duplicatas, ausência estrutural e geração da base limpa.
 2. **[2. Análise Exploratória](quartos/risco/02-eda.qmd):** visualização das distribuições de notas, faltas e taxas de risco por curso e semestre.
-3. **[3. Clusterização e Perfis](quartos/risco/03-clusterizacao.qmd):** preparação da base preventiva pós-U1, `StandardScaler`, PCA, K-Means, classificador supervisionado e matriz de confusão.
+3. **[3. Clusterização e Perfis](quartos/risco/03-modelagem.qmd):** preparação da base preventiva pós-U1, `StandardScaler`, PCA, K-Means, classificador supervisionado e matriz de confusão.
+4. **[4. Simulador de Risco](quartos/risco/04-simulador.qmd):** interface interativa para simular o perfil de risco de um estudante com base no modelo treinado.
 
 ---
 

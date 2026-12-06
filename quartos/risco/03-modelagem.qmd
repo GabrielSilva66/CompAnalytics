@@ -42,7 +42,7 @@ from sklearn.metrics import (
     roc_auc_score,
     silhouette_score,
 )
-from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.model_selection import GroupKFold, cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 import umap
@@ -75,23 +75,7 @@ df_prod = elegiveis[elegiveis["split_temporal"] == "producao_2026_2"].copy().res
 print("Treino:", df_train.shape, "| Teste (2026.1):", df_test.shape, "| 2026.2:", df_prod.shape)
 ```
 
-## 2. Correlação
-
-Checamos a correlação entre as cinco variáveis no treino (já com `log1p` nas faltas anteriores) para garantir que não há redundância forte entre elas.
-
-```{python}
-corr_df = df_train[FEATURES].copy()
-corr_df["faltas_turma_anterior"] = np.log1p(corr_df["faltas_turma_anterior"])
-corr_df = corr_df.rename(columns={"faltas_turma_anterior": "log1p_faltas_turma_ant"})
-
-fig, ax = plt.subplots(figsize=(6.5, 5))
-sns.heatmap(corr_df.corr(), annot=True, fmt=".2f", cmap="coolwarm", vmin=-1, vmax=1, center=0, square=True, ax=ax)
-ax.set_title("Correlação entre as variáveis (treino)")
-plt.tight_layout()
-plt.show()
-```
-
-## 3. Pré-processamento e padronização
+## 2. Pré-processamento e padronização
 
 A distribuição de `faltas_turma_anterior` possui cauda longa à direita, o que puxaria os centróides do K-Means para os extremos. Então aplicamos `log1p(x) = ln(1 + x)` para comprimir a assimetria preservando o `0` em `0`:
 
@@ -142,9 +126,9 @@ pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED).agg(["mean", "std"]).round
 ```
 
 
-## 4. Redução de dimensionalidade (PCA) e projeção UMAP
+## 3. Redução de dimensionalidade (PCA) e projeção UMAP
 
-### 4.1 Variância explicada e decisão de manter o espaço 5D no K-Means
+### 3.1 Variância explicada e decisão de manter o espaço 5D no K-Means
 
 ```{python}
 pca = PCA(random_state=42).fit(X_train_scaled)
@@ -173,7 +157,7 @@ tabela_pca
 
 Os dois primeiros componentes (`PC1 + PC2`) explicam apenas `69,0%` da variância, e atingir acima de `80%` exigiria `3` componentes (`85,3%`). Como temos apenas 5 variáveis já padronizadas e sem redundância excessiva, mantemos todas as 5 dimensões para o ajuste do K-Means, utilizando `PCA` e `UMAP` para interpretar a estrutura e visualizar os grupos.
 
-### 4.2 Interpretação dos componentes principais (`PC1-PC3`)
+### 3.2 Interpretação dos componentes principais (`PC1-PC3`)
 
 ```{python}
 pesos_pca = pd.DataFrame(
@@ -193,7 +177,7 @@ plt.show()
 - **`PC2` (Reação e Recuperação Frente ao Histórico -- `27,6%`):** dominado por `delta_u1_vs_hist` (`+0,77`), capturando alunos que reagem positivamente mesmo vindo de histórico difícil.
 - **`PC3` (Carga Semestral -- `16,2%`):** puxado fortemente por `n_turmas` (`+0,88`).
 
-### 4.3 Projeção exploratória no espaço PCA e UMAP
+### 3.3 Projeção exploratória no espaço PCA e UMAP
 
 Antes de ajustar o K-Means, projetamos os dados escalonados em 2 dimensões com o UMAP para enxergar a estrutura local não linear em paralelo à projeção linear do PCA (mantendo o agrupamento sobre o espaço escalonado das 5 variáveis, pois o UMAP distorce distâncias globais):
 
@@ -242,11 +226,11 @@ As duas projeções revelam por que um modelo puramente linear ou um único cort
 - **Visão Global Linear (PCA, à esquerda):** os estudantes formam uma nuvem contínua com um gradiente claro de risco ao longo de `PC1` (baixo risco à direita e alto risco à esquerda), mas com zona intermediária sobreposta.
 - **Estrutura Local Não Linear (UMAP, à direita):** ao preservar vizinhanças locais, o UMAP evidencia que os alunos de alto risco não formam um bloco homogêneo, na medida em que aparecem concentrações distintas que reforçam a separação em múltiplos perfis pelo K-Means.
 
-## 5. Escolha do algoritmo: por que K-Means
+## 4. Escolha do algoritmo: por que K-Means
 
 Entre os métodos DBSCAN, Hierárquico (Ward) e K-Means, este último é o mais adequado para o atual cenário, pois escala linearmente no treino (ward tem custo quadrático de armazenamento), produz centróides diretamente interpretáveis nas escalas originais e oferece `.predict()` determinístico para classificar novos alunos (`2026.1` e `2026.2`).
 
-## 6. Escolha de $K$ (`K = 3`)
+## 5. Escolha de $K$ (`K = 3`)
 
 Testamos valores de $K$ entre `2` e `6` com `n_init = 20` sobre `X_train_scaled`, observando Inércia (Cotovelo), Silhueta e Índice de Davies-Bouldin (quanto menor, melhor a razão dispersão interna / separação entre grupos):
 
@@ -305,7 +289,7 @@ perfil_k2
 
 Apesar de possuir a maior Silhueta, a divisão com `K = 2` fica basicamente binária e dominada pela `nota_u1_mean`. Ela separa o grupo de alto risco (`nota_u1_mean = 2,69`, risco real de `72,5%`) do grupo estável (`nota_u1_mean = 7,26`, risco real de `19,7%`), sem distinguir quem tem histórico ruim mas está reagindo positivamente na U1. Sendo assim, optamos por `K = 3`, que revela um perfil adicional de `Histórico Crítico em Recuperação` com risco real intermediário (`27,2%`) e média final de `7,1`.
 
-## 7. Segmentação final com `K = 3`: criação e interpretação dos perfis
+## 6. Segmentação final com `K = 3`: criação e interpretação dos perfis
 
 Ajustamos `KMeans(n_clusters=3, n_init=20)` no treino, projetamos `df_test` (`2026.1`) e `df_prod` (`2026.2`) nos mesmos centróides e ordenamos os rótulos em ordem crescente de risco no treino:
 
@@ -341,7 +325,7 @@ for df_parte in (df_train, df_test, df_prod):
     )
 ```
 
-### 7.1 Visualização dos 3 perfis no PCA e no UMAP
+### 6.1 Visualização dos 3 perfis no PCA e no UMAP
 
 ```{python}
 grafico_clusters = pd.DataFrame({
@@ -373,33 +357,36 @@ plt.tight_layout()
 plt.show()
 ```
 
-### 7.2 Perfil estatístico (escalas originais, Z-scores e contribuição das variáveis)
+### 6.2 Perfil estatístico dos clusters
 
-A estatística $F$ (`f_classif`) abaixo é usada de forma descritiva para ranquear quais variáveis mais distinguem os centróides do K-Means.
+Abaixo resumimos as médias de cada perfil nas escalas originais das variáveis; na segunda aba, ficam os Z-scores padronizados e a estatística $F$ (`f_classif`) usada de forma descritiva para ranquear quais variáveis mais distinguem os centróides do K-Means.
+
+::: {.panel-tabset}
+
+#### Médias nas escalas originais
+
+```{python}
+df_train.groupby("perfil_cluster", observed=False).agg(
+    **{c: (c, "mean") for c in FEATURES},
+).round(2)
+```
+
+#### Z-Scores e F-Statistic
 
 ```{python}
 df_z_3 = pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED)
 df_z_3["perfil_cluster"] = df_train["perfil_cluster"]
 
 f_val_3, _ = f_classif(X_train_scaled, df_train["cluster_id"])
-anova_3 = pd.DataFrame({
-    "Feature": FEATURES_SCALED,
-    "F_descritivo": f_val_3.round(1),
-}).sort_values("F_descritivo", ascending=False)
-
-print("=== Z-Scores Médios por Perfil (K = 3, Treino) ===")
-print(df_z_3.groupby("perfil_cluster", observed=False).mean().round(2).to_string())
-print("\n=== Ranking Descritivo de Separação (F-Statistic) ===")
-print(anova_3.to_string(index=False))
-
-df_train.groupby("perfil_cluster", observed=False).agg(
-    n_treino=("n_turmas", "size"),
-    **{c: (c, "mean") for c in FEATURES},
-).round(2)
+tabela_z_f = df_z_3.groupby("perfil_cluster", observed=False).mean().T.round(2)
+tabela_z_f["F_descritivo"] = f_val_3.round(1)
+tabela_z_f.sort_values("F_descritivo", ascending=False)
 ```
 
+:::
 
-## 8. Validação temporal: Treino (`2022-2025`) vs. Teste (`2026.1`)
+
+## 7. Validação temporal: Treino (`2022-2025`) vs. Teste (`2026.1`)
 
 O K-Means agrupou os alunos usando apenas dados até a U1, sem ver o resultado final do semestre. Agora verificamos se esses 3 perfis realmente separam quem teve alto risco (`taxa_risco_sem`) e quem teve boa nota final (`media_semestral`), comparando o treino (`2022-2025`) com o teste futuro (`2026.1`).
 
@@ -426,6 +413,14 @@ Os resultados mostram que os perfis se mantêm praticamente iguais em `2026.1`:
 
 Isso confirma que os grupos encontrados no treino generalizam bem para um semestre futuro.
 
+### 7.1 Observações finais sobre os grupos identificados
+
+A segmentação em `K = 3` revela três perfis acionáveis logo após a 1ª unidade:
+
+- **`1. Desempenho Estável` (~65% dos alunos no treino e ~73% em `2026.1`):** estudantes com boa carga de turmas (média `5,29`), `nota_u1_mean` elevada (`7,25`) e baixo histórico de risco e faltas. Apresentam risco semestral próximo de `19,5%`, exigindo apenas acompanhamento rotineiro.
+- **`2. Histórico Crítico em Recuperação` (~14% no treino e ~10% em `2026.1`):** alunos que trazem histórico difícil de semestres anteriores (`taxa_risco_anterior` e `faltas_turma_anterior` elevadas), mas que reagiram positivamente na 1ª unidade (`delta_u1_vs_hist` positivo). Em `2026.1`, esse grupo atingiu média final `7,1` e risco de `27,2%`, mostrando que a recuperação pós-U1 é um sinal real de reversão de trajetória.
+- **`3. Risco Crítico` (~21% no treino e ~17% em `2026.1`):** combina nota baixa na U1 (`2,3`–`2,4` de média final) com queda acentuada frente ao histórico e alta taxa de risco prévia. Quase **4 em cada 5 alunos** desse grupo (`78,7%` em `2026.1`) sofrem reprovação, trancamento ou desistência em pelo menos metade das disciplinas, tornando-o o público prioritário para intervenção imediata.
+
 ```{python}
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 
@@ -447,50 +442,13 @@ plt.tight_layout()
 plt.show()
 ```
 
-
-```{python}
-fig, axes = plt.subplots(1, 2, figsize=(10, 5))
-
-sns.kdeplot(data=df_train, x="taxa_risco_sem", hue="cluster_id", fill=True, common_norm=False, palette="Set1", alpha=0.3, ax=axes[0])
-axes[0].set_title("Distribuição da Taxa de Risco do Semestre (K = 3)")
-axes[0].set_xlabel("Taxa de Risco Semestral")
-axes[0].set_ylabel("Densidade")
-
-sns.kdeplot(data=df_train, x="media_semestral", hue="cluster_id", fill=True, common_norm=False, palette="Set1", alpha=0.3, ax=axes[1])
-axes[1].set_title("Distribuição da Média Semestral (K = 3)")
-axes[1].set_xlabel("Média Semestral")
-axes[1].set_ylabel("Densidade")
-
-colors_k3 = sns.color_palette("Set1", 3)
-for cluster_id in sorted(df_train["cluster_id"].unique()):
-    subset = df_train[df_train["cluster_id"] == cluster_id]
-    color = colors_k3[cluster_id]
-
-    mean_risco = subset["taxa_risco_sem"].mean()
-    med_risco = subset["taxa_risco_sem"].median()
-    axes[0].axvline(mean_risco, color=color, linestyle="--", linewidth=1.5, label=f"Média C{cluster_id}: {mean_risco:.2f}")
-    axes[0].axvline(med_risco, color=color, linestyle=":", linewidth=2, label=f"Mediana C{cluster_id}: {med_risco:.2f}")
-
-    mean_nota = subset["media_semestral"].mean()
-    med_nota = subset["media_semestral"].median()
-    axes[1].axvline(mean_nota, color=color, linestyle="--", linewidth=1.5, label=f"Média C{cluster_id}: {mean_nota:.2f}")
-    axes[1].axvline(med_nota, color=color, linestyle=":", linewidth=2, label=f"Mediana C{cluster_id}: {med_nota:.2f}")
-
-axes[0].legend(title="Legenda", bbox_to_anchor=(1.05, 1), loc='upper left')
-axes[1].legend(title="Legenda", bbox_to_anchor=(1.05, 1), loc='upper left')
-
-plt.tight_layout()
-plt.show()
-```
-
-
 ---
 
-## 9. Classificador Supervisionado e Matriz de Confusão
+## 8. Classificador Supervisionado e Matriz de Confusão
 
-### 9.1 Preparação da matriz final ($X$ escalonado + curso + cluster)
+### 8.1 Preparação da matriz final ($X$ escalonado + cluster)
 
-Combinamos as 5 variáveis escalonadas com a identificação do cluster encontrado pelo K-Means (`cluster_id`):
+Combinamos as 5 variáveis escalonadas com a identificação do cluster encontrado pelo K-Means (`cluster_id`). A variável `sigla_curso` não é incluída no classificador porque dois cursos novos (`IA` e `CD`) estrearam apenas em `2026.1`, não possuindo histórico no período de treino:
 
 ```{python}
 treino_scaled_df = pd.DataFrame(X_train_scaled, columns=FEATURES_SCALED)
@@ -514,9 +472,9 @@ y_teste = (df_test["taxa_risco_sem"] >= 0.5).astype(int)
 print(f"Dimensão final para o classificador: {X_treino_final.shape[1]} colunas")
 ```
 
-### 9.2 Treinamento e avaliação no Teste (ROC-AUC e F1-Score)
+### 8.2 Validação cruzada no Treino (`GroupKFold`) e avaliação no Teste (`2026.1`)
 
-Definimos como classe positiva (`1`) o aluno com `taxa_risco_sem >= 0.5` e treinamos Regressão Logística e Random Forest com `class_weight="balanced"`:
+Definimos como classe positiva (`1`) o aluno com `taxa_risco_sem >= 0.5` e comparamos **Regressão Logística** e **Random Forest** (`class_weight="balanced"`). Primeiro avaliamos a estabilidade no treino (`2022–2025`) com `GroupKFold(n_splits=5)` agrupado por `id_discente` (evitando que o mesmo aluno apareça no treino e na validação simultaneamente), e em seguida confirmamos o desempenho no teste cego (`2026.1`):
 
 ```{python}
 modelos = {
@@ -529,10 +487,20 @@ modelos = {
     ),
 }
 
+gkf = GroupKFold(n_splits=5)
 resultados_teste = []
 predicoes_teste = {}
 
 for nome, modelo in modelos.items():
+    cv_res = cross_validate(
+        modelo,
+        X_treino_final,
+        y_treino,
+        cv=gkf,
+        groups=df_train["id_discente"],
+        scoring=["roc_auc", "f1"],
+    )
+
     modelo.fit(X_treino_final, y_treino)
     probabilidade = modelo.predict_proba(X_teste_final)[:, 1]
     classe_prevista = modelo.predict(X_teste_final)
@@ -540,17 +508,25 @@ for nome, modelo in modelos.items():
 
     resultados_teste.append({
         "modelo": nome,
-        "ROC_AUC": round(roc_auc_score(y_teste, probabilidade), 3),
-        "F1_Score": round(f1_score(y_teste, classe_prevista), 3),
+        "CV_ROC_AUC": f"{cv_res['test_roc_auc'].mean():.3f} ± {cv_res['test_roc_auc'].std():.3f}",
+        "CV_F1": f"{cv_res['test_f1'].mean():.3f} ± {cv_res['test_f1'].std():.3f}",
+        "Teste_ROC_AUC": round(roc_auc_score(y_teste, probabilidade), 3),
+        "Teste_F1": round(f1_score(y_teste, classe_prevista), 3),
     })
+```
 
+::: {.panel-tabset}
+
+#### Métricas (CV Treino e Teste)
+
+```{python}
 pd.DataFrame(resultados_teste)
 ```
 
-### 9.3 Avaliação com Matriz de Confusão no conjunto de teste
+#### Matriz de Confusão
 
 ```{python}
-fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
+fig, axes = plt.subplots(1, 2, figsize=(9, 4.5))
 
 for ax, (nome, classe_prevista) in zip(axes, predicoes_teste.items()):
     matriz = confusion_matrix(y_teste, classe_prevista)
@@ -564,9 +540,32 @@ plt.tight_layout()
 plt.show()
 ```
 
+:::
+
+### 8.3 Observações finais sobre a classificação
+
+Combinando a validação cruzada no treino (GroupKFold, 5 *folds* por id_discente) com o teste cego (2026.1, n = 2.102, sendo 568 alunos em risco), os resultados confirmam a escolha do **Random Forest**.
+
+#### Estabilidade no treino (GroupKFold)
+
+- Desvios-padrão muito baixos entre os *folds* (± 0,004 a ± 0,007), indicando ausência de *overfitting* severo.
+- Antes mesmo do teste cego, o **Random Forest** já liderava em **ROC-AUC** (0,911 ± 0,004 vs. 0,897 ± 0,006) e **F1** (0,770 ± 0,007 vs. 0,765 ± 0,006).
+
+#### Generalização temporal (2022–2025 → 2026.1)
+
+- O **Random Forest** perdeu apenas **0,010** em ROC-AUC (0,911 → 0,901), metade da queda da Regressão Logística (**0,021**, 0,897 → 0,876).
+- As relações não lineares da árvore (somadas aos clusters) resistem melhor à mudança de período letivo.
+
+#### Leitura da Matriz de Confusão (2026.1)
+
+- No limiar padrão (0,5), ambos os modelos tiveram o mesmo **Recall (69,5%)**: 395 de 568 alunos em risco identificados (173 falsos negativos).
+- O **Random Forest** reduziu os alarmes falsos para **109 falsos positivos** (contra 127 na Regressão Logística), elevando a **Precisão para 78,4%** (1.425 verdadeiros negativos) e o **F1-Score para 0,737** (vs. 0,725).
+
+### 8.4 Exportação do pipeline para o simulador
+
+Com o **Random Forest** selecionado como modelo final, salvamos o pré-processador, o K-Means e o classificador para uso no [Simulador de Risco](04-simulador.qmd):
 
 ```{python}
-
 MODELS_DIR = ROOT / "models"
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
 

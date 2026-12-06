@@ -10,7 +10,7 @@ Com as bases consolidadas na [Etapa 1 — Limpeza e Auditoria](01-limpeza.qmd), 
 
 1. **Investigar o comportamento acadêmico apenas no conjunto de treino (`2022.1–2025.2`):** evitando qualquer contaminação por `2026.2` (semestre ainda em andamento) e sem olhar o conjunto de teste (`2026.1`) na escolha de variáveis;
 2. **Validar quais sinais precoces e históricos explicam o desempenho e o risco no semestre** (reposição, tempo de curso, faltas acumuladas e queda frente ao próprio histórico);
-3. **Justificar a seleção das 5 features** que alimentam o pré-processamento, a redução de dimensionalidade e o K-Means na [Etapa 3 — Clusterização e Perfis](03-clusterizacao.qmd).
+3. **Justificar a seleção das 5 features** que alimentam o pré-processamento, a redução de dimensionalidade e o K-Means na [Etapa 3 — Clusterização e Perfis](03-modelagem.qmd).
 
 ---
 
@@ -321,7 +321,7 @@ resumo_cursos_tr
 Cerca de 26% a 61% dos registros por curso no treino estão no primeiro semestre observado
 (`sem_historico_anterior == True`); e em `2026.1` (no conjunto de teste) ingressam as primeiras turmas de
 **Ciência de Dados (`CD`)** e **Engenharia de Computação Caicó (`EC_CAICO`)** na base, com 100%
-sem histórico prévio. Por isso, na [Etapa 3](03-clusterizacao.qmd) utilizaremos imputação segura ajustada exclusivamente no treino
+sem histórico prévio. Por isso, na [Etapa 3](03-modelagem.qmd) utilizaremos imputação segura ajustada exclusivamente no treino
 para não perder esses estudantes no agrupamento.
 
 ---
@@ -429,7 +429,7 @@ A explicação está na forma na qual o SIGAA trata os registros. Cerca de **27,
 a vínculos encerrados antes ou sem registro de frequência (`CANCELADO` = `15,79%`, `DESISTENCIA` = `6,68%`, `TRANCADO` = `4,60%`).
 Alunos que cancelaram ou trancaram todas as disciplinas em semestres anteriores acumulam `0` faltas registradas,
 mas mantêm alta probabilidade de repetir o abandono. Além disso, a distribuição de `faltas_turma_anterior`
-possui forte assimetria positiva (cauda longa em `21+` faltas), o que justifica aplicar `log1p` na [Etapa 3](03-clusterizacao.qmd).
+possui forte assimetria positiva (cauda longa em `21+` faltas), o que justifica aplicar `log1p` na [Etapa 3](03-modelagem.qmd).
 ___
 
 ### 5. Analisando quedas de desempenho frente ao histórico (`delta_u1_vs_hist`)
@@ -514,7 +514,7 @@ pontos abaixo do histórico e atinge **91,2%** nas quedas severas (`<= -4,0`).
 
 Por outro lado, quem melhora bastante frente ao histórico (`>= +1,5`) sinaliza reação positiva
 — exatamente o padrão que permitirá ao K-Means distinguir risco crônico de recuperação na
-[Etapa 3](03-clusterizacao.qmd).
+[Etapa 3](03-modelagem.qmd).
 
 ---
 
@@ -599,7 +599,7 @@ plt.show()
 
 Cruzando as análises das seções anteriores com a matriz de correlação no nível `resumo_aluno_semestre`,
 definimos 5 features preventivas (todas disponíveis logo após a U1, sem vazamento do fim do semestre)
-para a [Etapa 3](03-clusterizacao.qmd):
+para a [Etapa 3](03-modelagem.qmd):
 
 1. **`nota_u1_mean` (Desempenho imediato):** tem a correlação mais forte com os desfechos futuros ($r = 0{,}92$ com `media_semestral` e $r = -0{,}79$ com `taxa_risco_sem`).
 2. **`delta_u1_vs_hist` (Tendência recente):** captura oscilações agudas frente ao histórico com baixa correlação com `taxa_risco_anterior` ($r = 0{,}16$) e `faltas_turma_anterior` ($r = 0{,}13$).
