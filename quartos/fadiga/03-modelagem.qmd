@@ -6,7 +6,7 @@ date: today
 
 ## Roteiro da modelagem
 
-A partir das **8 variáveis selecionadas** na [etapa exploratória](02-exploratoria.qmd), seguimos a sequência clássica de aprendizado de máquina:
+A partir das **8 variáveis selecionadas** na etapa exploratória, seguimos a sequência clássica de aprendizado de máquina:
 
 1. **Scale (`StandardScaler`):** deixar todas as variáveis na mesma escala;
 2. **PCA:** reduzir a dimensionalidade preservando pelo menos `80%` da variância;
@@ -58,7 +58,6 @@ teste = dados[dados["conjunto"] == "teste"].copy().reset_index(drop=True)
 print(f"Treino: {len(treino):,} linhas | Teste (2025.2): {len(teste):,} linhas")
 ```
 
----
 
 ## 1. Escalonamento 
 
@@ -74,13 +73,14 @@ X_teste_scaled = escalonador.transform(teste[features])
 pd.DataFrame(X_treino_scaled, columns=features).describe().T[["mean", "std", "min", "max"]].round(2)
 ```
 
----
 
 ## 2. Redução de dimensionalidade com PCA
 
 ### 2.1 Variância explicada e definição do número de componentes
 
-Ajustamos o PCA inicialmente com todas as 9 dimensões para visualizar quanta informação cada componente concentra:
+Ajustamos o PCA inicialmente com todas as 8 dimensões para visualizar quanta informação cada componente concentra:
+
+Ajustamos primeiro o PCA com todas as 8 dimensões para visualizar quanta informação cada componente concentra. Os 4 primeiros componentes (`PC1` a `PC4`) acumulam `80,8%` da variância total, portanto adotamos n_components = 4.
 
 ```{python}
 pca_completo = PCA(random_state=42)
@@ -109,9 +109,7 @@ plt.show()
 tabela_pca
 ```
 
-Os **4 primeiros componentes (`PC1` a `PC4`)** já acumulam **`80,8%`** da variância total das 8 variáveis. Definimos então `n_components = 4`.
-
-### 2.2 Significado dos 4 componentes selecionados
+### 2.3 Interpretação dos Componentes Principais (PCA)
 
 ```{python}
 pca = PCA(n_components=4, random_state=42)
@@ -131,9 +129,8 @@ plt.tight_layout()
 plt.show()
 ```
 
-### 2.3 Interpretação dos Componentes Principais (PCA)
 
-A análise dos pesos (*loadings*) traduz as dimensões matemáticas em perfis comportamentais claros, fundamentando o agrupamento do K-Means:
+Os pesos (loadings) traduzem as dimensões matemáticas em perfis comportamentais, que embasam o agrupamento do K-Means:
 
 * **PC1 (Desempenho e Engajamento):** Puxado por aprovações (+0,53) e média (+0,41), em oposição às faltas (-0,36). Separa o aluno ativo do desengajado.
 * **PC2 (Retenção e Atraso):** Dominado pelo histórico de trancamentos (+0,52) e semestres no curso (+0,51). Reflete a bagagem e o atraso acumulado do estudante.
@@ -142,7 +139,7 @@ A análise dos pesos (*loadings*) traduz as dimensões matemáticas em perfis co
 
 ### 2.4 Visualização do Espaço de Risco (PCA vs. UMAP)
 
-Antes de rodar o K-Means no PCA, projetamos os dados escalonados em 2 dimensões com o **UMAP** para enxergar a distribuição dos alunos (mantendo o K-Means rodando sobre o PCA, pois o UMAP distorce distâncias globais):
+Antes de aplicar o K-Means, projetamos os dados escalonados em 2 dimensões com o **UMAP** para observar a distribuição dos alunos. O K-Means continua rodando sobre o PCA, porque o UMAP distorce as distâncias globais.
 
 ```{python}
 redutor_umap = umap.UMAP(n_components=2, random_state=42)

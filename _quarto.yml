@@ -3,7 +3,7 @@ project:
   output-dir: _site
   render:
     - index.qmd
-    - quartos/*.qmd
+    - quartos/risco/*.qmd
     - quartos/fadiga/*.qmd
 
 website:
@@ -18,14 +18,16 @@ website:
     collapse-level: 1
     contents:
       - index.qmd
-      - section: "Análises"
+      - section: "Risco Reprovação"
         contents:
           - text: "1. Limpeza e Auditoria"
-            href: quartos/01-limpeza.qmd
+            href: quartos/risco/01-limpeza.qmd
           - text: "2. Análise Exploratória"
-            href: quartos/02-eda.qmd
+            href: quartos/risco/02-eda.qmd
           - text: "3. Clusterização e Perfis"
-            href: quartos/03-clusterizacao.qmd
+            href: quartos/risco/03-modelagem.qmd
+          - text: "4. Simulador de Risco"
+            href: quartos/risco/04-simulador.qmd
       - section: "Fadiga e Interrupção"
         contents:
           - text: "1. Limpeza Semestral"
@@ -34,6 +36,8 @@ website:
             href: quartos/fadiga/02-exploratoria.qmd
           - text: "3. PCA, K-Means e Classificador"
             href: quartos/fadiga/03-modelagem.qmd
+          - text: "4. Simulador de Fadiga"
+            href: quartos/fadiga/04-simulador.qmd
 
 language:
   title-block-author-single: "Autor"

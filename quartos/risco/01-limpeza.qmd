@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path("..")
+ROOT = Path("../..")
 RAW_DIR = ROOT / "data" / "computacao_raw"
 PROCESSED_DIR = ROOT / "data" / "processed"
 

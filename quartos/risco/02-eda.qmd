@@ -30,7 +30,7 @@ import seaborn as sns
 
 sns.set_theme(style="whitegrid", context="notebook")
 
-ROOT = Path(".") if Path("data/processed").exists() else Path("../")
+ROOT = Path(".") if Path("data/processed").exists() else Path("../..")
 PROCESSED_DIR = ROOT / "data" / "processed"
 
 resumo_aluno_semestre = pd.read_parquet(PROCESSED_DIR / "resumo_aluno_semestre.parquet")
