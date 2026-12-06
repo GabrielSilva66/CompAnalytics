@@ -37,7 +37,6 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     ConfusionMatrixDisplay,
     confusion_matrix,
-    davies_bouldin_score,
     f1_score,
     roc_auc_score,
     silhouette_score,
@@ -232,32 +231,27 @@ Entre os métodos DBSCAN, Hierárquico (Ward) e K-Means, este último é o mais 
 
 ## 5. Escolha de $K$ (`K = 3`)
 
-Testamos valores de $K$ entre `2` e `6` com `n_init = 20` sobre `X_train_scaled`, observando Inércia (Cotovelo), Silhueta e Índice de Davies-Bouldin (quanto menor, melhor a razão dispersão interna / separação entre grupos):
+Testamos valores de $K$ entre `2` e `6` com `n_init = 20` sobre `X_train_scaled`, observando Inércia (Cotovelo) e Silhueta:
 
 ```{python}
 metricas_k = []
 for k in range(2, 7):
     km = KMeans(n_clusters=k, n_init=20, random_state=42).fit(X_train_scaled)
     sil = silhouette_score(X_train_scaled, km.labels_, sample_size=4000, random_state=42)
-    db = davies_bouldin_score(X_train_scaled, km.labels_)
     metricas_k.append({
         "k": k,
         "inercia": round(km.inertia_, 0),
         "silhueta": round(sil, 3),
-        "davies_bouldin": round(db, 3),
     })
 
 tabela_k = pd.DataFrame(metricas_k)
 
-fig, axes = plt.subplots(1, 3, figsize=(10, 3.8))
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
 sns.lineplot(data=tabela_k, x="k", y="inercia", marker="o", linewidth=2.2, color="#2563eb", ax=axes[0])
 axes[0].set_title("Inércia - Cotovelo", fontweight="bold")
 
 sns.lineplot(data=tabela_k, x="k", y="silhueta", marker="o", linewidth=2.2, color="#16a34a", ax=axes[1])
 axes[1].set_title("Silhueta ", fontweight="bold")
-
-sns.lineplot(data=tabela_k, x="k", y="davies_bouldin", marker="o", linewidth=2.2, color="#f59e0b", ax=axes[2])
-axes[2].set_title("Davies-Bouldin", fontweight="bold")
 
 plt.tight_layout()
 plt.show()
@@ -265,7 +259,7 @@ plt.show()
 tabela_k
 ```
 
-`K = 2` obtém a maior Silhueta (`0,339`), seguido de perto por `K = 3` (`0,315`), que atinge o menor Davies-Bouldin de toda a faixa (`1,293`) antes de uma queda acentuada da Silhueta em `K = 4` (`0,198`).
+`K = 2` obtém a maior Silhueta (`0,339`), seguido de perto por `K = 3` (`0,315`) antes de uma queda acentuada da Silhueta em `K = 4` (`0,198`).
 
 ```{python}
 kmeans_2 = KMeans(n_clusters=2, n_init=20, random_state=42).fit(X_train_scaled)
